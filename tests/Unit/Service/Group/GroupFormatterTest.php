@@ -42,9 +42,9 @@ class GroupFormatterTest extends TestCase {
 		return $group;
 	}
 
-	private function user(bool $enabled): IUser {
+	private function user(string $uid): IUser {
 		$user = $this->createMock(IUser::class);
-		$user->method('isEnabled')->willReturn($enabled);
+		$user->method('getUID')->willReturn($uid);
 
 		return $user;
 	}
@@ -84,18 +84,19 @@ class GroupFormatterTest extends TestCase {
 		);
 	}
 
-	public function testFormatGroupsCountsOnlyEnabledUsersOfAddedGroups(): void {
-		$group = $this->group('marketing', 'Marketing');
+	public function testFormatGroupsCountsAddedGroupsWithoutLoadingMembers(): void {
+		$group = $this->group('formatter-test-group', 'Formatter test');
 		$group->expects($this->never())->method('count');
-		$group->method('getUsers')->willReturn([
-			$this->user(true),
-			$this->user(false),
-			$this->user(true),
+		$group->expects($this->never())->method('getUsers');
+
+		$group->method('searchUsers')->willReturn([
+			$this->user('formatter-test-1'),
+			$this->user('formatter-test-2'),
 		]);
 
 		$actual = GroupFormatter::formatGroups([$group]);
 
-		$this->assertSame(2, $actual['marketing']['usersCount']);
+		$this->assertSame(2, $actual['formatter-test-group']['usersCount']);
 	}
 
 	public function testFormatGroupsUsesBackendCountForWorkspaceGroups(): void {
