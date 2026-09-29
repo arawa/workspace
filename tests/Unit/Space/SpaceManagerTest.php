@@ -1040,6 +1040,9 @@ class SpaceManagerTest extends TestCase {
 	}
 
 	public function testFindAll(): void {
+		$rootCacheEntry = $this->createMock(ICacheEntry::class);
+		$rootCacheEntry->method('getSize')->willReturn(0);
+
 		$groupfolder
 			= [
 				'id' => 1,
@@ -1049,7 +1052,7 @@ class SpaceManagerTest extends TestCase {
 					'SPACE-U-1' => 31
 				],
 				'quota' => -3,
-				'size' => 0,
+				'root_cache_entry' => $rootCacheEntry,
 				'acl' => true,
 				'manage' => [
 					[
@@ -1185,7 +1188,7 @@ class SpaceManagerTest extends TestCase {
 				[
 					'id' => 1,
 					'mount_point' => 'Espace01',
-					'groups' => [
+					'groups' => (object)[
 						'SPACE-GE-1' => [
 							'gid' => 'SPACE-GE-1',
 							'displayName' => 'WM-Espace01',
@@ -1227,7 +1230,7 @@ class SpaceManagerTest extends TestCase {
 		$this->assertEquals($expected, $actual);
 	}
 
-	public function testFindAllLogsAndKeepsTheWorkspaceWhenItsGroupfolderIsMissing(): void {
+	public function testFindAllSkipsWorkspaceWithoutGroupfolder(): void {
 		$workspace = [
 			'id' => 1,
 			'groupfolder_id' => 1,
@@ -1244,9 +1247,7 @@ class SpaceManagerTest extends TestCase {
 			->with($this->stringContains('Espace01'))
 		;
 
-		$actual = $this->spaceManager->findAll();
-
-		$this->assertEquals([array_merge($workspace, ['groups' => [], 'added_groups' => (object)[]])], $actual);
+		$this->assertSame([], $this->spaceManager->findAll());
 	}
 
 	public function testFindAllFetchesTheGroupfoldersInOneCall(): void {
