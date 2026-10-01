@@ -581,7 +581,7 @@ class WorkspaceApiOcsController extends OCSController {
 	#[RequireExistingGroup]
 	#[RequireExistingUsers]
 	#[NoAdminRequired]
-	#[WorkspaceManagerGroup]
+	#[WorkspaceManagerRequired]
 	#[ApiRoute(
 		verb: 'POST',
 		url: '/api/v1/spaces/{id}/groups/{gid}/users',
@@ -651,13 +651,19 @@ class WorkspaceApiOcsController extends OCSController {
 	#[RequireExistingSpace]
 	#[RequireExistingGroup]
 	#[NoAdminRequired]
-	#[WorkspaceManagerGroup]
+	#[WorkspaceManagerRequired]
 	#[ApiRoute(
 		verb: 'DELETE',
 		url: '/api/v1/spaces/{id}/groups/{gid}',
 		requirements: ['id' => '\d+']
 	)]
 	public function removeGroup(int $id, string $gid): Response {
+		$workspace = $this->spaceManager->get($id);
+
+		if (!in_array($gid, array_keys($workspace['groups']), true)) {
+			throw new OCSForbiddenException("Group {$gid} does not belongs to the {$workspace['name']} workspace.");
+		}
+
 		$group = $this->groupManager->get($gid);
 
 		try {
