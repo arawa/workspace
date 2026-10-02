@@ -352,30 +352,39 @@ class WorkspaceController extends Controller {
 	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
-	 * @param array|string $space
+	 * @param int $spaceId
 	 * @param string $userId
 	 *
 	 */
-	public function changeUserRole(array|string $space,
-		string $userId): JSONResponse {
-		if (gettype($space) === 'string') {
-			$space = json_decode($space, true);
+	public function changeUserRole(int $spaceId, string $userId): JSONResponse {
+		// The workspace is the one of the route, already checked by the middleware.
+		// The request body is not read for it: it is controlled by the client.
+		$user = $this->userManager->get($userId);
+		$managerGroup = $this->groupManager->get(WorkspaceManagerGroup::get($spaceId));
+
+		if (is_null($user) || is_null($managerGroup)) {
+			return new JSONResponse(['message' => 'User or workspace not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$user = $this->userManager->get($userId);
-		$GEgroup = $this->groupManager->get(WorkspaceManagerGroup::get($space['id']));
-		if ($GEgroup->inGroup($user)) {
+		if ($managerGroup->inGroup($user)) {
 			// Changing a user's role from admin to user
-			$GEgroup->removeUser($user);
+			$managerGroup->removeUser($user);
 			$this->logger->debug('Removing a user from a GE group. Removing it from the ' . ManagersWorkspace::WORKSPACES_MANAGERS . ' group if needed.');
 			if ($this->userService->canRemoveWorkspaceManagers($user)) {
-				$this->userService->removeGEFromWM($user, $space);
+				$this->userService->removeGEFromWM($user);
 			}
-		} else {
-			// Changing a user's role from user to admin
-			$this->groupManager->get(WorkspaceManagerGroup::get($space['id']))->addUser($user);
-			$this->groupManager->get(ManagersWorkspace::WORKSPACES_MANAGERS)->addUser($user);
+
+			return new JSONResponse();
 		}
+
+		// Changing a user's role from user to admin: only a member of the workspace
+		$space = $this->spaceManager->get($spaceId);
+		if (is_null($space) || !$this->userService->isMemberOfSpace($user, $space)) {
+			return new JSONResponse(['message' => 'Only a member of the workspace can become its manager'], Http::STATUS_FORBIDDEN);
+		}
+
+		$managerGroup->addUser($user);
+		$this->groupManager->get(ManagersWorkspace::WORKSPACES_MANAGERS)->addUser($user);
 
 		return new JSONResponse();
 	}
