@@ -41,6 +41,7 @@ use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Services\IAppConfig;
+use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -445,6 +446,51 @@ class WorkspaceControllerTest extends TestCase {
 		;
 	}
 
+	/**
+	 * Mocks what changeUserRole() touches for the workspace 2: the user, the
+	 * workspace's manager group and the app's WorkspacesManagers group.
+	 *
+	 * @return array{0: IUser&MockObject, 1: IGroup&MockObject, 2: IGroup&MockObject}
+	 */
+	private function mockRoleChange(bool $isManager): array {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('user01');
+		$this->userManager->method('get')->with('user01')->willReturn($user);
+
+		$managerGroup = $this->createMock(IGroup::class);
+		$managerGroup->method('inGroup')->with($user)->willReturn($isManager);
+
+		$workspacesManagers = $this->createMock(IGroup::class);
+
+		$this->groupManager
+			->method('get')
+			->willReturnMap([
+				['SPACE-GE-2', $managerGroup],
+				['WorkspacesManagers', $workspacesManagers],
+			])
+		;
+
+		$this->spaceManager
+			->method('get')
+			->with(2)
+			->willReturn([
+				'id' => 2,
+				'groups' => ['SPACE-GE-2' => [], 'SPACE-U-2' => [], 'SPACE-G-HR-2' => []],
+				'added_groups' => (object)['Marketing' => []],
+			])
+		;
+
+		return [$user, $managerGroup, $workspacesManagers];
+	}
+
+	private function mockMembership(bool $isMember): void {
+		$this->userService
+			->method('isInSpaceGroups')
+			->with($this->isInstanceOf(IUser::class), $this->callback(fn (array $space) => $space['id'] === 2))
+			->willReturn($isMember)
+		;
+	}
+
 	public function testFindAsGeneralManagerReturnsTheWorkspaceKeyedByName(): void {
 		$this->mockAccess(true, false);
 
@@ -519,5 +565,52 @@ class WorkspaceControllerTest extends TestCase {
 		$actual = $this->controller->find(3);
 
 		$this->assertEquals(Http::STATUS_NOT_FOUND, $actual->getStatus());
+	}
+
+	public function testChangeUserRolePromotesAMemberOfTheWorkspaceOfTheRoute(): void {
+		[$user, $managerGroup, $workspacesManagers] = $this->mockRoleChange(false);
+		$this->mockMembership(true);
+
+		$managerGroup->expects($this->once())->method('addUser')->with($user);
+		$workspacesManagers->expects($this->once())->method('addUser')->with($user);
+
+		$actual = $this->controller->changeUserRole(2, 'user01');
+
+		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
+	}
+
+	public function testChangeUserRoleRefusesToPromoteANonMember(): void {
+		[, $managerGroup, $workspacesManagers] = $this->mockRoleChange(false);
+		$this->mockMembership(false);
+
+		$managerGroup->expects($this->never())->method('addUser');
+		$workspacesManagers->expects($this->never())->method('addUser');
+
+		$actual = $this->controller->changeUserRole(2, 'user01');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
+	}
+
+	public function testChangeUserRoleDemotesAManagerOfTheWorkspaceOfTheRoute(): void {
+		[$user, $managerGroup] = $this->mockRoleChange(true);
+
+		$managerGroup->expects($this->once())->method('removeUser')->with($user);
+		$managerGroup->expects($this->never())->method('addUser');
+
+		$this->userService->method('canRemoveWorkspaceManagers')->with($user)->willReturn(true);
+		$this->userService->expects($this->once())->method('removeGEFromWM')->with($user);
+
+		$actual = $this->controller->changeUserRole(2, 'user01');
+
+		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
+	}
+
+	public function testChangeUserRoleAnswersNotFoundForAnUnknownUser(): void {
+		$this->userManager->method('get')->willReturn(null);
+		$this->groupManager->method('get')->willReturn($this->createMock(IGroup::class));
+
+		$actual = $this->controller->changeUserRole(2, 'nobody');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
 	}
 }
