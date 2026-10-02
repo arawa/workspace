@@ -25,6 +25,7 @@
 namespace OCA\Workspace\Service\Group;
 
 use OCA\Workspace\Exceptions\GroupException;
+use OCP\AppFramework\Http;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -104,16 +105,20 @@ class GroupsWorkspaceService {
 	public function removeGroup(IGroup $group): void {
 		$gid = $group->getGID();
 
-		if (str_starts_with($this->userGroup->getPrefix(), $gid) || str_starts_with($this->workspaceManagerGroup->getPrefix(), $gid)) {
-			throw new GroupException("You cannot remove the user group (U-) or the workspace manager group (WM-) as they are essential for the system's functionality.");
+		// The gid is the haystack and the prefix the needle. The arguments used to
+		// be swapped, which made this guard match only a gid that is itself a
+		// prefix of "SPACE-U-" or "SPACE-GE-", i.e. never a real group.
+		// The code is explicit: GroupException defaults to 0, which is no HTTP status.
+		if (str_starts_with($gid, $this->userGroup->getPrefix()) || str_starts_with($gid, $this->workspaceManagerGroup->getPrefix())) {
+			throw new GroupException("You cannot remove the user group (U-) or the workspace manager group (WM-) as they are essential for the system's functionality.", Http::STATUS_FORBIDDEN);
 		}
 
 		if ($gid === ManagersWorkspace::GENERAL_MANAGER) {
-			throw new GroupException('You cannot remove the GeneralManager group.');
+			throw new GroupException('You cannot remove the GeneralManager group.', Http::STATUS_FORBIDDEN);
 		}
 
 		if ($gid === ManagersWorkspace::WORKSPACES_MANAGERS) {
-			throw new GroupException('You cannot remove the WorkspacesManagers group.');
+			throw new GroupException('You cannot remove the WorkspacesManagers group.', Http::STATUS_FORBIDDEN);
 		}
 
 		$group->delete();
