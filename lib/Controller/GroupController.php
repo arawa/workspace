@@ -25,6 +25,8 @@
 
 namespace OCA\Workspace\Controller;
 
+use OCA\Workspace\Exceptions\Notifications\GroupCheckFailedException;
+use OCA\Workspace\Service\Group\GroupAttachmentPolicy;
 use OCA\Workspace\Service\Group\GroupFolder\GroupFolderManage;
 use OCA\Workspace\Service\Group\GroupFormatter;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
@@ -43,6 +45,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Collaboration\Collaborators\ISearch;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\Share\IShare;
@@ -66,6 +69,8 @@ class GroupController extends Controller {
 		private UserWorkspace $userWorkspace,
 		private GroupMembersOnlyChecker $groupMembersOnlyChecker,
 		private ShareMembersOnlyFilter $shareMembersOnlyFilter,
+		private GroupAttachmentPolicy $groupAttachmentPolicy,
+		private IL10N $translate,
 	) {
 	}
 
@@ -161,6 +166,10 @@ class GroupController extends Controller {
 	public function rename(string $newGroupName,
 		string $gid,
 		int $spaceId): JSONResponse {
+		if (!$this->isGroupOfWorkspace($spaceId, $gid)) {
+			return new JSONResponse(['You may only rename groups of this workspace'], Http::STATUS_FORBIDDEN);
+		}
+
 		$groups = $this->groupManager->search($newGroupName);
 		$groups = array_filter($groups, function ($group) {
 			return UserGroup::isWorkspaceGroup($group);
@@ -203,15 +212,15 @@ class GroupController extends Controller {
 	 *
 	 */
 	public function addUser(string $spaceId, string $gid, string $user): JSONResponse {
-		// Makes sure group exist
+		if (!$this->isGroupOfWorkspace((int)$spaceId, $gid)) {
+			return new JSONResponse(['You may only add users to groups of this workspace'], Http::STATUS_FORBIDDEN);
+		}
+
+		// Makes sure group exist. Only an exact gid is accepted: resolving a
+		// display name could target another group than the one checked above.
 		$NCGroup = $this->groupManager->get($gid);
 		if (is_null($NCGroup)) {
-			// In some cases, frontend might give a group's displayName rather than its gid
-			$NCGroup = $this->groupManager->search($gid);
-			if (empty($NCGroup)) {
-				return new JSONResponse(['Group with gid ' . $gid . ' does not exists'], Http::STATUS_EXPECTATION_FAILED);
-			}
-			$NCGroup = $NCGroup[0];
+			return new JSONResponse(['Group with gid ' . $gid . ' does not exists'], Http::STATUS_EXPECTATION_FAILED);
 		}
 
 		// Adds user to group
@@ -389,6 +398,28 @@ class GroupController extends Controller {
 	 * @SpaceAdminRequired
 	 */
 	public function attachGroupToSpace(int $spaceId, string $gid) {
+		$group = $this->groupManager->get($gid);
+		if (is_null($group)) {
+			return new JSONResponse(['Group with gid ' . $gid . ' does not exists'], Http::STATUS_NOT_FOUND);
+		}
+
+		// If the group cannot be checked, the attachment is refused rather than
+		// performed unchecked.
+		try {
+			$canBeAttached = $this->groupAttachmentPolicy->canBeAttached($group);
+		} catch (\Exception $e) {
+			$this->logger->error("Could not check whether the {$gid} group can be attached to the workspace with id {$spaceId}.", ['exception' => $e]);
+
+			throw new GroupCheckFailedException(
+				$this->translate->t('Error attaching the group'),
+				$this->translate->t('The group could not be checked, so it was not attached. Please contact your administrator.')
+			);
+		}
+
+		if (!$canBeAttached) {
+			return new JSONResponse(['The group ' . $gid . ' cannot be attached to a workspace'], Http::STATUS_FORBIDDEN);
+		}
+
 		$workspace = $this->spaceManager->get($spaceId);
 		$this->spaceManager->attachGroup($workspace['groupfolderId'], $gid);
 
@@ -493,5 +524,19 @@ class GroupController extends Controller {
 		uksort($groupsFormatted, 'strcasecmp');
 
 		return new JSONResponse($groupsFormatted);
+	}
+
+	/**
+	 * Whether the gid is one of the workspace's own groups (not an added group),
+	 * and not a privileged group.
+	 */
+	private function isGroupOfWorkspace(int $spaceId, string $gid): bool {
+		if ($this->groupAttachmentPolicy->isPrivileged($gid)) {
+			return false;
+		}
+
+		$space = $this->spaceManager->get($spaceId);
+
+		return !is_null($space) && array_key_exists($gid, $space['groups']);
 	}
 }

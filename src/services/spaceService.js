@@ -157,9 +157,13 @@ export function addGroupToWorkspace(spaceId, gid) {
 			return resp.data
 		})
 		.catch(error => {
+			// The server explains why it refused when it can (a translated
+			// title and message); otherwise keep the generic message.
+			const notification = error?.response?.data
+			const fromServer = typeof notification?.title === 'string' && typeof notification?.message === 'string'
 			showNotificationError(
-				t('workspace', 'Error groups'),
-				t('workspace', 'Impossible to attach the {gid} group to workspace. May be a problem with the connection?', { gid }),
+				fromServer ? notification.title : t('workspace', 'Error groups'),
+				fromServer ? notification.message : t('workspace', 'Impossible to attach the {gid} group to workspace. May be a problem with the connection?', { gid }),
 				5000)
 			console.error('Impossible to attach the group to workspace. May be a problem with the connection?', gid, error)
 			throw new AddGroupToGroupfolderError('Error to add Space Manager group in the groupfolder')
