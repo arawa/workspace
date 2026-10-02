@@ -131,9 +131,12 @@ class GroupController extends Controller {
 	public function delete(string $gid, int $spaceId): JSONResponse {
 		$gid = urldecode(urldecode($gid));
 
-		// TODO Use groupfolder api to retrieve workspace group.
-		if (substr($gid, -strlen($spaceId)) != $spaceId) {
-			return new JSONResponse(['You may only delete workspace groups of this space (ie: group\'s name does not end by the workspace\'s ID)'], Http::STATUS_FORBIDDEN);
+		// Only a group of this workspace, and never its user group (U-) or its
+		// manager group (WM-), which the workspace cannot live without.
+		if (!$this->isGroupOfWorkspace($spaceId, $gid)
+			|| UserGroup::isWorkspaceUserGroupId($gid)
+			|| WorkspaceManagerGroup::isWorkspaceAdminGroupId($gid)) {
+			return new JSONResponse(['You may only delete the subgroups of this workspace'], Http::STATUS_FORBIDDEN);
 		}
 
 		// Delete group
@@ -253,21 +256,19 @@ class GroupController extends Controller {
 	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
-	 * @param array|string $space
-	 * @param string $gid
+	 * @param int $spaceId
 	 * @param string $user
 	 * @return JSONResponse
 	 */
-	public function removeUserFromWorkspace(
-		array|string $space,
-		string $gid,
-		string $user,
-	): JSONResponse {
-		if (gettype($space) === 'string') {
-			$space = json_decode($space, true);
-		}
-
+	public function removeUserFromWorkspace(int $spaceId, string $user): JSONResponse {
+		// The groups are read from the workspace of the route, reloaded here,
+		// never from the request body, which the client controls.
 		$NcUser = $this->userManager->get($user);
+		$space = $this->spaceManager->get($spaceId);
+
+		if (is_null($NcUser) || is_null($space)) {
+			return new JSONResponse(['message' => 'User or workspace not found'], Http::STATUS_NOT_FOUND);
+		}
 
 		$gidsStringify = array_keys($space['groups']);
 
@@ -287,6 +288,8 @@ class GroupController extends Controller {
 			fn ($gid) => $this->groupManager->get($gid),
 			$gidsStringify
 		);
+
+		$groupnames = [];
 
 		if ($this->userService->canRemoveWorkspaceManagers($NcUser)) {
 			$this->userService->removeGEFromWM($NcUser);
@@ -314,20 +317,28 @@ class GroupController extends Controller {
 	 * The function also remove the user from all workspace 'subgroup when the user is being removed from the U- group
 	 * and from the WorkspacesManagers group when the user is being removed from the GE- group
 	 *
-	 * @param array|string $space
+	 * @param int $spaceId
 	 * @var string $gid
 	 * @var string $user
 	 *
 	 */
 	public function removeUser(
 		IRequest $request,
-		array|string $space,
+		int $spaceId,
 		string $gid,
 		string $user): JSONResponse {
 		$cascade = $request->getParam('cascade', false);
 
 		$NcUser = $this->userManager->get($user);
 		$group = $this->groupManager->get($gid);
+
+		if (is_null($NcUser) || is_null($group)) {
+			return new JSONResponse(['message' => 'User or group not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if (!$this->isGroupOfWorkspace($spaceId, $gid)) {
+			return new JSONResponse(['You may only remove users from groups of this workspace'], Http::STATUS_FORBIDDEN);
+		}
 
 		if (!$this->groupManager->isInGroup($NcUser->getUID(), $group->getGID())) {
 			throw new \Exception("The $NcUser->getUID() user is not present in the $group->getGID() group.");
@@ -352,9 +363,9 @@ class GroupController extends Controller {
 		$groupnames[] = $group->getGID();
 
 		if ($cascade) {
-			if (gettype($space) === 'string') {
-				$space = json_decode($space, true);
-			}
+			// The groups are read from the workspace of the route, reloaded
+			// here, never from the request body, which the client controls.
+			$space = $this->spaceManager->get($spaceId);
 
 			$gidsStringify = array_keys($space['groups']);
 
