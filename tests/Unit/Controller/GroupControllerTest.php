@@ -42,6 +42,7 @@ use OCP\Collaboration\Collaborators\ISearch;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IL10N;
+use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -184,6 +185,7 @@ class GroupControllerTest extends TestCase {
 	}
 
 	public function testRemoveUserFromWorkspaceRemovesUserFromItsWorkspaceGroups(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn($this->workspace());
 		$user = $this->mockUser('user01');
 		$groups = $this->mockGroups(['SPACE-U-1', 'SPACE-G-HR-1']);
 
@@ -216,7 +218,7 @@ class GroupControllerTest extends TestCase {
 			->method('removeGEFromWM')
 		;
 
-		$actual = $this->controller->removeUserFromWorkspace($this->workspace(), 'SPACE-U-1', 'user01');
+		$actual = $this->controller->removeUserFromWorkspace(1, 'user01');
 
 		$this->assertEquals(
 			[
@@ -231,37 +233,29 @@ class GroupControllerTest extends TestCase {
 		);
 	}
 
-	public function testRemoveUserFromWorkspaceWithSpaceAsJsonString(): void {
+	public function testRemoveUserFromWorkspaceReadsTheGroupsFromTheServer(): void {
+		// The groups to empty are those the server knows for the workspace of
+		// the route, whatever the client could send.
+		$this->spaceManager->method('get')->with(1)->willReturn([
+			'id' => 1,
+			'groups' => ['SPACE-U-1' => []],
+		]);
+
 		$user = $this->mockUser('user01');
-		$groups = $this->mockGroups(['SPACE-U-1']);
+		$groups = $this->mockGroups(['SPACE-U-1', 'SPACE-G-HR-1']);
 
-		$groups['SPACE-U-1']
-			->expects($this->once())
-			->method('removeUser')
-			->with($user)
-		;
+		$groups['SPACE-U-1']->expects($this->once())->method('removeUser')->with($user);
+		$groups['SPACE-G-HR-1']->expects($this->never())->method('removeUser');
 
-		$this->userService
-			->expects($this->once())
-			->method('canRemoveWorkspaceManagers')
-			->willReturn(false)
-		;
+		$this->userService->method('canRemoveWorkspaceManagers')->willReturn(false);
 
-		$actual = $this->controller->removeUserFromWorkspace(json_encode($this->workspace()), 'SPACE-U-1', 'user01');
+		$actual = $this->controller->removeUserFromWorkspace(1, 'user01');
 
-		$this->assertEquals(
-			[
-				'statuscode' => Http::STATUS_NO_CONTENT,
-				'user' => 'user01',
-				'groups' => [
-					'SPACE-U-1',
-				],
-			],
-			$actual->getData()
-		);
+		$this->assertSame(['SPACE-U-1'], $actual->getData()['groups']);
 	}
 
 	public function testRemoveLastWorkspaceManagerFromWorkspaceAlsoRemovesItFromWorkspacesManagers(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn($this->workspace());
 		$user = $this->mockUser('user01');
 		$groups = $this->mockGroups(['SPACE-GE-1', 'SPACE-U-1']);
 
@@ -290,7 +284,7 @@ class GroupControllerTest extends TestCase {
 			->with($user)
 		;
 
-		$actual = $this->controller->removeUserFromWorkspace($this->workspace(), 'SPACE-GE-1', 'user01');
+		$actual = $this->controller->removeUserFromWorkspace(1, 'user01');
 
 		$this->assertEquals(
 			[
@@ -307,6 +301,7 @@ class GroupControllerTest extends TestCase {
 	}
 
 	public function testRemoveUserFromWorkspaceThrowsExceptionWhenAGroupDoesNotExist(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn($this->workspace());
 		$this->mockUser('user01');
 		$groups = $this->mockGroups(['SPACE-U-1', 'SPACE-G-HR-1'], ['SPACE-G-HR-1']);
 
@@ -323,7 +318,7 @@ class GroupControllerTest extends TestCase {
 		$this->expectException(\Exception::class);
 		$this->expectExceptionMessage('The SPACE-G-HR-1 group does not exist');
 
-		$this->controller->removeUserFromWorkspace($this->workspace(), 'SPACE-U-1', 'user01');
+		$this->controller->removeUserFromWorkspace(1, 'user01');
 	}
 
 	/**
@@ -542,5 +537,99 @@ class GroupControllerTest extends TestCase {
 			$this->assertSame('translated: Error attaching the group', $e->getTitle());
 			$this->assertStringStartsWith('translated: ', $e->getMessage());
 		}
+	}
+
+	public function testRemoveUserFromWorkspaceAnswersNotFoundForAnUnknownUser(): void {
+		$this->userManager->method('get')->willReturn(null);
+		$this->spaceManager->method('get')->willReturn($this->workspace());
+
+		$actual = $this->controller->removeUserFromWorkspace(1, 'nobody');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
+	}
+
+	/**
+	 * @dataProvider groupOutsideTheWorkspaceProvider
+	 */
+	public function testRemoveUserRefusesAGroupOutsideTheWorkspace(string $gid): void {
+		$this->mockSpaceOne();
+
+		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$group = $this->mockGroup($gid);
+		$group->expects($this->never())->method('removeUser');
+		$this->groupManager->method('get')->willReturn($group);
+
+		$actual = $this->controller->removeUser($this->createMock(IRequest::class), 1, $gid, 'user01');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
+	}
+
+	public function testRemoveUserInCascadeEmptiesOnlyTheGroupsTheServerKnows(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn([
+			'id' => 1,
+			'groups' => ['SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
+		]);
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->with('cascade', false)->willReturn(true);
+
+		$user = $this->mockUser('user01');
+		$groups = $this->mockGroups(['SPACE-U-1', 'SPACE-G-HR-1']);
+
+		$groups['SPACE-U-1']->expects($this->atLeastOnce())->method('removeUser')->with($user);
+		$groups['SPACE-G-HR-1']->expects($this->once())->method('removeUser')->with($user);
+		$groups['SPACE-GE-1']->expects($this->never())->method('removeUser');
+
+		$this->userService->method('canRemoveWorkspaceManagers')->willReturn(false);
+
+		$actual = $this->controller->removeUser($request, 1, 'SPACE-U-1', 'user01');
+
+		$this->assertContains('SPACE-G-HR-1', $actual->getData()['groups']);
+	}
+
+	public function testRemoveUserAnswersNotFoundForAnUnknownGroup(): void {
+		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->groupManager->method('get')->willReturn(null);
+
+		$actual = $this->controller->removeUser($this->createMock(IRequest::class), 1, 'Nowhere', 'user01');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
+	}
+
+	/**
+	 * @dataProvider undeletableGroupProvider
+	 */
+	public function testDeleteRefusesAGroupItMustNotDelete(string $gid): void {
+		$this->mockSpaceOne();
+
+		$group = $this->mockGroup($gid);
+		$group->expects($this->never())->method('delete');
+		$this->groupManager->method('get')->willReturn($group);
+
+		$actual = $this->controller->delete($gid, 1);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
+	}
+
+	public static function undeletableGroupProvider(): array {
+		return [
+			'a group of another workspace' => ['SPACE-G-HR-11'],
+			'the user group of this workspace' => ['SPACE-U-1'],
+			'the manager group of this workspace' => ['SPACE-GE-1'],
+			'a group added to the workspace' => ['Marketing'],
+			'the Nextcloud administrators' => ['admin'],
+		];
+	}
+
+	public function testDeleteDeletesASubgroupOfTheWorkspace(): void {
+		$this->mockSpaceOne();
+
+		$subgroup = $this->mockGroup('SPACE-G-HR-1');
+		$subgroup->expects($this->once())->method('delete');
+		$this->groupManager->method('get')->with('SPACE-G-HR-1')->willReturn($subgroup);
+
+		$actual = $this->controller->delete(rawurlencode(rawurlencode('SPACE-G-HR-1')), 1);
+
+		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
 	}
 }
