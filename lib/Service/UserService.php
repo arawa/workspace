@@ -125,6 +125,23 @@ class UserService {
 		return false;
 	}
 
+	/**
+	 * Whether the current user may create a workspace: a General Manager always,
+	 * a Workspace Manager only when `allow_wm_workspace_creation` is enabled.
+	 */
+	public function canCreateWorkspace(): bool {
+		if ($this->isUserGeneralAdmin()) {
+			return true;
+		}
+
+		$user = $this->userSession->getUser();
+		if ($user === null || !$this->groupManager->isInGroup($user->getUID(), ManagersWorkspace::WORKSPACES_MANAGERS)) {
+			return false;
+		}
+
+		return $this->appConfig->getAppValueBool('allow_wm_workspace_creation', false);
+	}
+
 	public function isSimpleUserOfSpace(array $space): bool {
 		if ($this->isUserGeneralAdmin() || $this->isSpaceManagerOfSpace($space)) {
 			return false;
