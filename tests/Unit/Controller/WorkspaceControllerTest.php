@@ -202,4 +202,46 @@ class WorkspaceControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
 	}
+
+	public function testChangeUserRoleDoesNotPromoteWhenTheWorkspacesManagersGroupIsMissing(): void {
+		// Nothing must be changed, not even the workspace's manager group.
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('user01');
+		$this->userManager->method('get')->with('user01')->willReturn($user);
+
+		$managerGroup = $this->createMock(IGroup::class);
+		$managerGroup->method('inGroup')->willReturn(false);
+		$managerGroup->expects($this->never())->method('addUser');
+
+		$this->groupManager
+			->method('get')
+			->willReturnMap([
+				['SPACE-GE-2', $managerGroup],
+				['WorkspacesManagers', null],
+			])
+		;
+
+		$this->spaceManager->method('get')->willReturn(['id' => 2, 'groups' => ['SPACE-U-2' => []], 'added_groups' => (object)[]]);
+		$this->mockMembership(true);
+
+		$this->logger->expects($this->once())->method('error');
+
+		$actual = $this->controller->changeUserRole(2, 'user01');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
+	}
+
+	public function testChangeUserRoleDoesNotFailWhenTheUserIsAlreadyInWorkspacesManagers(): void {
+		// A manager of another workspace already is in WorkspacesManagers.
+		[$user, $managerGroup, $workspacesManagers] = $this->mockRoleChange(false);
+		$this->mockMembership(true);
+
+		$workspacesManagers->method('inGroup')->with($user)->willReturn(true);
+		$managerGroup->expects($this->once())->method('addUser')->with($user);
+		$workspacesManagers->expects($this->once())->method('addUser')->with($user);
+
+		$actual = $this->controller->changeUserRole(2, 'user01');
+
+		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
+	}
 }
