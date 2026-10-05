@@ -442,8 +442,17 @@ class WorkspaceController extends Controller {
 			return new JSONResponse(['message' => 'Only a member of the workspace can become its manager'], Http::STATUS_FORBIDDEN);
 		}
 
+		// Checked before any change, so that a missing group never leaves the user
+		// promoted halfway. Adding a user already in a group does nothing.
+		$workspacesManagers = $this->groupManager->get(ManagersWorkspace::WORKSPACES_MANAGERS);
+		if (is_null($workspacesManagers)) {
+			$this->logger->error('The ' . ManagersWorkspace::WORKSPACES_MANAGERS . ' group does not exist: the user was not promoted.');
+
+			return new JSONResponse(['message' => 'The ' . ManagersWorkspace::WORKSPACES_MANAGERS . ' group does not exist'], Http::STATUS_NOT_FOUND);
+		}
+
 		$managerGroup->addUser($user);
-		$this->groupManager->get(ManagersWorkspace::WORKSPACES_MANAGERS)->addUser($user);
+		$workspacesManagers->addUser($user);
 
 		return new JSONResponse();
 	}
