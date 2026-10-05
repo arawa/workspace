@@ -86,10 +86,15 @@ class WorkspaceController extends Controller {
 
 	/**
 	 * @NoAdminRequired
-	 * @WorkspaceManagerAccessMiddleware
 	 * @param string $spaceName
 	 */
 	public function createWorkspace(string $spaceName): JSONResponse {
+		// The rule combines two roles and an app setting, which no annotation
+		// expresses: it is checked here. An earlier `@WorkspaceManagerAccessMiddleware`
+		// annotation was read by no middleware and protected nothing.
+		if (!$this->userService->canCreateWorkspace()) {
+			return new JSONResponse(['message' => 'You are not allowed to create a workspace'], Http::STATUS_FORBIDDEN);
+		}
 
 		$workspaceManagersCanCreateWorkspace
 			= $this->userService->isSpaceManager()

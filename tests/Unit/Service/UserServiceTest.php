@@ -360,4 +360,58 @@ class UserServiceTest extends TestCase {
 			$this->assertSame($isMember, $userService->isMemberOfSpace(1));
 		}
 	}
+
+	private function userServiceFor(IUserSession $userSession): UserService {
+		return new UserService(
+			$this->groupManager,
+			$userSession,
+			$this->logger,
+			$this->connectedGroupService,
+			$this->urlGenerator,
+			$this->userGroup,
+			$this->groupfoldersGroupsMapper,
+			$this->appConfig,
+		);
+	}
+
+	/**
+	 * @param list<string> $memberOf
+	 */
+	private function mockRoles(array $memberOf, bool $wmCanCreate): void {
+		$this->groupManager
+			->method('isInGroup')
+			->willReturnCallback(fn (string $uid, string $gid) => in_array($gid, $memberOf, true))
+		;
+		$this->appConfig
+			->method('getAppValueBool')
+			->with('allow_wm_workspace_creation', false)
+			->willReturn($wmCanCreate)
+		;
+	}
+
+	/**
+	 * @dataProvider workspaceCreationProvider
+	 * @param list<string> $memberOf
+	 */
+	public function testCanCreateWorkspace(array $memberOf, bool $wmCanCreate, bool $expected): void {
+		$this->mockRoles($memberOf, $wmCanCreate);
+
+		$this->assertSame($expected, $this->userServiceFor($this->userSession)->canCreateWorkspace());
+	}
+
+	public static function workspaceCreationProvider(): array {
+		return [
+			'a General Manager' => [['GeneralManager'], false, true],
+			'a Workspace Manager allowed to create' => [['WorkspacesManagers'], true, true],
+			'a Workspace Manager not allowed to create' => [['WorkspacesManagers'], false, false],
+			'a simple user, even with the setting on' => [['SPACE-U-1'], true, false],
+		];
+	}
+
+	public function testCannotCreateWorkspaceWithoutUserSession(): void {
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn(null);
+
+		$this->assertFalse($this->userServiceFor($userSession)->canCreateWorkspace());
+	}
 }
