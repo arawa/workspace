@@ -26,6 +26,7 @@
 namespace OCA\Workspace\Controller;
 
 use OCA\Workspace\Exceptions\Notifications\GroupCheckFailedException;
+use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Service\Group\GroupAttachmentPolicy;
 use OCA\Workspace\Service\Group\GroupFolder\GroupFolderManage;
 use OCA\Workspace\Service\Group\GroupFormatter;
@@ -71,6 +72,7 @@ class GroupController extends Controller {
 		private ShareMembersOnlyFilter $shareMembersOnlyFilter,
 		private GroupAttachmentPolicy $groupAttachmentPolicy,
 		private IL10N $translate,
+		private AdminUserGroup $adminUserGroup,
 	) {
 	}
 
@@ -292,7 +294,7 @@ class GroupController extends Controller {
 		$groupnames = [];
 
 		if ($this->userService->canRemoveWorkspaceManagers($NcUser)) {
-			$this->userService->removeGEFromWM($NcUser);
+			$this->adminUserGroup->removeUser($NcUser);
 			$workspacesManagersGroup = $this->groupManager->get('WorkspacesManagers');
 			$groupnames[] = $workspacesManagersGroup->getGID();
 		}
@@ -353,7 +355,7 @@ class GroupController extends Controller {
 
 		if (WorkspaceManagerGroup::isWorkspaceAdminGroupId($group->getGID())) {
 			if ($this->userService->canRemoveWorkspaceManagers($NcUser)) {
-				$this->userService->removeGEFromWM($NcUser);
+				$this->adminUserGroup->removeUser($NcUser);
 				$workspacesManagersGroup = $this->groupManager->get('WorkspacesManagers');
 				$groupnames[] = $workspacesManagersGroup->getGID();
 			}
@@ -386,7 +388,7 @@ class GroupController extends Controller {
 			);
 
 			if ($this->userService->canRemoveWorkspaceManagers($NcUser)) {
-				$this->userService->removeGEFromWM($NcUser);
+				$this->adminUserGroup->removeUser($NcUser);
 				$workspacesManagersGroup = $this->groupManager->get('WorkspacesManagers');
 				$groupnames[] = $workspacesManagersGroup->getGID();
 			}

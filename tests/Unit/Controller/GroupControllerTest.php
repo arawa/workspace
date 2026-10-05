@@ -29,6 +29,7 @@ namespace OCA\Workspace\Tests\Unit\Controller;
 use OCA\Workspace\Controller\GroupController;
 use OCA\Workspace\Db\GroupFoldersGroupsMapper;
 use OCA\Workspace\Exceptions\Notifications\GroupCheckFailedException;
+use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Service\Group\GroupAttachmentPolicy;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
 use OCA\Workspace\Service\User\UserFormatter;
@@ -64,6 +65,7 @@ class GroupControllerTest extends TestCase {
 	private MockObject&ShareMembersOnlyFilter $shareMembersOnlyFilter;
 	private MockObject&GroupFoldersGroupsMapper $groupFoldersGroupsMapper;
 	private MockObject&IL10N $translate;
+	private MockObject&AdminUserGroup $adminUserGroup;
 
 	private GroupController $controller;
 
@@ -83,6 +85,7 @@ class GroupControllerTest extends TestCase {
 		$this->shareMembersOnlyFilter = $this->createMock(ShareMembersOnlyFilter::class);
 		$this->groupFoldersGroupsMapper = $this->createMock(GroupFoldersGroupsMapper::class);
 		$this->translate = $this->createMock(IL10N::class);
+		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
 		$this->translate->method('t')->willReturnCallback(fn (string $text) => "translated: {$text}");
 
 		$this->controller = new GroupController(
@@ -100,6 +103,7 @@ class GroupControllerTest extends TestCase {
 			// The real policy, on a mocked mapper: the attachment rule itself is exercised.
 			new GroupAttachmentPolicy($this->groupFoldersGroupsMapper),
 			$this->translate,
+			$this->adminUserGroup,
 		);
 	}
 
@@ -515,5 +519,39 @@ class GroupControllerTest extends TestCase {
 		$actual = $this->controller->removeUserFromWorkspace(1, 'user01');
 
 		$this->assertSame(['SPACE-U-1'], $actual->getData()['groups']);
+	}
+
+	public function testRemoveUserFromWorkspaceRemovesTheLastManagerFromWorkspacesManagers(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn($this->workspace());
+
+		$user = $this->mockUser('user01');
+		$groups = $this->mockGroups(['SPACE-U-1', 'SPACE-GE-1']);
+
+		$groups['SPACE-U-1']->expects($this->once())->method('removeUser')->with($user);
+		$groups['SPACE-GE-1']->expects($this->once())->method('removeUser')->with($user);
+
+		$this->userService->method('canRemoveWorkspaceManagers')->with($user)->willReturn(true);
+
+		// Through AdminUserGroup, not through the deprecated UserService method.
+		$this->adminUserGroup->expects($this->once())->method('removeUser')->with($user);
+
+		$actual = $this->controller->removeUserFromWorkspace(1, 'user01');
+
+		$this->assertContains('WorkspacesManagers', $actual->getData()['groups']);
+	}
+
+	public function testRemoveUserFromWorkspaceKeepsAManagerOfOtherWorkspacesInWorkspacesManagers(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn($this->workspace());
+
+		$user = $this->mockUser('user01');
+		$groups = $this->mockGroups(['SPACE-U-1', 'SPACE-GE-1']);
+
+		$groups['SPACE-U-1']->method('removeUser');
+		$groups['SPACE-GE-1']->method('removeUser');
+
+		$this->userService->method('canRemoveWorkspaceManagers')->with($user)->willReturn(false);
+		$this->adminUserGroup->expects($this->never())->method('removeUser');
+
+		$this->controller->removeUserFromWorkspace(1, 'user01');
 	}
 }
