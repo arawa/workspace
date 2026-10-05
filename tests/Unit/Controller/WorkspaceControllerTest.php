@@ -29,6 +29,7 @@ namespace OCA\Workspace\Tests\Unit\Controller;
 use OCA\Workspace\Controller\WorkspaceController;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Folder\RootFolder;
+use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\Formatter\WorkspaceFormatter;
 use OCA\Workspace\Service\User\UserFormatter;
@@ -61,6 +62,7 @@ class WorkspaceControllerTest extends TestCase {
 	private MockObject&WorkspaceService $workspaceService;
 	private MockObject&UserFormatter $userFormatter;
 	private MockObject&SpaceManager $spaceManager;
+	private MockObject&AdminUserGroup $adminUserGroup;
 
 	private WorkspaceController $controller;
 
@@ -82,6 +84,7 @@ class WorkspaceControllerTest extends TestCase {
 		$this->workspaceService = $this->createMock(WorkspaceService::class);
 		$this->userFormatter = $this->createMock(UserFormatter::class);
 		$this->spaceManager = $this->createMock(SpaceManager::class);
+		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
 
 		$this->rootFolder
 			->expects($this->any())
@@ -103,6 +106,7 @@ class WorkspaceControllerTest extends TestCase {
 			$this->workspaceService,
 			$this->userFormatter,
 			$this->spaceManager,
+			$this->adminUserGroup,
 			'workspace'
 		);
 	}
@@ -183,7 +187,7 @@ class WorkspaceControllerTest extends TestCase {
 		$managerGroup->expects($this->never())->method('addUser');
 
 		$this->userService->method('canRemoveWorkspaceManagers')->with($user)->willReturn(true);
-		$this->userService->expects($this->once())->method('removeGEFromWM')->with($user);
+		$this->adminUserGroup->expects($this->once())->method('removeUser')->with($user);
 
 		$actual = $this->controller->changeUserRole(2, 'user01');
 
