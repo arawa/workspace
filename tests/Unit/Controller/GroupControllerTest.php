@@ -29,6 +29,7 @@ namespace OCA\Workspace\Tests\Unit\Controller;
 use OCA\Workspace\Controller\GroupController;
 use OCA\Workspace\Db\GroupFoldersGroupsMapper;
 use OCA\Workspace\Exceptions\Notifications\GroupCheckFailedException;
+use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Service\Group\GroupAttachmentPolicy;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
 use OCA\Workspace\Service\User\UserFormatter;
@@ -64,6 +65,7 @@ class GroupControllerTest extends TestCase {
 	private MockObject&ShareMembersOnlyFilter $shareMembersOnlyFilter;
 	private MockObject&GroupFoldersGroupsMapper $groupFoldersGroupsMapper;
 	private MockObject&IL10N $translate;
+	private MockObject&AdminUserGroup $adminUserGroup;
 
 	private GroupController $controller;
 
@@ -83,6 +85,7 @@ class GroupControllerTest extends TestCase {
 		$this->shareMembersOnlyFilter = $this->createMock(ShareMembersOnlyFilter::class);
 		$this->groupFoldersGroupsMapper = $this->createMock(GroupFoldersGroupsMapper::class);
 		$this->translate = $this->createMock(IL10N::class);
+		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
 		$this->translate->method('t')->willReturnCallback(fn (string $text) => "translated: {$text}");
 
 		$this->controller = new GroupController(
@@ -100,6 +103,7 @@ class GroupControllerTest extends TestCase {
 			// The real policy, on a mocked mapper: the attachment rule itself is exercised.
 			new GroupAttachmentPolicy($this->groupFoldersGroupsMapper),
 			$this->translate,
+			$this->adminUserGroup,
 		);
 	}
 
@@ -213,9 +217,9 @@ class GroupControllerTest extends TestCase {
 			->willReturn(false)
 		;
 
-		$this->userService
+		$this->adminUserGroup
 			->expects($this->never())
-			->method('removeGEFromWM')
+			->method('removeUser')
 		;
 
 		$actual = $this->controller->removeUserFromWorkspace(1, 'user01');
@@ -278,9 +282,9 @@ class GroupControllerTest extends TestCase {
 			->willReturn(true)
 		;
 
-		$this->userService
+		$this->adminUserGroup
 			->expects($this->once())
-			->method('removeGEFromWM')
+			->method('removeUser')
 			->with($user)
 		;
 
@@ -310,9 +314,9 @@ class GroupControllerTest extends TestCase {
 			->method('removeUser')
 		;
 
-		$this->userService
+		$this->adminUserGroup
 			->expects($this->never())
-			->method('removeGEFromWM')
+			->method('removeUser')
 		;
 
 		$this->expectException(\Exception::class);
