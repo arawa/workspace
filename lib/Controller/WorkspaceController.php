@@ -29,6 +29,7 @@ use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Folder\RootFolder;
+use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\Formatter\WorkspaceFormatter;
 use OCA\Workspace\Service\Group\ConnectedGroupsService;
@@ -70,6 +71,7 @@ class WorkspaceController extends Controller {
 		private IURLGenerator $urlGenerator,
 		private ConnectedGroupsService $connectedGroups,
 		private IAppConfig $appConfig,
+		private AdminUserGroup $adminUserGroup,
 		public $AppName,
 	) {
 		parent::__construct($AppName, $request);
@@ -430,7 +432,7 @@ class WorkspaceController extends Controller {
 			$managerGroup->removeUser($user);
 			$this->logger->debug('Removing a user from a GE group. Removing it from the ' . ManagersWorkspace::WORKSPACES_MANAGERS . ' group if needed.');
 			if ($this->userService->canRemoveWorkspaceManagers($user)) {
-				$this->userService->removeGEFromWM($user);
+				$this->adminUserGroup->removeUser($user);
 			}
 
 			return new JSONResponse();
