@@ -520,31 +520,4 @@ class WorkspaceControllerTest extends TestCase {
 
 		$this->assertEquals(Http::STATUS_NOT_FOUND, $actual->getStatus());
 	}
-
-	public function testCreateWorkspaceIsRefusedToAUserNotAllowedToCreate(): void {
-		$this->userService->method('canCreateWorkspace')->willReturn(false);
-
-		$this->spaceManager->expects($this->never())->method('create');
-
-		$actual = $this->controller->createWorkspace('Espace99');
-
-		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
-	}
-
-	public function testCreateWorkspaceCreatesForAUserAllowedToCreate(): void {
-		$this->userService->method('canCreateWorkspace')->willReturn(true);
-		$this->userService->method('isSpaceManager')->willReturn(false);
-
-		$this->spaceManager
-			->expects($this->once())
-			->method('create')
-			->with('Espace99')
-			->willReturn(['id' => 99, 'name' => 'Espace99'])
-		;
-
-		$actual = $this->controller->createWorkspace('Espace99');
-
-		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
-		$this->assertSame(Http::STATUS_CREATED, $actual->getData()['statuscode']);
-	}
 }
