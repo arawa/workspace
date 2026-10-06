@@ -187,6 +187,7 @@ export function renameSpace(spaceId, newSpaceName) {
 			if (resp.data.statuscode === 204) {
 				respFormat.data.statuscode = 204
 				respFormat.data.space = newSpaceName
+				respFormat.data.groups = resp.data.groups ?? {}
 				return respFormat
 			}
 
