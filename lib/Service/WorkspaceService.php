@@ -129,11 +129,11 @@ class WorkspaceService {
 	 * Returns a list of users whose name matches $term
 	 *
 	 * @param string $term
-	 * @param array|string $space
+	 * @param array $space the workspace, as loaded on the server
 	 *
 	 * @return array
 	 */
-	public function autoComplete(string $term, array|string $space): array {
+	public function autoComplete(string $term, array $space): array {
 		// lookup users
 		$searchingUsers = $this->searchUsers($term);
 
