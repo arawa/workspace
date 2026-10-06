@@ -308,25 +308,6 @@ class WorkspaceController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 * @param string|array $workspace
-	 */
-	public function addGroupsInfo(string|array $workspace): JSONResponse {
-		return new JSONResponse($this->workspaceService->addGroupsInfo($workspace));
-	}
-
-	/**
-	 * @NoAdminRequired
-	 * @param string|array $workspace
-	 */
-	public function addUsersInfo(string|array $workspace): JSONResponse {
-		if (gettype($workspace) === 'string') {
-			$workspace = json_decode($workspace, true);
-		}
-		return new JSONResponse($this->workspaceService->addUsersInfo($workspace));
-	}
-
-	/**
 	 * Returns a list of users whose name matches $term
 	 *
 	 * @NoAdminRequired
