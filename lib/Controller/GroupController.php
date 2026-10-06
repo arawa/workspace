@@ -125,6 +125,7 @@ class GroupController extends Controller {
 		// Never the user group (U-) nor the manager group (WM-), which the
 		// workspace cannot live without.
 		if (!$this->workspaceGroupPolicy->isSubgroup($spaceId, $gid)) {
+			$this->logger->warning("Refused to delete the {$gid} group, which is not a subgroup of the workspace {$spaceId}.");
 			return new JSONResponse(['You can only delete a subgroup of this workspace'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -161,6 +162,7 @@ class GroupController extends Controller {
 		// The user group (U-) and the manager group (WM-) follow the workspace's
 		// name, and are renamed along with it.
 		if (!$this->workspaceGroupPolicy->isSubgroup($spaceId, $gid)) {
+			$this->logger->warning("Refused to rename the {$gid} group, which is not a subgroup of the workspace {$spaceId}.");
 			return new JSONResponse(['You can only rename a subgroup of this workspace'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -203,6 +205,7 @@ class GroupController extends Controller {
 	 */
 	public function addUser(string $spaceId, string $gid, string $user): JSONResponse {
 		if (!$this->workspaceGroupPolicy->isOwnGroup((int)$spaceId, $gid)) {
+			$this->logger->warning("Refused to add the user {$user} to the {$gid} group, which is not a group of the workspace {$spaceId}.");
 			return new JSONResponse(['You may only add users to groups of this workspace'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -322,6 +325,7 @@ class GroupController extends Controller {
 		// Checked first, so that the answer never tells whether a group
 		// outside the workspace exists.
 		if (!$this->workspaceGroupPolicy->isOwnGroup($spaceId, $gid)) {
+			$this->logger->warning("Refused to remove the user {$user} from the {$gid} group, which is not a group of the workspace {$spaceId}.");
 			return new JSONResponse(['You may only remove users from groups of this workspace'], Http::STATUS_FORBIDDEN);
 		}
 

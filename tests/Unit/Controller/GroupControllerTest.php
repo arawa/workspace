@@ -340,6 +340,9 @@ class GroupControllerTest extends TestCase {
 	 * @dataProvider groupOutsideTheWorkspaceProvider
 	 */
 	public function testAddUserRefusesAGroupOutsideTheWorkspace(string $gid): void {
+		// Leaves a trace of the attempt.
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains($gid));
+
 		$this->mockSpaceOne();
 
 		$this->groupManager
@@ -356,6 +359,9 @@ class GroupControllerTest extends TestCase {
 	 * @dataProvider groupOutsideTheWorkspaceProvider
 	 */
 	public function testRenameRefusesAGroupOutsideTheWorkspace(string $gid): void {
+		// Leaves a trace of the attempt.
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains($gid));
+
 		$this->mockSpaceOne();
 
 		$this->groupManager
@@ -416,6 +422,8 @@ class GroupControllerTest extends TestCase {
 	}
 
 	public function testAddUserAddsTheUserToAGroupOfTheWorkspace(): void {
+		$this->logger->expects($this->never())->method('warning');
+
 		$this->mockSpaceOne();
 
 		$user = $this->mockUser('user01');
@@ -528,6 +536,9 @@ class GroupControllerTest extends TestCase {
 	 * @dataProvider groupOutsideTheWorkspaceProvider
 	 */
 	public function testRemoveUserRefusesAGroupOutsideTheWorkspace(string $gid): void {
+		// Leaves a trace of the attempt.
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains($gid));
+
 		$this->mockSpaceOne();
 
 		// Neither looked up: the answer must not tell whether the group exists.
@@ -629,6 +640,9 @@ class GroupControllerTest extends TestCase {
 	 * @dataProvider undeletableGroupProvider
 	 */
 	public function testDeleteRefusesAGroupItMustNotDelete(string $gid): void {
+		// Leaves a trace of the attempt.
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains($gid));
+
 		$this->mockSpaceOne();
 
 		$group = $this->mockGroup($gid);
@@ -644,6 +658,9 @@ class GroupControllerTest extends TestCase {
 	 * @dataProvider undeletableGroupProvider
 	 */
 	public function testRenameRefusesAGroupItMustNotRename(string $gid): void {
+		// Leaves a trace of the attempt.
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains($gid));
+
 		$this->mockSpaceOne();
 
 		$group = $this->mockGroup($gid);
