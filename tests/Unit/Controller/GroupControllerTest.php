@@ -27,11 +27,10 @@ declare(strict_types=1);
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use OCA\Workspace\Controller\GroupController;
-use OCA\Workspace\Db\GroupFoldersGroupsMapper;
-use OCA\Workspace\Exceptions\Notifications\GroupCheckFailedException;
+use OCA\Workspace\Exceptions\GroupException;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
-use OCA\Workspace\Service\Group\GroupAttachmentPolicy;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
+use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\User\UserFormatter;
 use OCA\Workspace\Service\User\UserWorkspace;
 use OCA\Workspace\Service\UserService;
@@ -42,7 +41,6 @@ use OCP\AppFramework\Http;
 use OCP\Collaboration\Collaborators\ISearch;
 use OCP\IGroup;
 use OCP\IGroupManager;
-use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -63,8 +61,6 @@ class GroupControllerTest extends TestCase {
 	private MockObject&UserWorkspace $userWorkspace;
 	private MockObject&GroupMembersOnlyChecker $groupMembersOnlyChecker;
 	private MockObject&ShareMembersOnlyFilter $shareMembersOnlyFilter;
-	private MockObject&GroupFoldersGroupsMapper $groupFoldersGroupsMapper;
-	private MockObject&IL10N $translate;
 	private MockObject&AdminUserGroup $adminUserGroup;
 
 	private GroupController $controller;
@@ -83,10 +79,7 @@ class GroupControllerTest extends TestCase {
 		$this->userWorkspace = $this->createMock(UserWorkspace::class);
 		$this->groupMembersOnlyChecker = $this->createMock(GroupMembersOnlyChecker::class);
 		$this->shareMembersOnlyFilter = $this->createMock(ShareMembersOnlyFilter::class);
-		$this->groupFoldersGroupsMapper = $this->createMock(GroupFoldersGroupsMapper::class);
-		$this->translate = $this->createMock(IL10N::class);
 		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
-		$this->translate->method('t')->willReturnCallback(fn (string $text) => "translated: {$text}");
 
 		$this->controller = new GroupController(
 			$this->groupsWorkspace,
@@ -100,10 +93,9 @@ class GroupControllerTest extends TestCase {
 			$this->userWorkspace,
 			$this->groupMembersOnlyChecker,
 			$this->shareMembersOnlyFilter,
-			// The real policy, on a mocked mapper: the attachment rule itself is exercised.
-			new GroupAttachmentPolicy($this->groupFoldersGroupsMapper),
-			$this->translate,
 			$this->adminUserGroup,
+			// The real policy too: which groups may be acted on is what is tested.
+			new WorkspaceGroupPolicy($this->spaceManager),
 		);
 	}
 
@@ -151,12 +143,13 @@ class GroupControllerTest extends TestCase {
 	 * Returns the groups of the workspace and the WorkspacesManagers group, keyed by gid.
 	 * The user is a member of the groups listed in $userGids.
 	 * The groups listed in $missingGids do not exist.
+	 * The groups listed in $otherGids exist too.
 	 *
 	 * @return array<string, IGroup&MockObject>
 	 */
-	private function mockGroups(array $userGids, array $missingGids = []): array {
+	private function mockGroups(array $userGids, array $missingGids = [], array $otherGids = []): array {
 		$groups = [];
-		$gids = [...array_keys($this->workspace()['groups']), 'WorkspacesManagers'];
+		$gids = [...array_keys($this->workspace()['groups']), 'WorkspacesManagers', ...$otherGids];
 		foreach (array_diff($gids, $missingGids) as $gid) {
 			$group = $this->createMock(IGroup::class);
 			$group
@@ -337,8 +330,12 @@ class GroupControllerTest extends TestCase {
 				'id' => 1,
 				'name' => 'Espace01',
 				'groupfolderId' => 10,
-				'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
-				'added_groups' => (object)['Marketing' => []],
+				'groups' => [
+					'SPACE-GE-1' => ['gid' => 'SPACE-GE-1', 'displayName' => 'WM-Espace01'],
+					'SPACE-U-1' => ['gid' => 'SPACE-U-1', 'displayName' => 'U-Espace01'],
+					'SPACE-G-HR-1' => ['gid' => 'SPACE-G-HR-1', 'displayName' => 'G-HR-Espace01'],
+				],
+				'added_groups' => (object)['Marketing' => ['gid' => 'Marketing', 'displayName' => 'Marketing']],
 			])
 		;
 	}
@@ -393,18 +390,41 @@ class GroupControllerTest extends TestCase {
 		];
 	}
 
-	public function testAddUserRefusesAPrivilegedGroupEvenListedInTheWorkspace(): void {
-		// A privileged group could already sit in a workspace's groups through
-		// data written before this fix: it must be refused regardless.
+	/**
+	 * @dataProvider outsideGidProvider
+	 */
+	public function testAddUserRefusesAnOutsideGroupEvenListedInTheWorkspace(string $gid): void {
+		// Being listed among the workspace's groups is not enough: the gid must
+		// be the one of the workspace's user group, manager group or a subgroup.
 		$this->spaceManager
 			->method('get')
 			->with(1)
-			->willReturn(['id' => 1, 'name' => 'Espace01', 'groups' => ['admin' => []], 'added_groups' => (object)[]])
+			->willReturn(['id' => 1, 'name' => 'Espace01', 'groups' => [$gid => ['gid' => $gid, 'displayName' => 'G-' . $gid]], 'added_groups' => (object)[]])
 		;
 
-		$actual = $this->controller->addUser('1', 'admin', 'user01');
+		$actual = $this->controller->addUser('1', $gid, 'user01');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
+	}
+
+	public static function outsideGidProvider(): array {
+		return [
+			'the Nextcloud administrators' => ['admin'],
+			'any other group' => ['SubAdmins'],
+		];
+	}
+
+	public function testAddUserAnswersNotFoundForAnUnknownUser(): void {
+		$this->mockSpaceOne();
+
+		$subgroup = $this->mockGroup('SPACE-G-HR-1');
+		$subgroup->expects($this->never())->method('addUser');
+		$this->groupManager->method('get')->willReturn($subgroup);
+		$this->userManager->method('get')->with('nobody')->willReturn(null);
+
+		$actual = $this->controller->addUser('1', 'SPACE-G-HR-1', 'nobody');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
 	}
 
 	public function testAddUserAddsTheUserToAGroupOfTheWorkspace(): void {
@@ -437,7 +457,6 @@ class GroupControllerTest extends TestCase {
 		$subgroup->method('getBackendNames')->willReturn(['Database']);
 		$subgroup->method('count')->willReturn(0);
 
-		$this->groupManager->method('search')->willReturn([]);
 		$this->groupManager->method('get')->with('SPACE-G-HR-1')->willReturn($subgroup);
 
 		$subgroup->expects($this->once())->method('setDisplayName')->with('G-Finance-Espace01');
@@ -447,100 +466,65 @@ class GroupControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
 	}
 
-	public function testAttachGroupToSpaceAcceptsANewSubgroup(): void {
-		// The frontend creates a subgroup (group#create), then attaches it.
+	public function testCreateCreatesASubgroupAttachedToTheWorkspace(): void {
 		$this->mockSpaceOne();
+		$group = $this->mockGroup('SPACE-G-Finance-1', 'G-Finance-Espace01');
+		$group->method('getBackendNames')->willReturn(['Database']);
 
-		$this->groupManager->method('get')->with('SPACE-G-Finance-1')
-			->willReturn($this->mockGroup('SPACE-G-Finance-1', 'G-Finance-Espace01'));
+		// The surrounding blanks are not part of the name.
+		$this->spaceManager
+			->expects($this->once())
+			->method('createSubgroup')
+			->with(1, 'Finance')
+			->willReturn($group)
+		;
 
-		$this->groupFoldersGroupsMapper->method('isGroupAppliedToAGroupfolder')
-			->with('SPACE-G-Finance-1')
-			->willReturn(false);
+		$actual = $this->controller->create(1, ' Finance ');
 
-		$this->spaceManager->expects($this->once())->method('attachGroup')->with(10, 'SPACE-G-Finance-1');
-
-		$actual = $this->controller->attachGroupToSpace(1, 'SPACE-G-Finance-1');
-
-		$this->assertSame(Http::STATUS_ACCEPTED, $actual->getStatus());
-	}
-
-	public function testAttachGroupToSpaceAcceptsAnOrdinaryGroup(): void {
-		$this->mockSpaceOne();
-
-		$this->groupManager->method('get')->with('Marketing')->willReturn($this->mockGroup('Marketing'));
-
-		$this->spaceManager->expects($this->once())->method('attachGroup')->with(10, 'Marketing');
-
-		$actual = $this->controller->attachGroupToSpace(1, 'Marketing');
-
-		$this->assertSame(Http::STATUS_ACCEPTED, $actual->getStatus());
-	}
-
-	public function testAttachGroupToSpaceRefusesAWorkspaceGroupAlreadyAttached(): void {
-		$this->groupManager->method('get')->with('SPACE-GE-2')
-			->willReturn($this->mockGroup('SPACE-GE-2', 'WM-Espace02'));
-
-		$this->groupFoldersGroupsMapper->method('isGroupAppliedToAGroupfolder')
-			->with('SPACE-GE-2')
-			->willReturn(true);
-
-		$this->spaceManager->expects($this->never())->method('attachGroup');
-
-		$actual = $this->controller->attachGroupToSpace(1, 'SPACE-GE-2');
-
-		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
+		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
+		$this->assertSame('SPACE-G-Finance-1', $actual->getData()['group']['gid']);
+		$this->assertSame('G-Finance-Espace01', $actual->getData()['group']['displayName']);
 	}
 
 	/**
-	 * @dataProvider privilegedGidProvider
+	 * @dataProvider emptyNameProvider
 	 */
-	public function testAttachGroupToSpaceRefusesAPrivilegedGroup(string $gid): void {
-		$this->groupManager->method('get')->with($gid)->willReturn($this->mockGroup($gid));
+	public function testCreateRefusesAnEmptyName(string $name): void {
+		$this->spaceManager->expects($this->never())->method('createSubgroup');
 
-		$this->spaceManager->expects($this->never())->method('attachGroup');
+		$actual = $this->controller->create(1, $name);
 
-		$actual = $this->controller->attachGroupToSpace(1, $gid);
-
-		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $actual->getStatus());
 	}
 
-	public static function privilegedGidProvider(): array {
+	public static function emptyNameProvider(): array {
 		return [
-			'the Nextcloud administrators' => ['admin'],
-			'the General Managers' => ['GeneralManager'],
-			'the Workspaces Managers' => ['WorkspacesManagers'],
+			'an empty name' => [''],
+			'only blanks' => ['   '],
 		];
 	}
 
-	public function testAttachGroupToSpaceAnswersNotFoundForAnUnknownGroup(): void {
-		$this->groupManager->method('get')->willReturn(null);
+	public function testCreateAnswersConflictWhenTheGroupAlreadyExists(): void {
+		$this->mockSpaceOne();
+		$this->spaceManager
+			->method('createSubgroup')
+			->willThrowException(new GroupException('Group with display name G-Finance-Espace01 already exists.', Http::STATUS_CONFLICT))
+		;
 
-		$this->spaceManager->expects($this->never())->method('attachGroup');
+		$actual = $this->controller->create(1, 'Finance');
 
-		$actual = $this->controller->attachGroupToSpace(1, 'Nowhere');
-
-		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
+		$this->assertSame(Http::STATUS_CONFLICT, $actual->getStatus());
 	}
 
-	public function testAttachGroupToSpaceRefusesWhenTheGroupCannotBeChecked(): void {
-		// Fail closed: a database error must refuse the attachment, not allow it.
-		$this->groupManager->method('get')->with('SPACE-G-Finance-1')
-			->willReturn($this->mockGroup('SPACE-G-Finance-1', 'G-Finance-Espace01'));
+	public function testCreateRefusesTheNameOfAnotherGroupOfTheWorkspace(): void {
+		// G-hr-Espace01 is G-HR-Espace01, the name of SPACE-G-HR-1, in another case.
+		$this->mockSpaceOne();
 
-		$this->groupFoldersGroupsMapper->method('isGroupAppliedToAGroupfolder')
-			->willThrowException(new \RuntimeException('relation "oc_group_folders_groups" does not exist'));
+		$this->spaceManager->expects($this->never())->method('createSubgroup');
 
-		$this->logger->expects($this->once())->method('error');
-		$this->spaceManager->expects($this->never())->method('attachGroup');
+		$actual = $this->controller->create(1, 'hr');
 
-		try {
-			$this->controller->attachGroupToSpace(1, 'SPACE-G-Finance-1');
-			$this->fail('A GroupCheckFailedException was expected.');
-		} catch (GroupCheckFailedException $e) {
-			$this->assertSame('translated: Error attaching the group', $e->getTitle());
-			$this->assertStringStartsWith('translated: ', $e->getMessage());
-		}
+		$this->assertSame(Http::STATUS_CONFLICT, $actual->getStatus());
 	}
 
 	public function testRemoveUserFromWorkspaceAnswersNotFoundForAnUnknownUser(): void {
@@ -558,10 +542,9 @@ class GroupControllerTest extends TestCase {
 	public function testRemoveUserRefusesAGroupOutsideTheWorkspace(string $gid): void {
 		$this->mockSpaceOne();
 
-		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
-		$group = $this->mockGroup($gid);
-		$group->expects($this->never())->method('removeUser');
-		$this->groupManager->method('get')->willReturn($group);
+		// Neither looked up: the answer must not tell whether the group exists.
+		$this->userManager->expects($this->never())->method('get');
+		$this->groupManager->expects($this->never())->method('get');
 
 		$actual = $this->controller->removeUser($this->createMock(IRequest::class), 1, $gid, 'user01');
 
@@ -591,13 +574,67 @@ class GroupControllerTest extends TestCase {
 		$this->assertContains('SPACE-G-HR-1', $actual->getData()['groups']);
 	}
 
-	public function testRemoveUserAnswersNotFoundForAnUnknownGroup(): void {
+	/**
+	 * Workspace 1 with an added group whose display name starts with G-,
+	 * which classifies it among the workspace's groups.
+	 */
+	private function workspaceWithAnAddedGroupNamedLikeASubgroup(): array {
+		$space = $this->workspace();
+		$space['groups']['Compta'] = ['gid' => 'Compta', 'displayName' => 'G-Compta'];
+
+		return $space;
+	}
+
+	public function testRemoveUserFromWorkspaceLeavesTheAddedGroupsAlone(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn($this->workspaceWithAnAddedGroupNamedLikeASubgroup());
+		$user = $this->mockUser('user01');
+		$groups = $this->mockGroups(['SPACE-U-1', 'Compta'], [], ['Compta']);
+
+		$groups['SPACE-U-1']->expects($this->once())->method('removeUser')->with($user);
+		$groups['Compta']->expects($this->never())->method('removeUser');
+
+		$this->userService->method('canRemoveWorkspaceManagers')->willReturn(false);
+
+		$actual = $this->controller->removeUserFromWorkspace(1, 'user01');
+
+		$this->assertNotContains('Compta', $actual->getData()['groups']);
+	}
+
+	public function testRemoveUserInCascadeLeavesTheAddedGroupsAlone(): void {
+		$this->spaceManager->method('get')->with(1)->willReturn($this->workspaceWithAnAddedGroupNamedLikeASubgroup());
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->with('cascade', false)->willReturn(true);
+
+		$user = $this->mockUser('user01');
+		$groups = $this->mockGroups(['SPACE-U-1', 'Compta'], [], ['Compta']);
+
+		$groups['Compta']->expects($this->never())->method('removeUser');
+
+		$this->userService->method('canRemoveWorkspaceManagers')->willReturn(false);
+
+		$actual = $this->controller->removeUser($request, 1, 'SPACE-U-1', 'user01');
+
+		$this->assertNotContains('Compta', $actual->getData()['groups']);
+	}
+
+	public function testRemoveUserAnswersNotFoundForAGroupOfTheWorkspaceThatNoLongerExists(): void {
+		// Still attached to the groupfolder, but deleted from Nextcloud.
+		$this->mockSpaceOne();
 		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
 		$this->groupManager->method('get')->willReturn(null);
 
-		$actual = $this->controller->removeUser($this->createMock(IRequest::class), 1, 'Nowhere', 'user01');
+		$actual = $this->controller->removeUser($this->createMock(IRequest::class), 1, 'SPACE-G-HR-1', 'user01');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $actual->getStatus());
+	}
+
+	public function testRemoveUserRefusesAnUnknownGroup(): void {
+		$this->mockSpaceOne();
+
+		$actual = $this->controller->removeUser($this->createMock(IRequest::class), 1, 'Nowhere', 'user01');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
 	}
 
 	/**
@@ -611,6 +648,21 @@ class GroupControllerTest extends TestCase {
 		$this->groupManager->method('get')->willReturn($group);
 
 		$actual = $this->controller->delete($gid, 1);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
+	}
+
+	/**
+	 * @dataProvider undeletableGroupProvider
+	 */
+	public function testRenameRefusesAGroupItMustNotRename(string $gid): void {
+		$this->mockSpaceOne();
+
+		$group = $this->mockGroup($gid);
+		$group->expects($this->never())->method('setDisplayName');
+		$this->groupManager->method('get')->willReturn($group);
+
+		$actual = $this->controller->rename('G-Finance-Espace01', $gid, 1);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $actual->getStatus());
 	}
@@ -633,6 +685,70 @@ class GroupControllerTest extends TestCase {
 		$this->groupManager->method('get')->with('SPACE-G-HR-1')->willReturn($subgroup);
 
 		$actual = $this->controller->delete(rawurlencode(rawurlencode('SPACE-G-HR-1')), 1);
+
+		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
+	}
+
+	private function mockSpaceWithTwoSubgroups(): IGroup&MockObject {
+		$this->spaceManager
+			->method('get')
+			->with(1)
+			->willReturn([
+				'id' => 1,
+				'name' => 'Espace01',
+				'groups' => [
+					'SPACE-GE-1' => ['gid' => 'SPACE-GE-1', 'displayName' => 'WM-Espace01'],
+					'SPACE-U-1' => ['gid' => 'SPACE-U-1', 'displayName' => 'U-Espace01'],
+					'SPACE-G-HR-1' => ['gid' => 'SPACE-G-HR-1', 'displayName' => 'G-HR-Espace01'],
+					'SPACE-G-Finance-1' => ['gid' => 'SPACE-G-Finance-1', 'displayName' => 'G-Finance-Espace01'],
+				],
+				'added_groups' => (object)[],
+			])
+		;
+
+		$subgroup = $this->mockGroup('SPACE-G-HR-1', 'G-HR-Espace01');
+		$subgroup->method('getBackendNames')->willReturn(['Database']);
+		$this->groupManager->method('get')->with('SPACE-G-HR-1')->willReturn($subgroup);
+
+		return $subgroup;
+	}
+
+	/**
+	 * @dataProvider nameWithoutSubgroupPrefixProvider
+	 */
+	public function testRenameRefusesANameWithoutTheSubgroupPrefix(string $newGroupName): void {
+		$subgroup = $this->mockSpaceWithTwoSubgroups();
+		$subgroup->expects($this->never())->method('setDisplayName');
+
+		$actual = $this->controller->rename($newGroupName, 'SPACE-G-HR-1', 1);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $actual->getStatus());
+	}
+
+	public static function nameWithoutSubgroupPrefixProvider(): array {
+		return [
+			'the user group of this workspace' => ['U-Espace01'],
+			'the manager group of another workspace' => ['WM-Espace02'],
+			'a manager group from before 3.0' => ['GE-Espace01'],
+			'any group' => ['admin'],
+			'the prefix in another case' => ['g-HR-Espace01'],
+		];
+	}
+
+	public function testRenameRefusesTheNameOfAnotherSubgroupOfTheWorkspace(): void {
+		$subgroup = $this->mockSpaceWithTwoSubgroups();
+		$subgroup->expects($this->never())->method('setDisplayName');
+
+		$actual = $this->controller->rename('G-FINANCE-Espace01', 'SPACE-G-HR-1', 1);
+
+		$this->assertSame(Http::STATUS_CONFLICT, $actual->getStatus());
+	}
+
+	public function testRenameAcceptsTheSubgroupsOwnNameInAnotherCase(): void {
+		$subgroup = $this->mockSpaceWithTwoSubgroups();
+		$subgroup->expects($this->once())->method('setDisplayName')->with('G-hr-Espace01');
+
+		$actual = $this->controller->rename('G-hr-Espace01', 'SPACE-G-HR-1', 1);
 
 		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
 	}

@@ -4,6 +4,7 @@ namespace OCA\Workspace\Tests\Unit\Group\SubGroups;
 
 use OCA\Workspace\Exceptions\GroupException;
 use OCA\Workspace\Group\SubGroups\SubGroup;
+use OCP\AppFramework\Http;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -142,5 +143,46 @@ class SubGroupTest extends TestCase {
 		$this->expectExceptionMessage("Group with display name $displayName already exists.");
 
 		$this->subGroup->create($groupname, $id, $spacename);
+	}
+
+	public function testCreateAcceptsAGidOfTheMaximumLength(): void {
+		// SPACE-G- (8) + 54 characters + -1 (2) = 64.
+		$groupname = str_repeat('a', 54);
+
+		$this->groupManager->method('search')->willReturn([]);
+		$this->groupManager->method('get')->willReturn(null);
+
+		$group = $this->createMock(IGroup::class);
+		$this->groupManager
+			->expects($this->once())
+			->method('createGroup')
+			->with(SubGroup::PREFIX_GID . $groupname . '-1')
+			->willReturn($group)
+		;
+
+		$this->assertSame($group, $this->subGroup->create($groupname, 1, 'Espace01'));
+	}
+
+	public function testCreateRefusesANameMakingTheGidTooLong(): void {
+		// Above 64 characters, Nextcloud would store a hash as the gid.
+		$groupname = str_repeat('a', 55);
+
+		$this->groupManager->method('search')->willReturn([]);
+		$this->groupManager->method('get')->willReturn(null);
+		$this->groupManager->expects($this->never())->method('createGroup');
+
+		$this->expectException(GroupException::class);
+		$this->expectExceptionCode(Http::STATUS_BAD_REQUEST);
+		$this->subGroup->create($groupname, 1, 'Espace01');
+	}
+
+	public function testCreateFailsWhenNoBackendCreatesTheGroup(): void {
+		$this->groupManager->method('search')->willReturn([]);
+		$this->groupManager->method('get')->willReturn(null);
+		$this->groupManager->method('createGroup')->willReturn(null);
+
+		$this->expectException(GroupException::class);
+		$this->expectExceptionCode(Http::STATUS_INTERNAL_SERVER_ERROR);
+		$this->subGroup->create('HR', 1, 'Espace01');
 	}
 }

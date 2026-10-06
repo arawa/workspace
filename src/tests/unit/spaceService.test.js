@@ -21,8 +21,7 @@
  */
 
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addGroupToWorkspace, getSpace, transferUsersToUserGroup } from '../../services/spaceService.js'
-import { showError } from '@nextcloud/dialogs'
+import { getSpace, transferUsersToUserGroup } from '../../services/spaceService.js'
 import axios from '@nextcloud/axios'
 
 describe('transferUsersToUserGroup method', () => {
@@ -188,47 +187,5 @@ describe('getSpace method', () => {
 		axios.get.mockRejectedValue(new Error('Request failed with status code 404'))
 
 		await expect(getSpace(42)).rejects.toThrow('404')
-	})
-})
-
-describe('addGroupToWorkspace method', () => {
-	beforeEach(() => {
-		showError.mockClear()
-	})
-
-	it('Shows the title and message the server sent', async () => {
-		axios.post.mockRejectedValue({
-			response: {
-				data: {
-					title: 'Error attaching the group',
-					message: 'The group could not be checked, so it was not attached.',
-				},
-			},
-		})
-
-		await expect(addGroupToWorkspace(1, 'SPACE-G-HR-1')).rejects.toThrow()
-
-		const html = showError.mock.calls[0][0]
-		expect(html).toContain('Error attaching the group')
-		expect(html).toContain('The group could not be checked, so it was not attached.')
-		expect(html).not.toContain('Error groups')
-	})
-
-	it('Keeps the generic message when the server sent none', async () => {
-		axios.post.mockRejectedValue({ response: { data: ['The group SPACE-G-HR-1 cannot be attached to a workspace'] } })
-
-		await expect(addGroupToWorkspace(1, 'SPACE-G-HR-1')).rejects.toThrow()
-
-		const html = showError.mock.calls[0][0]
-		expect(html).toContain('Error groups')
-		expect(html).toContain('Impossible to attach the {gid} group to workspace.')
-	})
-
-	it('Keeps the generic message on a network error', async () => {
-		axios.post.mockRejectedValue(new Error('Network Error'))
-
-		await expect(addGroupToWorkspace(1, 'SPACE-G-HR-1')).rejects.toThrow()
-
-		expect(showError.mock.calls[0][0]).toContain('Error groups')
 	})
 })
