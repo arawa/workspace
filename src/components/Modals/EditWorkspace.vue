@@ -186,19 +186,11 @@ export default {
 						space: oldSpace,
 					})
 
-					const groupKeys = Object.keys(spaceBeforeRenamed.groups)
-					groupKeys.forEach(key => {
-						const group = spaceBeforeRenamed.groups[key]
-						if (!this.checkSpaceNameIsEqual(group.displayName, oldSpaceName)) {
-							group.displayName = this.replaceSpaceName(group.displayName, oldSpaceName)
+					// The backend renamed the workspace's own groups along with it
+					Object.entries(responseRename.groups).forEach(([gid, displayName]) => {
+						if (spaceBeforeRenamed.groups[gid]) {
+							spaceBeforeRenamed.groups[gid].displayName = displayName
 						}
-						const newDisplayName = group.displayName.replace(oldSpaceName, this.spacename)
-						// Renames group
-						this.$store.dispatch('renameGroup', {
-							name: this.spacename,
-							gid: group.gid,
-							newGroupName: newDisplayName,
-						})
 					})
 				}
 			}
@@ -218,56 +210,6 @@ export default {
 
 			this.$emit('close')
 
-		},
-		/**
-		 * @param {string} groupname the displayname from a group
-		 * @param {string} oldSpaceName the currently space name
-		 * To fix a bug from release 3.0.2
-		 */
-		checkSpaceNameIsEqual(groupname, oldSpaceName) {
-			let spaceNameFiltered = ''
-
-			if (groupname.startsWith('U-')) {
-				spaceNameFiltered = groupname.replace('U-', '')
-			}
-
-			if (groupname.startsWith('WM-')) {
-				spaceNameFiltered = groupname.replace('WM-', '')
-			} else if (groupname.startsWith('GE-')) {
-				spaceNameFiltered = groupname.replace('GE-', '')
-			}
-
-			if (groupname.startsWith('G-')) {
-				spaceNameFiltered = groupname.replace('G-', '')
-			}
-
-			if (spaceNameFiltered === oldSpaceName) {
-				return true
-			}
-
-			return false
-		},
-		/**
-		 * @param {string} groupname the displayname from a group
-		 * @param {string} oldSpaceName the currently space name
-		 * To fix a bug from release 3.0.2
-		 */
-		replaceSpaceName(groupname, oldSpaceName) {
-			const spaceNameSplitted = groupname
-				.split('-')
-				.filter(element => element)
-
-			if (spaceNameSplitted[0] === 'WM'
-					|| spaceNameSplitted[0] === 'U') {
-				spaceNameSplitted[1] = oldSpaceName
-			}
-
-			if (spaceNameSplitted[0] === 'G') {
-				const lengthMax = spaceNameSplitted.length - 1
-				spaceNameSplitted[lengthMax] = oldSpaceName
-			}
-
-			return spaceNameSplitted.join('-')
 		},
 		updateColor(e) {
 			this.color = e

@@ -26,7 +26,6 @@ import { PREFIX_MANAGER, PREFIX_USER } from '../constants.js'
 import { generateUrl } from '@nextcloud/router'
 import BadCreateError from '../Errors/BadCreateError.js'
 import showNotificationError, { showCreatingWorkspaceNotification } from './Notifications/NotificationError.js'
-import AddGroupToGroupfolderError from '../Errors/Groupfolders/AddGroupToGroupfolderError.js'
 
 /**
 	* @param {string} spaceName it's a name for the space to create
@@ -133,29 +132,6 @@ export function isSpaceUsers(group) {
 }
 
 /**
- * @param {number} spaceId of a workspace
- * @param {string} gid it's an id (string format) of a group
- * @return {Promise}
- * @throws {AddGroupToGroupfolderError}
- */
-export function addGroupToWorkspace(spaceId, gid) {
-	return axios.post(generateUrl(`/apps/workspace/spaces/${spaceId}/group-attach`), {
-		gid,
-	})
-		.then(resp => {
-			return resp.data
-		})
-		.catch(error => {
-			showNotificationError(
-				'Error groups',
-				`Impossible to attach the ${error} group to workspace. May be a problem with the connection ?`,
-				5000)
-			console.error('Impossible to attach the group to workspace. May be a problem with the connection ?', gid, error)
-			throw new AddGroupToGroupfolderError('Error to add Space Manager group in the groupfolder')
-		})
-}
-
-/**
  * @param {number} spaceId it's the id relative to workspace
  * @return {Promise}
  */
@@ -200,6 +176,7 @@ export function renameSpace(spaceId, newSpaceName) {
 			if (resp.data.statuscode === 204) {
 				respFormat.data.statuscode = 204
 				respFormat.data.space = newSpaceName
+				respFormat.data.groups = resp.data.groups ?? {}
 				return respFormat
 			}
 
