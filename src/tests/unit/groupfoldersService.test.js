@@ -21,7 +21,7 @@
  */
 
 import { expect } from '@jest/globals'
-import { getAll, formatGroups, formatUsers, checkGroupfolderNameExist, enableAcl, addGroupToGroupfolder, addGroupToManageACLForGroupfolder, removeGroupToManageACLForGroupfolder, createGroupfolder, destroy, rename } from '../../services/groupfoldersService.js'
+import { getAll, checkGroupfolderNameExist, enableAcl, addGroupToGroupfolder, addGroupToManageACLForGroupfolder, removeGroupToManageACLForGroupfolder, createGroupfolder, destroy, rename } from '../../services/groupfoldersService.js'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
@@ -94,39 +94,6 @@ describe('getAll function', () => {
 		} catch (err) {
 			expect(err).toBeInstanceOf(Error)
 		}
-	})
-})
-
-describe('formatGroups function', () => {
-	beforeEach(() => {
-		axios.mockClear()
-	})
-	it('calls axios.post method', async () => {
-		const spy = jest.spyOn(axios, 'post')
-		axios.post.mockResolvedValue(responseValue)
-		await formatGroups({})
-		expect(spy).toHaveBeenCalled()
-	})
-	it('returns entire object received from axios.post', async () => {
-		axios.post.mockResolvedValue(responseValue)
-		const res = await formatGroups({})
-		expect(res).toEqual(responseValue)
-	})
-})
-
-describe('formatUsers function', () => {
-	beforeEach(() => {
-		axios.mockClear()
-	})
-	it('calls axios.post method', () => {
-		axios.post.mockResolvedValue(responseValue)
-		formatUsers({})
-		expect(axios.post).toBeCalled()
-	})
-	it('returns entire object received from axios.post', async () => {
-		axios.post.mockResolvedValue(responseValue)
-		const res = await formatUsers({})
-		expect(res).toEqual(responseValue)
 	})
 })
 

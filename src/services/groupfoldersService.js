@@ -51,38 +51,6 @@ export function getAll() {
 }
 
 /**
- *
- * @param {object} space it's an object relative to space
- * @return {Promise}
- */
-export function formatGroups(space) {
-	const data = axios.post(generateUrl('/apps/workspace/api/workspace/formatGroups'), { workspace: space })
-		.then(resp => {
-			return resp
-		})
-		.catch(error => {
-			console.error('Error POST to format space\'s groups', error)
-		})
-	return data
-}
-
-/**
- *
- * @param {object} space it's an object relative to space
- * @return {Promise}
- */
-export function formatUsers(space) {
-	const data = axios.post(generateUrl('/apps/workspace/api/workspace/formatUsers'), { workspace: space })
-		.then(resp => {
-			return resp
-		})
-		.catch(error => {
-			console.error('Error POST to format space\'s users', error)
-		})
-	return data
-}
-
-/**
  * @param {string} spaceName it's the name of space to check
  * @return {boolean}
  * @throws {CheckGroupfolderNameExistError}
