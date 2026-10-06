@@ -113,10 +113,7 @@ export default {
 			const spaceId = space.id
 			// TODO: limit max results?
 			this.isLookingUpUsers = true
-			axios.post(generateUrl(`/apps/workspace/api/autoComplete/${term}/${spaceId}`),
-				{
-					space,
-				})
+			axios.post(generateUrl(`/apps/workspace/api/autoComplete/${term}/${spaceId}`))
 				.then((resp) => {
 					if (resp.status === 200) {
 						const users = this.removeDuplicatedUsers(resp.data)

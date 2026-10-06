@@ -310,18 +310,14 @@ class WorkspaceController extends Controller {
 	/**
 	 * Returns a list of users whose name matches $term
 	 *
-	 * @NoAdminRequired
-	 * @param string $term
-	 * @param string $spaceId
-	 * @param string|array $space
+	 * The workspace is read on the server, never from the request: the roles
+	 * and groups of the users found are those of this workspace only.
 	 *
+	 * @NoAdminRequired
+	 * @SpaceAdminRequired
 	 */
-	public function lookupUsers(string $term,
-		string $spaceId,
-		string|array $space): JSONResponse {
-		if (gettype($space) === 'string') {
-			$space = json_decode($space, true);
-		}
+	public function lookupUsers(string $term, int $spaceId): JSONResponse {
+		$space = $this->spaceManager->get($spaceId);
 		$users = $this->workspaceService->autoComplete($term, $space);
 		return new JSONResponse($users);
 	}
