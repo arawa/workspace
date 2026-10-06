@@ -54,6 +54,7 @@ use OCA\Workspace\Service\WorkspaceService;
 use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\Services\IAppConfig;
 use OCP\Files\Cache\ICacheEntry;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -1996,7 +1997,7 @@ class SpaceManagerTest extends TestCase {
 			->with($newSpaceName, $spaceId)
 		;
 
-		$this->spaceManager->rename($spaceId, $newSpaceName);
+		$this->assertSame($newSpaceName, $this->spaceManager->rename($spaceId, ' ' . $newSpaceName . ' '));
 	}
 
 	public function testRenameWorkspaceWithSpecialCharacter(): void {
@@ -2071,6 +2072,98 @@ class SpaceManagerTest extends TestCase {
 
 		$this->expectException(NotFoundException::class);
 		$this->spaceManager->rename($spaceId, 'SpaceOne');
+	}
+
+	/**
+	 * Sets the display prefixes of the user and manager groups, which
+	 * GroupsWorkspace keeps in static properties.
+	 */
+	private function setDisplayPrefixes(string $userPrefix, string $managerPrefix): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig
+			->method('getAppValue')
+			->willReturnCallback(fn (string $key) => $key === 'DISPLAY_PREFIX_USER_GROUP' ? $userPrefix : $managerPrefix)
+		;
+
+		new UserGroup($this->groupManager, $appConfig);
+	}
+
+	/**
+	 * Workspace 1, named Espace01, as get() returns it.
+	 */
+	private function workspaceToRename(): array {
+		$groups = [
+			'SPACE-U-1' => 'U-Espace01',
+			// A manager group named before 3.0.
+			'SPACE-GE-1' => 'GE-Espace01',
+			'SPACE-G-HR-1' => 'G-HR-Espace01',
+			// A subgroup created before 3.0.
+			'Finance-1' => 'G-Finance-Espace01',
+			// A subgroup renamed by hand.
+			'SPACE-G-Legal-1' => 'G-Legal',
+			// An added group whose name starts with G-.
+			'Compta' => 'G-Compta-Espace01',
+		];
+
+		$formatted = [];
+		foreach ($groups as $gid => $displayName) {
+			$formatted[$gid] = ['gid' => $gid, 'displayName' => $displayName];
+		}
+
+		return ['id' => 1, 'name' => 'Espace01', 'groups' => $formatted];
+	}
+
+	/**
+	 * @return array<string, IGroup&MockObject>
+	 */
+	private function mockGroupsToRename(): array {
+		$groups = [];
+		foreach (array_keys($this->workspaceToRename()['groups']) as $gid) {
+			$groups[$gid] = $this->createMock(IGroup::class);
+		}
+
+		$this->groupManager->method('get')->willReturnCallback(fn (string $gid) => $groups[$gid] ?? null);
+
+		return $groups;
+	}
+
+	public function testRenameOwnGroupsRenamesTheWorkspacesOwnGroups(): void {
+		$groups = $this->mockGroupsToRename();
+
+		$expected = [
+			'SPACE-U-1' => 'U-Espace02',
+			'SPACE-GE-1' => 'WM-Espace02',
+			'SPACE-G-HR-1' => 'G-HR-Espace02',
+			'Finance-1' => 'G-Finance-Espace02',
+		];
+		foreach ($expected as $gid => $displayName) {
+			$groups[$gid]->expects($this->once())->method('setDisplayName')->with($displayName);
+		}
+		// Not named after the workspace, or not one of its own groups.
+		$groups['SPACE-G-Legal-1']->expects($this->never())->method('setDisplayName');
+		$groups['Compta']->expects($this->never())->method('setDisplayName');
+
+		$this->assertSame($expected, $this->spaceManager->renameOwnGroups($this->workspaceToRename(), 'Espace02'));
+	}
+
+	public function testRenameOwnGroupsUsesTheConfiguredPrefixes(): void {
+		$groups = $this->mockGroupsToRename();
+
+		$groups['SPACE-U-1']->expects($this->once())->method('setDisplayName')->with('Members-Espace02');
+		$groups['SPACE-GE-1']->expects($this->once())->method('setDisplayName')->with('Admins-Espace02');
+
+		$this->setDisplayPrefixes('Members-', 'Admins-');
+		try {
+			$this->spaceManager->renameOwnGroups($this->workspaceToRename(), 'Espace02');
+		} finally {
+			$this->setDisplayPrefixes('U-', 'WM-');
+		}
+	}
+
+	public function testRenameOwnGroupsSkipsAGroupThatNoLongerExists(): void {
+		$this->groupManager->method('get')->willReturn(null);
+
+		$this->assertSame([], $this->spaceManager->renameOwnGroups($this->workspaceToRename(), 'Espace02'));
 	}
 
 	/**

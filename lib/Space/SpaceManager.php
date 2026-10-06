@@ -45,6 +45,7 @@ use OCA\Workspace\Service\Group\ConnectedGroupsService;
 use OCA\Workspace\Service\Group\GroupFormatter;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
 use OCA\Workspace\Service\Group\UserGroup;
+use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\User\UserFormatter;
 use OCA\Workspace\Service\UserService;
@@ -361,7 +362,10 @@ class SpaceManager {
 	 * @param int $spaceId related to the id of a space.
 	 * @param string $newSpaceName related to the  new space name.
 	 */
-	public function rename(int $spaceId, string $newSpaceName): void {
+	/**
+	 * @return string The workspace's new name, as saved
+	 */
+	public function rename(int $spaceId, string $newSpaceName): string {
 		$space = $this->spaceMapper->find($spaceId);
 
 		if (is_null($space)) {
@@ -380,6 +384,8 @@ class SpaceManager {
 
 		$this->folderHelper->renameFolder($space->getGroupfolderId(), $newSpaceName);
 		$this->spaceMapper->updateSpaceName($newSpaceName, $spaceId);
+
+		return $newSpaceName;
 	}
 
 	public function setQuota(int $spaceId, int $quota): void {
@@ -445,6 +451,48 @@ class SpaceManager {
 			$newGroupName = str_replace($oldSpacename, $newSpacename, $group->getDisplayName());
 			$group->setDisplayName($newGroupName);
 		}
+	}
+
+	/**
+	 * Renames the workspace's own groups after its new name. The user group
+	 * (U-) and the manager group (WM-) take the display name the workspace's
+	 * name dictates. A subgroup named after the old name (G-<name>-<old name>)
+	 * takes the new one; any other subgroup keeps its name. Added groups are
+	 * never renamed.
+	 *
+	 * @param array $space The workspace as get() returned it before its renaming
+	 * @return array<string, string> The new display names, keyed by gid
+	 */
+	public function renameOwnGroups(array $space, string $newSpacename): array {
+		$spaceId = (int)$space['id'];
+		$suffix = '-' . $space['name'];
+
+		$renamed = [];
+		foreach ($space['groups'] as $gid => $group) {
+			$gid = (string)$gid;
+			$displayName = $group['displayName'] ?? '';
+
+			if (!WorkspaceGroupPolicy::isOwnGid($spaceId, $gid, $displayName)) {
+				continue;
+			}
+
+			$newDisplayName = match (true) {
+				$gid === UserGroup::get($spaceId) => UserGroup::getDisplayPrefixUserGroup() . $newSpacename,
+				$gid === WorkspaceManagerGroup::get($spaceId) => WorkspaceManagerGroup::getDisplayPrefixManagerGroup() . $newSpacename,
+				str_ends_with($displayName, $suffix) => substr($displayName, 0, -strlen($suffix)) . '-' . $newSpacename,
+				default => $displayName,
+			};
+
+			$NCGroup = $this->groupManager->get($gid);
+			if ($newDisplayName === $displayName || is_null($NCGroup)) {
+				continue;
+			}
+
+			$NCGroup->setDisplayName($newDisplayName);
+			$renamed[$gid] = $newDisplayName;
+		}
+
+		return $renamed;
 	}
 
 	public function removeUsersFromWorkspace(int $id, array $uids): void {
