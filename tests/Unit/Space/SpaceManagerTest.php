@@ -2128,6 +2128,8 @@ class SpaceManagerTest extends TestCase {
 	}
 
 	public function testRenameOwnGroupsRenamesTheWorkspacesOwnGroups(): void {
+		// Set here: another test may have left other prefixes behind.
+		$this->setDisplayPrefixes('U-', 'WM-');
 		$groups = $this->mockGroupsToRename();
 
 		$expected = [
