@@ -680,6 +680,27 @@ class SpaceManagerTest extends TestCase {
 		$this->assertInstanceOf(IGroup::class, $actual, "The createSubGroup function doesn't return a IGroup instance.");
 	}
 
+	public function testCreateSubgroupDeletesTheGroupItCannotAttach(): void {
+		$space = $this->createMock(Space::class);
+		$space->method('getSpaceName')->willReturn('Espace01');
+		$space->method('getGroupfolderId')->willReturn(42);
+		$this->spaceMapper->method('find')->with(1)->willReturn($space);
+
+		$group = $this->createMock(IGroup::class);
+		$group->method('getGID')->willReturn('SPACE-G-HR-1');
+		$this->subGroup->method('create')->willReturn($group);
+
+		$this->folderHelper
+			->method('addApplicableGroup')
+			->willThrowException(new \RuntimeException('groupfolders failed'))
+		;
+
+		$group->expects($this->once())->method('delete');
+
+		$this->expectException(\RuntimeException::class);
+		$this->spaceManager->createSubgroup(1, 'HR');
+	}
+
 	public function testPreventDuplicateCreateSubgroup(): void {
 		$id = 1;
 		$spacename = 'Espace01';

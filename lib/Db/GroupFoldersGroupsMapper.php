@@ -25,7 +25,6 @@
 namespace OCA\Workspace\Db;
 
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PDO;
 
@@ -124,26 +123,6 @@ class GroupFoldersGroupsMapper extends QBMapper {
 
 		$result = $this->findEntities($query);
 		return empty($result) ? false : $result;
-	}
-
-	/**
-	 * Whether the group is already applicable to a groupfolder.
-	 */
-	public function isGroupAppliedToAGroupfolder(string $gid): bool {
-		$qb = $this->db->getQueryBuilder();
-
-		$qb
-			->select('group_id')
-			->from('group_folders_groups')
-			->where($qb->expr()->eq('group_id', $qb->createNamedParameter($gid, IQueryBuilder::PARAM_STR)))
-			->setMaxResults(1)
-		;
-
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		return $row !== false;
 	}
 
 	/**

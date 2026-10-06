@@ -181,7 +181,13 @@ class SpaceManager {
 		$spacename = $space->getSpaceName();
 		$group = $this->subGroup->create($groupname, $id, $spacename);
 
-		$this->folderHelper->addApplicableGroup($space->getGroupfolderId(), $group->getGID());
+		// A group left unattached would keep its name taken for good.
+		try {
+			$this->folderHelper->addApplicableGroup($space->getGroupfolderId(), $group->getGID());
+		} catch (\Exception $e) {
+			$group->delete();
+			throw $e;
+		}
 
 		$gid = $group->getGID();
 
