@@ -27,6 +27,7 @@ namespace OCA\Workspace\Space;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
+use OCA\Workspace\Exceptions\CreateGroupException;
 use OCA\Workspace\Exceptions\CreateWorkspaceException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Exceptions\SpacenameExistException;
@@ -125,8 +126,20 @@ class SpaceManager {
 			$this->logger->info("Workspace {$spacename} created by $uid");
 		}
 
-		$newSpaceManagerGroup = $this->workspaceManagerGroup->create($space);
-		$newSpaceUsersGroup = $this->userGroup->create($space);
+		$newSpaceManagerGroup = null;
+		try {
+			$newSpaceManagerGroup = $this->workspaceManagerGroup->create($space);
+			$newSpaceUsersGroup = $this->userGroup->create($space);
+		} catch (CreateGroupException $e) {
+			// Leave no half-created workspace behind, nor its group already created.
+			$newSpaceManagerGroup?->delete();
+			$this->spaceMapper->deleteSpace($space->getId());
+			$this->folderHelper->removeFolder($folderId);
+
+			$this->logger->warning("Workspace {$spacename} not created: {$e->getMessage()}");
+
+			throw $e;
+		}
 
 		$this->folderHelper->setFolderAcl($folderId, true);
 

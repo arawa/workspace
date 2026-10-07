@@ -48,7 +48,15 @@ class UserGroup extends GroupsWorkspace {
 	}
 
 	public function create(Space $space): IGroup {
-		$group = $this->groupManager->createGroup(self::PREFIX_GID_USERS . $space->getId());
+		$gid = self::PREFIX_GID_USERS . $space->getId();
+
+		// createGroup() returns an existing group as it is: adopting it would
+		// make its members users of the new workspace.
+		if ($this->groupManager->groupExists($gid)) {
+			throw new CreateGroupException("The group {$gid} already exists.", Http::STATUS_CONFLICT);
+		}
+
+		$group = $this->groupManager->createGroup($gid);
 
 		if (is_null($group)) {
 			throw new CreateGroupException('Error to create a Space Manager group.', Http::STATUS_CONFLICT);
