@@ -26,6 +26,7 @@
 namespace OCA\Workspace\Db;
 
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 class SpaceMapper extends QBMapper {
@@ -70,7 +71,6 @@ class SpaceMapper extends QBMapper {
 	 * @return Space[]
 	 */
 	public function findAll(?int $offset = null, ?int $limit = null, ?string $name = null, ?string $uid = null): array {
-		$name = $name ? strtolower($name) : null;
 		$offset = $offset ? $offset * $limit : $offset;
 
 		$qb = $this->db->getQueryBuilder();
@@ -108,10 +108,7 @@ class SpaceMapper extends QBMapper {
 		}
 
 		if ($name !== null) {
-			$qb
-				->andWhere('lower(space_name) like :name')
-				->setParameter('name', "%{$name}%")
-			;
+			$qb->andWhere($this->nameContains($qb, $name));
 		}
 
 		if ($limit !== null) {
@@ -169,8 +166,11 @@ class SpaceMapper extends QBMapper {
 		$qb
 			->select('space_name')
 			->from($this->getTableName())
-			->where('upper(space_name) like upper(:spaceName)')
-			->setParameter('spaceName', $spacename);
+			// Case-insensitive, but exact: no LIKE, so `%` and `_` are plain characters.
+			->where($qb->expr()->eq(
+				$qb->func()->lower('space_name'),
+				$qb->func()->lower($qb->createNamedParameter($spacename))
+			));
 
 		$cursor = $qb->executeQuery();
 
@@ -182,7 +182,6 @@ class SpaceMapper extends QBMapper {
 
 	public function countSpaces(?string $name, ?string $uid = null): int {
 		$qb = $this->db->getQueryBuilder();
-		$name = $name ? strtolower($name) : null;
 
 		$qb
 			->select(
@@ -217,10 +216,9 @@ class SpaceMapper extends QBMapper {
 			;
 		}
 
-		$qb
-			->andWhere('lower(space_name) like :name')
-			->setParameter('name', "%{$name}%")
-		;
+		if ($name !== null) {
+			$qb->andWhere($this->nameContains($qb, $name));
+		}
 
 		$cursor = $qb->executeQuery();
 
@@ -228,5 +226,15 @@ class SpaceMapper extends QBMapper {
 		$cursor->closeCursor();
 
 		return $count;
+	}
+
+	/**
+	 * Case-insensitive search: `%` and `_` in the searched text are not wildcards.
+	 */
+	private function nameContains(IQueryBuilder $qb, string $name): string {
+		return $qb->expr()->iLike(
+			'space_name',
+			$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($name) . '%')
+		);
 	}
 }
