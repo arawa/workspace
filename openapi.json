@@ -674,7 +674,7 @@
                                         "type": "string",
                                         "nullable": true,
                                         "default": null,
-                                        "description": "Optional - Workspace color in hexadecimal format (example: #f91616)."
+                                        "description": "Optional - Workspace color, a `#` followed by 6 hexadecimal digits (example: #f91616). Shorter or longer codes are refused."
                                     },
                                     "quota": {
                                         "type": "integer",
