@@ -31,6 +31,7 @@ use OCA\Workspace\Attribute\RequireExistingUsers;
 use OCA\Workspace\Attribute\SpaceIdNumber;
 use OCA\Workspace\Attribute\WorkspaceManagerRequired;
 use OCA\Workspace\Db\SpaceMapper;
+use OCA\Workspace\Exceptions\GroupException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Service\Group\GroupsWorkspace;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
@@ -642,6 +643,7 @@ class WorkspaceApiOcsController extends OCSController {
 	 * @param int $id Id of the workspace
 	 * @param string $gid id of the subgroup to delete
 	 * @return DataResponse<Http::STATUS_NO_CONTENT, array{}, array{}>|DataResponse<Http::STATUS_NOT_FOUND, null, array{}>
+	 * @throws OCSBadRequestException if the group cannot be removed (a protected group)
 	 *
 	 * 204: Subgroup deleted successfully
 	 * 404: Workspace not found
@@ -662,8 +664,9 @@ class WorkspaceApiOcsController extends OCSController {
 
 		try {
 			$this->groupsWorkspaceService->removeGroup($group);
-		} catch (\Exception $e) {
-			throw new OCSException($e->getMessage(), $e->getCode());
+		} catch (GroupException $e) {
+			// A protected or missing group: the message is meant for the caller.
+			throw new OCSBadRequestException($e->getMessage());
 		}
 
 		$this->logger->info("Group {$gid} has been removed from workspace {$id}");
