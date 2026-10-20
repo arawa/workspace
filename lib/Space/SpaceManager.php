@@ -28,6 +28,7 @@ use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
 use OCA\Workspace\Exceptions\CreateWorkspaceException;
+use OCA\Workspace\Exceptions\InvalidParamException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Exceptions\SpacenameExistException;
 use OCA\Workspace\Exceptions\WorkspaceNameSpecialCharException;
@@ -49,6 +50,7 @@ use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\User\UserFormatter;
 use OCA\Workspace\Service\UserService;
+use OCA\Workspace\Service\Validator\ColorValidator;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use OCA\Workspace\Service\WorkspaceService;
 use OCP\AppFramework\Http;
@@ -85,6 +87,7 @@ class SpaceManager {
 		private IUserSession $userSession,
 		private WorkspaceFormatter $workspaceFormatter,
 		private WorkspaceOcsFormatter $workspaceOcsFormatter,
+		private ColorValidator $colorValidator,
 	) {
 	}
 
@@ -381,7 +384,15 @@ class SpaceManager {
 		$this->folderHelper->setFolderQuota($space->getGroupfolderId(), $quota);
 	}
 
+	/**
+	 * The only place a workspace color is written: it is checked here, so
+	 * that no caller can store anything but a 6-digit hexadecimal color code.
+	 *
+	 * @throws InvalidParamException
+	 */
 	public function setColor(int $spaceId, string $colorCode): Space {
+		$this->colorValidator->validate($colorCode);
+
 		return $this->spaceMapper->updateColorCode($colorCode, $spaceId);
 	}
 

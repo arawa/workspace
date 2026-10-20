@@ -152,7 +152,7 @@ class WorkspaceApiOcsController extends OCSController {
 	 *
 	 * @param int $id Represents the ID of a workspace
 	 * @param string|null $name Optional - Workspace name.
-	 * @param string|null $color Optional - Workspace color in hexadecimal format (example: #f91616).
+	 * @param string|null $color Optional - Workspace color, a `#` followed by 6 hexadecimal digits (example: #f91616). Shorter or longer codes are refused.
 	 * @param int|null $quota Optional - Workspace quota in bytes; e.g., 5368709120 for 5GB, or -3 for unlimited.
 	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpace, array{}>
 	 * @throws OCSNotFoundException when no groupfolder is associated with the given space ID

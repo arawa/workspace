@@ -75,10 +75,6 @@ class SpaceService {
 		return $this->spaceMapper->updateSpaceName($newSpaceName, $spaceId);
 	}
 
-	public function updateColorCode(string $colorCode, int $spaceId): Space {
-		return $this->spaceMapper->updateColorCode($colorCode, $spaceId);
-	}
-
 	public function checkSpaceNameExist(string $spacename): bool {
 		$checkSpacename = $this->spaceMapper->checkSpaceNameExist($spacename);
 
