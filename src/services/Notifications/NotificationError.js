@@ -21,6 +21,7 @@
  */
 
 import { showError } from '@nextcloud/dialogs'
+import { toSafeNodes } from './SafeMessage.js'
 
 const TOAST_DEFAULT_TIMEOUT = 7000
 
@@ -28,12 +29,33 @@ const TOAST_DEFAULT_TIMEOUT = 7000
  *
  * @param {string} title error notification title
  * @param {string} text error notification text
+ * @return {HTMLDivElement}
+ */
+export function buildNotificationMessage(title, text) {
+	const message = document.createElement('div')
+	message.style.maxWidth = '36rem'
+
+	const titleElement = document.createElement('p')
+	titleElement.style.fontWeight = 'bold'
+	titleElement.style.display = 'block'
+	titleElement.append(toSafeNodes(title))
+
+	const textElement = document.createElement('p')
+	textElement.append(toSafeNodes(text))
+
+	message.append(titleElement, textElement)
+	return message
+}
+
+/**
+ *
+ * @param {string} title error notification title
+ * @param {string} text error notification text
  * @param {number} duration in milliseconds, 7 seconds by default, -1 for permanent notification
  */
-function showNotificaiton(title, text, duration) {
-	const message = `<div style="max-width: 36rem;"><p style="font-weight: bold;display: block;">${title}</p><p>${text}</p></div>`
-	const options = duration ? { isHTML: true, timeout: duration } : { isHTML: true }
-	showError(message, options)
+function showNotification(title, text, duration) {
+	const options = duration ? { timeout: duration } : {}
+	showError(buildNotificationMessage(title, text), options)
 }
 
 /**
@@ -45,7 +67,7 @@ function showNotificaiton(title, text, duration) {
 export default function showNotificationError(title, text, duration = TOAST_DEFAULT_TIMEOUT) {
 	title = t('workspace', title)
 	text = t('workspace', text)
-	showNotificaiton(title, text, duration)
+	showNotification(title, text, duration)
 }
 
 /**
@@ -58,5 +80,5 @@ export default function showNotificationError(title, text, duration = TOAST_DEFA
 export function showCreatingWorkspaceNotification(title, text, duration = TOAST_DEFAULT_TIMEOUT, options) {
 	title = t('workspace', title)
 	text = t('workspace', text, { specialChars: options.specialChars })
-	showNotificaiton(title, text, duration)
+	showNotification(title, text, duration)
 }
