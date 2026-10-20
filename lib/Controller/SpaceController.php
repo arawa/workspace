@@ -26,7 +26,9 @@
 namespace OCA\Workspace\Controller;
 
 use OCA\Workspace\Db\SpaceMapper;
+use OCA\Workspace\Exceptions\InvalidParamException;
 use OCA\Workspace\Service\SpaceService;
+use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
@@ -37,6 +39,7 @@ class SpaceController extends Controller {
 		private $AppName,
 		private SpaceMapper $spaceMapper,
 		private SpaceService $spaceService,
+		private SpaceManager $spaceManager,
 	) {
 		parent::__construct($AppName, $request);
 	}
@@ -60,6 +63,10 @@ class SpaceController extends Controller {
 	 * @SpaceAdminRequired
 	 */
 	public function updateColorCode(string $colorCode, int $spaceId): DataResponse {
-		return new DataResponse($this->spaceService->updateColorCode($colorCode, (int)$spaceId));
+		try {
+			return new DataResponse($this->spaceManager->setColor($spaceId, $colorCode));
+		} catch (InvalidParamException $exception) {
+			return new DataResponse(['message' => $exception->getMessage()], $exception->getCode());
+		}
 	}
 }
