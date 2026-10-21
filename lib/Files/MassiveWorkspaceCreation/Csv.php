@@ -70,7 +70,7 @@ class Csv extends CsvAbstract implements CsvInterface {
 			}
 
 			$data[] = [
-				'workspace_name' => $dataCsv[$workspaceIndex],
+				'workspace_name' => trim($dataCsv[$workspaceIndex]),
 				'user_uid' => $userUid,
 				'quota' => $quota
 			];
