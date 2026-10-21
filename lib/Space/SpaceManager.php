@@ -83,10 +83,10 @@ class SpaceManager {
 	}
 
 	public function create(string $spacename): array {
-		if ($spacename === false
-			|| $spacename === null
-			|| $spacename === ''
-		) {
+		// Trimmed first, as rename() does: the checks below see the stored name.
+		$spacename = $this->deleteBlankSpaceName($spacename);
+
+		if ($spacename === '') {
 			throw new BadRequestException('Error creating workspace', 'spaceName must be provided');
 		}
 
@@ -97,8 +97,6 @@ class SpaceManager {
 		if ($this->workspaceCheck->isExist($spacename)) {
 			throw new SpacenameExistException();
 		}
-
-		$spacename = $this->deleteBlankSpaceName($spacename);
 
 		$folderId = $this->folderHelper->createFolder($spacename);
 
@@ -349,6 +347,10 @@ class SpaceManager {
 		$space = $this->get($spaceId);
 		$newSpaceName = $this->deleteBlankSpaceName($newSpaceName);
 
+		if ($newSpaceName === '') {
+			throw new BadRequestException('Error renaming the workspace', 'newSpaceName must be provided');
+		}
+
 		if ($this->workspaceCheck->containSpecialChar($newSpaceName)) {
 			throw new WorkspaceNameSpecialCharException();
 		}
@@ -495,7 +497,7 @@ class SpaceManager {
 		$managerGroupGid = "SPACE-GE-{$space['id']}";
 		$managerGroup = $this->groupManager->get($managerGroupGid);
 
-		if (is_null($managerGroupGid)) {
+		if (is_null($managerGroup)) {
 			throw new OCSNotFoundException("Cannot find the group {$managerGroupGid}. You have this error because you want to remove users from the group {$group->getGID()}");
 		}
 

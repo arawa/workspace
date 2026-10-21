@@ -209,4 +209,25 @@ class WorkspaceCheckServiceTest extends TestCase {
 
 		$this->assertFalse($result);
 	}
+
+	public static function controlCharacters(): array {
+		return [
+			'line feed' => ["Espace\n01"],
+			'carriage return' => ["Espace\r01"],
+			'tab' => ["Espace\t01"],
+			'null byte' => ["Espace\x0001"],
+			'delete' => ["Espace\x7F01"],
+		];
+	}
+
+	/**
+	 * @dataProvider controlCharacters
+	 */
+	public function testCheckSpacenameWithControlCharacter(string $spacename): void {
+		$this->assertTrue($this->workspaceCheckService->containSpecialChar($spacename));
+	}
+
+	public function testCheckSpacenameWithAccents(): void {
+		$this->assertFalse($this->workspaceCheckService->containSpecialChar('Équipe Été'));
+	}
 }

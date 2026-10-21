@@ -110,6 +110,11 @@ class Import extends Command {
 			}
 		}
 
+		// Checked with the others, before any workspace is created.
+		if (in_array('', array_column($dataFormated, 'workspace_name'), true)) {
+			throw new \Exception('Impossible to import your workspaces from the csv file: a workspace name is empty.');
+		}
+
 		$spacenamesWithCharacterSpecials = $this->getWorkspacesWithCharacterSpecials($dataFormated);
 
 		if (!is_null($spacenamesWithCharacterSpecials)) {

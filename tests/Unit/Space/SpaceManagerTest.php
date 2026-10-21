@@ -610,6 +610,74 @@ class SpaceManagerTest extends TestCase {
 		$this->spaceManager->create('Espace01');
 	}
 
+	/**
+	 * The name is trimmed before the checks: "Espace01 " used to pass the
+	 * duplicate check, then was stored as "Espace01", a second one.
+	 */
+	public function testChecksTheTrimmedNameForDuplicates(): void {
+		$this->expectException(SpacenameExistException::class);
+
+		$this->workspaceCheck
+			->expects($this->once())
+			->method('isExist')
+			->with('Espace01')
+			->willReturn(true)
+		;
+
+		$this->spaceManager->create(" Espace01 \n");
+	}
+
+	public function testRefusesANameMadeOfBlanks(): void {
+		$this->expectException(BadRequestException::class);
+
+		$this->spaceManager->create('   ');
+	}
+
+	public function testRefusesToRemoveUsersWhenTheManagerGroupIsMissing(): void {
+		$this->groupManager->method('get')->with('SPACE-GE-1')->willReturn(null);
+		$group = $this->createMock(IGroup::class);
+		$group->expects($this->never())->method('removeUser');
+
+		$this->expectException(\OCP\AppFramework\OCS\OCSNotFoundException::class);
+
+		$this->spaceManager->removeUsersFromUserGroup(['id' => 1, 'groups' => ['SPACE-U-1' => []]], $group, []);
+	}
+
+	public function testRefusesToRenameToANameMadeOfBlanks(): void {
+		$spaceManagerPartial = $this->getMockBuilder(SpaceManager::class)
+			->setConstructorArgs([
+				$this->folderHelper,
+				$this->rootFolder,
+				$this->workspaceCheck,
+				$this->userGroup,
+				$this->adminGroup,
+				$this->adminUserGroup,
+				$this->addedGroups,
+				$this->mountProviderHelper,
+				$this->subGroup,
+				$this->userManager,
+				$this->userWorkspaceGroup,
+				$this->spaceMapper,
+				$this->conntectedGroupService,
+				$this->logger,
+				$this->userFormatter,
+				$this->userService,
+				$this->groupManager,
+				$this->workspaceManagerGroup,
+				$this->workspaceService,
+				$this->colorCode
+			])
+			->onlyMethods(['get'])
+			->getMock()
+		;
+		$spaceManagerPartial->method('get')->willReturn(['groupfolder_id' => 1]);
+		$this->folderHelper->expects($this->never())->method('renameFolder');
+
+		$this->expectException(BadRequestException::class);
+
+		$spaceManagerPartial->rename(1, " \t ");
+	}
+
 	private function createSubGroup(
 		int $id,
 		int $groupfolderId,
