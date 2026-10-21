@@ -21,6 +21,7 @@ class WorkspaceEditParamsValidator {
 		$params = array_filter($params, fn ($param) => !is_null($param));
 		$this->checkAllowedKeys($params);
 		$this->checkTypes($params);
+		$this->checkName($params);
 		$this->checkColor($params);
 		$this->checkQuota($params);
 	}
@@ -37,6 +38,15 @@ class WorkspaceEditParamsValidator {
 			if (isset($params[$key]) && gettype($params[$key]) !== $type) {
 				throw new InvalidParamException("The {$key} key must be a {$type}");
 			}
+		}
+	}
+
+	/**
+	 * Refused before edit() writes anything, so that no change is half done.
+	 */
+	private function checkName(array $params): void {
+		if (isset($params['name']) && $params['name'] === '') {
+			throw new InvalidParamException('The name must not be empty');
 		}
 	}
 

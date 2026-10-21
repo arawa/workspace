@@ -75,9 +75,6 @@ class Application extends App implements IBootstrap {
 
 		$context->registerMiddleware(OCSMiddleware::class);
 		$context->registerMiddleware(SpaceIdNumberMiddleware::class);
-		$context->registerMiddleware(RequireExistingSpaceMiddleware::class);
-		$context->registerMiddleware(RequireExistingUsersMiddleware::class);
-		$context->registerMiddleware(RequireExistingGroupMiddleware::class);
 		$context->registerMiddleware(IsSpaceAdminMiddleware::class);
 		$context->registerMiddleware(IsGeneralManagerMiddleware::class);
 		$context->registerMiddleware(GeneralManagerAccessMiddleware::class);
@@ -85,6 +82,12 @@ class Application extends App implements IBootstrap {
 		$context->registerMiddleware(NotificationMiddleware::class);
 		$context->registerMiddleware(DuplicateSpacenameMiddleware::class);
 		$context->registerMiddleware(SpacenameForbiddenCharactersMiddleware::class);
+		// After the access checks: a user who may not see a workspace gets the
+		// same answer whether it exists or not, never a "was not found" that
+		// tells it does not.
+		$context->registerMiddleware(RequireExistingSpaceMiddleware::class);
+		$context->registerMiddleware(RequireExistingUsersMiddleware::class);
+		$context->registerMiddleware(RequireExistingGroupMiddleware::class);
 
 		$context->registerCapability(Capabilities::class);
 

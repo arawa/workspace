@@ -174,7 +174,8 @@ class WorkspaceApiOcsController extends OCSController {
 	)]
 	public function edit(int $id, ?string $name = null, ?string $color = null, ?int $quota = null): DataResponse {
 		$toSet = array_merge(WorkspaceEditParams::DEFAULT, [
-			'name' => $name,
+			// Trimmed here, as rename() trims: the group names get the same name.
+			'name' => $name !== null ? trim($name) : null,
 			'color' => $color,
 			'quota' => $quota
 		]);
@@ -541,19 +542,15 @@ class WorkspaceApiOcsController extends OCSController {
 
 		$users = array_map(fn ($uid) => $this->userManager->get($uid), $uids);
 
-		switch ($gid) {
-			case GroupsWorkspace::isWorkspaceUserGroupId($gid):
-				$this->spaceManager->removeUsersFromUserGroup($space, $group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group):
-				$this->spaceManager->removeUsersFromSubGroup($group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceAdminGroupId($gid):
-				$this->spaceManager->removeUsersFromWorkspaceManagerGroup($group, $users);
-				break;
-			default:
-				throw new OCSBadRequestException("gid {$gid} doesn't comes from a workspace");
-		}
+		// The manager group is checked before the subgroups: isWorkspaceGroup()
+		// is also true for it, and only its branch removes the users from
+		// WorkspacesManagers.
+		match (true) {
+			GroupsWorkspace::isWorkspaceUserGroupId($gid) => $this->spaceManager->removeUsersFromUserGroup($space, $group, $users),
+			GroupsWorkspace::isWorkspaceAdminGroupId($gid) => $this->spaceManager->removeUsersFromWorkspaceManagerGroup($group, $users),
+			GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group) => $this->spaceManager->removeUsersFromSubGroup($group, $users),
+			default => throw new OCSBadRequestException("gid {$gid} doesn't comes from a workspace"),
+		};
 
 		// to remove
 		$uids = implode(', ', $uids);
@@ -613,19 +610,12 @@ class WorkspaceApiOcsController extends OCSController {
 			$users[] = $user;
 		}
 
-		switch ($gid) {
-			case GroupsWorkspace::isWorkspaceUserGroupId($gid):
-				$this->spaceManager->addUsersToGroup($group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceAdminGroupId($gid):
-				$this->spaceManager->addUsersToWorkspaceManagerGroup($workspace, $group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group):
-				$this->spaceManager->addUsersToSubGroup($workspace, $group, $users);
-				break;
-			default:
-				throw new OCSBadRequestException("Group with gid {$gid} doesn't comes from a workspace");
-		}
+		match (true) {
+			GroupsWorkspace::isWorkspaceUserGroupId($gid) => $this->spaceManager->addUsersToGroup($group, $users),
+			GroupsWorkspace::isWorkspaceAdminGroupId($gid) => $this->spaceManager->addUsersToWorkspaceManagerGroup($workspace, $group, $users),
+			GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group) => $this->spaceManager->addUsersToSubGroup($workspace, $group, $users),
+			default => throw new OCSBadRequestException("Group with gid {$gid} doesn't comes from a workspace"),
+		};
 
 		$displayname = $group->getDisplayName();
 		$count = count($uids);
