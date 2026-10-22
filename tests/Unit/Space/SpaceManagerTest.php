@@ -54,6 +54,7 @@ use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\Services\IAppConfig;
+use OCP\Files\Node;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -1169,15 +1170,25 @@ class SpaceManagerTest extends TestCase {
 			->willReturnOnConsecutiveCalls(false, false)
 		;
 
+		/** @var IGroup&MockObject */
+		$addedGroup = $this->createMock(IGroup::class);
+		$addedGroup
+			->expects($this->never())
+			->method('removeUser')
+		;
+
 		$this->groupManager
 			->expects($this->any())
 			->method('get')
-			->willReturnCallback(function ($gid) use ($userGroup, $managerGroup) {
+			->willReturnCallback(function ($gid) use ($userGroup, $managerGroup, $addedGroup) {
 				if ($gid === 'SPACE-U-1') {
 					return $userGroup;
 				}
 				if ($gid === 'SPACE-GE-1') {
 					return $managerGroup;
+				}
+				if ($gid === 'Compta') {
+					return $addedGroup;
 				}
 			})
 		;
@@ -1243,9 +1254,12 @@ class SpaceManagerTest extends TestCase {
 			->method('get')
 			->willReturn([
 				// other data...
+				'id' => $spaceId,
 				'groups' => [
 					'SPACE-U-1' => [],
 					'SPACE-GE-1' => [],
+					// A Nextcloud group, kept as its members are not the workspace's.
+					'Compta' => ['displayName' => 'G-Compta'],
 				]])
 		;
 
@@ -1483,6 +1497,17 @@ class SpaceManagerTest extends TestCase {
 					],
 					'usersCount' => 0,
 					'slug' => 'SPACE-G-Admin-1'
+				],
+				// A Nextcloud group named like a subgroup: never looked up
+				// below, so its members are left in it.
+				'Compta' => [
+					'gid' => 'Compta',
+					'displayName' => 'G-Compta',
+					'types' => [
+						'Database'
+					],
+					'usersCount' => 0,
+					'slug' => 'Compta'
 				],
 			],
 			'quota' => -3,
@@ -2240,5 +2265,83 @@ class SpaceManagerTest extends TestCase {
 		$this->groupManager->method('get')->willReturn(null);
 
 		$this->assertSame([], $this->spaceManager->renameOwnGroups($this->workspaceToRename(), 'Espace02'));
+	}
+
+	public function testRemoveWorkspaceKeepsAnAttachedGroupNamedLikeASubgroup(): void {
+		$spaceId = 1;
+		$folderId = 10;
+
+		$groups = [];
+		foreach (['SPACE-GE-1', 'SPACE-U-1'] as $gid) {
+			$group = $this->createMock(IGroup::class);
+			$group->expects($this->once())->method('delete');
+			$groups[] = [$gid, $group];
+		}
+
+		// A Nextcloud group whose name makes it look like a subgroup.
+		$addedGroup = $this->createMock(IGroup::class);
+		$addedGroup->expects($this->never())->method('delete');
+		$groups[] = ['Compta', $addedGroup];
+
+		$this->groupManager
+			->method('get')
+			->willReturnMap($groups)
+		;
+
+		$this->mountProviderHelper
+			->method('getFolder')
+			->with($folderId)
+			->willReturn($this->createMock(Node::class))
+		;
+
+		$this->folderHelper
+			->expects($this->once())
+			->method('removeFolder')
+			->with($folderId)
+		;
+
+		/** @var MockObject&SpaceManager */
+		$spaceManagerPartial = $this->getMockBuilder(SpaceManager::class)
+			->setConstructorArgs([
+				$this->folderHelper,
+				$this->rootFolder,
+				$this->workspaceCheck,
+				$this->userGroup,
+				$this->adminGroup,
+				$this->adminUserGroup,
+				$this->addedGroups,
+				$this->mountProviderHelper,
+				$this->subGroup,
+				$this->userManager,
+				$this->userWorkspaceGroup,
+				$this->spaceMapper,
+				$this->conntectedGroupService,
+				$this->logger,
+				$this->userFormatter,
+				$this->userService,
+				$this->groupManager,
+				$this->workspaceManagerGroup,
+				$this->workspaceService,
+				$this->colorCode
+			])
+			->onlyMethods(['get'])
+			->getMock()
+		;
+
+		$spaceManagerPartial
+			->method('get')
+			->willReturn([
+				'id' => $spaceId,
+				'name' => 'Espace01',
+				'groupfolder_id' => $folderId,
+				'groups' => [
+					'SPACE-GE-1' => ['displayName' => 'WM-Espace01'],
+					'SPACE-U-1' => ['displayName' => 'U-Espace01'],
+					'Compta' => ['displayName' => 'G-Compta'],
+				],
+			])
+		;
+
+		$spaceManagerPartial->remove((string)$spaceId);
 	}
 }
