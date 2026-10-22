@@ -2025,6 +2025,23 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->assertInstanceOf(DataResponse::class, $actual);
 	}
 
+	/**
+	 * Workspace 1 as SpaceManager::get() returns it, with a Nextcloud group
+	 * named G-Compta attached: its name lands it among the `groups`.
+	 */
+	private function workspaceWithComptaGroup(): array {
+		return [
+			'id' => 1,
+			'name' => 'Espace01',
+			'groups' => [
+				'SPACE-GE-1' => ['displayName' => 'WM-Espace01'],
+				'SPACE-U-1' => ['displayName' => 'U-Espace01'],
+				'SPACE-G-HR-1' => ['displayName' => 'G-HR-Espace01'],
+				'Compta' => ['displayName' => 'G-Compta'],
+			],
+		];
+	}
+
 	public function testRemoveGroup(): void {
 		$id = 1;
 		$gid = 'SPACE-G-HR-1';
@@ -2032,10 +2049,7 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->spaceManager
 			->method('get')
 			->with($id)
-			->willReturn([
-				'name' => 'Espace01',
-				'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
-			])
+			->willReturn($this->workspaceWithComptaGroup())
 		;
 
 		$group = $this->createMock(IGroup::class);
@@ -2074,10 +2088,7 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->spaceManager
 			->method('get')
 			->with($id)
-			->willReturn([
-				'name' => 'Espace01',
-				'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
-			])
+			->willReturn($this->workspaceWithComptaGroup())
 		;
 
 		$group = $this->createMock(IGroup::class);
@@ -2109,9 +2120,7 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->spaceManager
 			->method('get')
 			->with(1)
-			->willReturn([
-				'name' => 'Espace01',
-				'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
+			->willReturn($this->workspaceWithComptaGroup() + [
 				'added_groups' => (object)['Marketing' => []],
 			])
 		;
@@ -2131,6 +2140,45 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 			'a group of another workspace' => ['SPACE-G-HR-2'],
 			'a group added to the workspace' => ['Marketing'],
 			'a group unrelated to any workspace' => ['admin'],
+			'a Nextcloud group named like a subgroup, attached to the workspace' => ['Compta'],
 		];
+	}
+
+	public function testAddUsersToGroupRefusesAnAddedGroup(): void {
+		$this->spaceManager
+			->method('get')
+			->willReturn($this->workspaceWithComptaGroup())
+		;
+
+		$this->spaceManager
+			->expects($this->never())
+			->method('addUsersToSubGroup')
+		;
+
+		$this->expectException(OCSForbiddenException::class);
+
+		$this->controller->addUsersToGroup(1, 'Compta', ['alice']);
+	}
+
+	public function testRemoveUsersFromGroupRefusesAnAddedGroup(): void {
+		$this->groupManager
+			->method('get')
+			->willReturn($this->createMock(IGroup::class))
+		;
+
+		$this->spaceManager
+			->method('get')
+			->willReturn($this->workspaceWithComptaGroup())
+		;
+
+		$this->spaceManager
+			->expects($this->never())
+			->method('removeUsersFromSubGroup')
+		;
+
+		$this->expectException(OCSForbiddenException::class);
+		$this->expectExceptionMessage('Group Compta does not belongs to the Espace01 workspace.');
+
+		$this->controller->removeUsersFromGroup(1, 'Compta', ['alice']);
 	}
 }
