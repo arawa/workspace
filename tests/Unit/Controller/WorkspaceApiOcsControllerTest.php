@@ -25,6 +25,8 @@
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use Mockery;
+use OCA\Workspace\Attribute\RequireExistingGroup;
+use OCA\Workspace\Attribute\RequireGroupInSpace;
 use OCA\Workspace\Controller\WorkspaceApiOcsController;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
@@ -41,7 +43,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\OCS\OCSException;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -2030,32 +2031,9 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->assertInstanceOf(DataResponse::class, $actual);
 	}
 
-	/**
-	 * Workspace 1 as SpaceManager::get() returns it, with a Nextcloud group
-	 * named G-Compta attached: its name lands it among the `groups`.
-	 */
-	private function workspaceWithComptaGroup(): array {
-		return [
-			'id' => 1,
-			'name' => 'Espace01',
-			'groups' => [
-				'SPACE-GE-1' => ['displayName' => 'WM-Espace01'],
-				'SPACE-U-1' => ['displayName' => 'U-Espace01'],
-				'SPACE-G-HR-1' => ['displayName' => 'G-HR-Espace01'],
-				'Compta' => ['displayName' => 'G-Compta'],
-			],
-		];
-	}
-
 	public function testRemoveGroup(): void {
 		$id = 1;
 		$gid = 'SPACE-G-HR-1';
-
-		$this->spaceManager
-			->method('get')
-			->with($id)
-			->willReturn($this->workspaceWithComptaGroup())
-		;
 
 		$group = $this->createMock(IGroup::class);
 
@@ -2090,12 +2068,6 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$id = 1;
 		$gid = 'SPACE-U-1';
 
-		$this->spaceManager
-			->method('get')
-			->with($id)
-			->willReturn($this->workspaceWithComptaGroup())
-		;
-
 		$group = $this->createMock(IGroup::class);
 
 		$this->groupManager
@@ -2118,16 +2090,10 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->controller->removeGroup($id, $gid);
 	}
 
-	/**
-	 * @dataProvider groupOutsideTheWorkspaceProvider
-	 */
-	public function testRemoveGroupRefusesAGroupOutsideTheWorkspace(string $gid): void {
-		$this->spaceManager
+	public function testRemoveGroupAnswersAGroupDeletedInTheMeantime(): void {
+		$this->groupManager
 			->method('get')
-			->with(1)
-			->willReturn($this->workspaceWithComptaGroup() + [
-				'added_groups' => (object)['Marketing' => []],
-			])
+			->willReturn(null)
 		;
 
 		$this->groupsWorkspaceService
@@ -2135,55 +2101,30 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 			->method('removeGroup')
 		;
 
-		$this->expectException(OCSForbiddenException::class);
+		$this->expectException(OCSNotFoundException::class);
 
-		$this->controller->removeGroup(1, $gid);
+		$this->controller->removeGroup(1, 'SPACE-G-HR-1');
 	}
 
-	public static function groupOutsideTheWorkspaceProvider(): array {
+	/**
+	 * These routes check their group in RequireGroupInSpaceMiddleware, which
+	 * refuses a missing group like another workspace's. RequireExistingGroup
+	 * would answer "was not found" first and tell which groups exist.
+	 *
+	 * @dataProvider groupRouteProvider
+	 */
+	public function testGroupRoutesRequireAGroupOfTheWorkspace(string $method): void {
+		$reflectionMethod = new \ReflectionMethod(WorkspaceApiOcsController::class, $method);
+
+		$this->assertCount(1, $reflectionMethod->getAttributes(RequireGroupInSpace::class));
+		$this->assertSame([], $reflectionMethod->getAttributes(RequireExistingGroup::class));
+	}
+
+	public static function groupRouteProvider(): array {
 		return [
-			'a group of another workspace' => ['SPACE-G-HR-2'],
-			'a group added to the workspace' => ['Marketing'],
-			'a group unrelated to any workspace' => ['admin'],
-			'a Nextcloud group named like a subgroup, attached to the workspace' => ['Compta'],
+			['addUsersToGroup'],
+			['removeUsersFromGroup'],
+			['removeGroup'],
 		];
-	}
-
-	public function testAddUsersToGroupRefusesAnAddedGroup(): void {
-		$this->spaceManager
-			->method('get')
-			->willReturn($this->workspaceWithComptaGroup())
-		;
-
-		$this->spaceManager
-			->expects($this->never())
-			->method('addUsersToSubGroup')
-		;
-
-		$this->expectException(OCSForbiddenException::class);
-
-		$this->controller->addUsersToGroup(1, 'Compta', ['alice']);
-	}
-
-	public function testRemoveUsersFromGroupRefusesAnAddedGroup(): void {
-		$this->groupManager
-			->method('get')
-			->willReturn($this->createMock(IGroup::class))
-		;
-
-		$this->spaceManager
-			->method('get')
-			->willReturn($this->workspaceWithComptaGroup())
-		;
-
-		$this->spaceManager
-			->expects($this->never())
-			->method('removeUsersFromSubGroup')
-		;
-
-		$this->expectException(OCSForbiddenException::class);
-		$this->expectExceptionMessage('Group Compta does not belongs to the Espace01 workspace.');
-
-		$this->controller->removeUsersFromGroup(1, 'Compta', ['alice']);
 	}
 }
