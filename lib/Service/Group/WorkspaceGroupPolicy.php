@@ -109,6 +109,14 @@ class WorkspaceGroupPolicy {
 	}
 
 	/**
+	 * Whether the group is one of the Nextcloud groups attached to the
+	 * workspace, never one of its own groups.
+	 */
+	public function isConnectedGroup(int $spaceId, string $gid): bool {
+		return in_array($gid, $this->spaceManager->findAddedGroupIds($spaceId), true);
+	}
+
+	/**
 	 * Whether another group of the workspace already has this display name,
 	 * whatever its case: the rule the frontend applies too.
 	 */

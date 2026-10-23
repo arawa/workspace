@@ -2,6 +2,7 @@
 
 namespace OCA\Workspace\Controller;
 
+use OCA\Workspace\Attribute\RequireConnectedGroupInSpace;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Folder\RootFolder;
 use OCA\Workspace\Group\Admin\AdminGroup;
@@ -123,51 +124,21 @@ class ConnectedGroupController extends Controller {
 	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 */
+	#[RequireConnectedGroupInSpace]
 	public function removeGroup(int $spaceId, string $gid) {
-		if (!$this->groupManager->groupExists($gid)) {
-			$message = sprintf('The group %s does not exist', $gid);
-
-			$this->logger->error($message);
-
-			return new JSONResponse(
-				[
-					'message' => $message,
-					'success' => false
-				],
-				Http::STATUS_NOT_FOUND
-			);
-		}
-
-		$group = $this->groupManager->get($gid);
-
-		if (UserGroup::isWorkspaceGroup($group)) {
-
-			$message = sprintf('You %s group is not authorized to be removed.', $gid);
-
-			$this->logger->error($message);
-
-			return new JSONResponse(
-				[
-					'message' => $message,
-					'success' => false
-				],
-				Http::STATUS_NOT_FOUND
-			);
-		}
-
 		$space = $this->spaceMapper->find($spaceId);
 
 		$this->folderHelper->removeApplicableGroup(
 			$space->getGroupfolderId(),
-			$group->getGID()
+			$gid
 		);
 
-		$message = sprintf('The group %s is removed from the workspace %s', $group->getGID(), $space->getSpaceName());
+		$message = sprintf('The group %s is removed from the workspace %s', $gid, $space->getSpaceName());
 
 		$this->logger->info($message);
 
 		return new JSONResponse([
-			'message' => sprintf('The group %s is removed from the workspace %s', $group->getGID(), $space->getSpaceName()),
+			'message' => $message,
 			'success' => true
 		]);
 	}
