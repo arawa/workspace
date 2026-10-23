@@ -25,16 +25,15 @@
 namespace OCA\Workspace\Controller;
 
 use OCA\Workspace\Attribute\GeneralManagerRequired;
-use OCA\Workspace\Attribute\RequireExistingGroup;
 use OCA\Workspace\Attribute\RequireExistingSpace;
 use OCA\Workspace\Attribute\RequireExistingUsers;
+use OCA\Workspace\Attribute\RequireGroupInSpace;
 use OCA\Workspace\Attribute\SpaceIdNumber;
 use OCA\Workspace\Attribute\WorkspaceManagerRequired;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Service\Group\GroupsWorkspace;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
-use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\Params\WorkspaceEditParams;
 use OCA\Workspace\Service\UserService;
@@ -48,7 +47,6 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSException;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\AppFramework\OCSController;
 use OCP\IGroupManager;
@@ -497,7 +495,7 @@ class WorkspaceApiOcsController extends OCSController {
 	#[OpenAPI(tags: ['workspace-users'])]
 	#[SpaceIdNumber]
 	#[RequireExistingSpace]
-	#[RequireExistingGroup]
+	#[RequireGroupInSpace]
 	#[NoAdminRequired]
 	#[WorkspaceManagerRequired]
 	#[ApiRoute(
@@ -510,19 +508,13 @@ class WorkspaceApiOcsController extends OCSController {
 	)]
 	public function removeUsersFromGroup(int $id, string $gid, array $uids): DataResponse {
 		$users = [];
+		// Only reached if the group was deleted after RequireGroupInSpace let it through.
 		$group = $this->groupManager->get($gid);
 		if ($group === null) {
 			throw new OCSNotFoundException("Group with gid {$gid} does not exist.");
 		}
 
 		$space = $this->spaceManager->get($id);
-
-		$gids = WorkspaceGroupPolicy::ownGids($space);
-		$spacename = $space['name'];
-
-		if (!in_array($gid, $gids, true)) {
-			throw new OCSForbiddenException("Group {$gid} does not belongs to the {$spacename} workspace.");
-		}
 
 		$usersNotFound = [];
 		foreach ($uids as $uid) {
@@ -579,7 +571,7 @@ class WorkspaceApiOcsController extends OCSController {
 	#[OpenAPI(tags: ['workspace-users'])]
 	#[SpaceIdNumber]
 	#[RequireExistingSpace]
-	#[RequireExistingGroup]
+	#[RequireGroupInSpace]
 	#[RequireExistingUsers]
 	#[NoAdminRequired]
 	#[WorkspaceManagerRequired]
@@ -597,13 +589,9 @@ class WorkspaceApiOcsController extends OCSController {
 		if ($workspace === null) {
 			throw new OCSNotFoundException("Workspace with id {$id} does not exists.");
 		}
-		$gids = WorkspaceGroupPolicy::ownGids($workspace);
 		$spacename = $workspace['name'];
 
-		if (!in_array($gid, $gids, true)) {
-			throw new OCSForbiddenException("Group {$gid} does not belongs to the {$spacename} workspace.");
-		}
-
+		// Only reached if the group was deleted after RequireGroupInSpace let it through.
 		$group = $this->groupManager->get($gid);
 		if ($group === null) {
 			throw new OCSNotFoundException("Group with gid {$gid} does not exists.");
@@ -650,7 +638,7 @@ class WorkspaceApiOcsController extends OCSController {
 	#[OpenAPI(tags: ['workspace-groups'])]
 	#[SpaceIdNumber]
 	#[RequireExistingSpace]
-	#[RequireExistingGroup]
+	#[RequireGroupInSpace]
 	#[NoAdminRequired]
 	#[WorkspaceManagerRequired]
 	#[ApiRoute(
@@ -659,13 +647,11 @@ class WorkspaceApiOcsController extends OCSController {
 		requirements: ['id' => '\d+']
 	)]
 	public function removeGroup(int $id, string $gid): Response {
-		$workspace = $this->spaceManager->get($id);
-
-		if (!in_array($gid, WorkspaceGroupPolicy::ownGids($workspace), true)) {
-			throw new OCSForbiddenException("Group {$gid} does not belongs to the {$workspace['name']} workspace.");
-		}
-
+		// Only reached if the group was deleted after RequireGroupInSpace let it through.
 		$group = $this->groupManager->get($gid);
+		if ($group === null) {
+			throw new OCSNotFoundException("Group with gid {$gid} does not exist.");
+		}
 
 		try {
 			$this->groupsWorkspaceService->removeGroup($group);

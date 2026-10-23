@@ -34,6 +34,7 @@ use OCA\Workspace\Middleware\OCSMiddleware;
 use OCA\Workspace\Middleware\RequireExistingGroupMiddleware;
 use OCA\Workspace\Middleware\RequireExistingSpaceMiddleware;
 use OCA\Workspace\Middleware\RequireExistingUsersMiddleware;
+use OCA\Workspace\Middleware\RequireGroupInSpaceMiddleware;
 use OCA\Workspace\Middleware\SpaceIdNumberMiddleware;
 use OCA\Workspace\Middleware\SpacenameForbiddenCharactersMiddleware;
 use OCA\Workspace\Middleware\WorkspaceManagerAccessMiddleware;
@@ -82,6 +83,9 @@ class Application extends App implements IBootstrap {
 		$context->registerMiddleware(IsGeneralManagerMiddleware::class);
 		$context->registerMiddleware(GeneralManagerAccessMiddleware::class);
 		$context->registerMiddleware(WorkspaceManagerAccessMiddleware::class); // Be careful, this middleware impacts all the routes of the app
+		// After the access checks: only a manager of the workspace learns which
+		// groups belong to it.
+		$context->registerMiddleware(RequireGroupInSpaceMiddleware::class);
 		$context->registerMiddleware(NotificationMiddleware::class);
 		$context->registerMiddleware(DuplicateSpacenameMiddleware::class);
 		$context->registerMiddleware(SpacenameForbiddenCharactersMiddleware::class);
