@@ -339,12 +339,9 @@ export default {
 	padding-left: 8px;
 }
 
-.user-name {
-	font-size: large;
-}
-
 .user-email {
-	color: gray;
+	font-size: smaller;
+	color: var(--color-text-maxcontrast);
 }
 
 .table-space-detail {
