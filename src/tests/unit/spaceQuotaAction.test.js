@@ -39,7 +39,7 @@ describe('setSpaceQuota action', () => {
 	})
 
 	it('updates the quota in the store once the server accepts it', async () => {
-		axios.post.mockResolvedValue({ status: 200 })
+		axios.patch.mockResolvedValue({ status: 200 })
 
 		await actions.setSpaceQuota(context, { name: 'Space01', quota: 10737418240 })
 
@@ -48,7 +48,7 @@ describe('setSpaceQuota action', () => {
 	})
 
 	it('keeps the previous quota when the server answers with an error status', async () => {
-		axios.post.mockResolvedValue({ status: 500, statusText: 'Server Error' })
+		axios.patch.mockResolvedValue({ status: 500, statusText: 'Server Error' })
 
 		await actions.setSpaceQuota(context, { name: 'Space01', quota: 10737418240 })
 
@@ -56,7 +56,7 @@ describe('setSpaceQuota action', () => {
 	})
 
 	it('keeps the previous quota when the request fails', async () => {
-		axios.post.mockRejectedValue(new Error('Network Error'))
+		axios.patch.mockRejectedValue(new Error('Network Error'))
 
 		await actions.setSpaceQuota(context, { name: 'Space01', quota: 10737418240 })
 

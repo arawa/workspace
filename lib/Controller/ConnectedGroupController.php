@@ -51,7 +51,7 @@ class ConnectedGroupController extends Controller {
 	 * @param string $gid
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: '/spaces/{spaceId}/connected-groups')]
+	#[FrontpageRoute(verb: 'POST', url: '/workspaces/{spaceId}/connected-groups', requirements: ['spaceId' => '\d+'])]
 	public function addGroup(int $spaceId, string $gid): JSONResponse {
 
 		if ($this->appConfig->getAppValueBool('added_group_disabled', false)) {
@@ -128,8 +128,9 @@ class ConnectedGroupController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[RequireConnectedGroupInSpace]
-	#[FrontpageRoute(verb: 'DELETE', url: '/spaces/{spaceId}/connected-groups/{gid}')]
+	#[FrontpageRoute(verb: 'DELETE', url: '/workspaces/{spaceId}/connected-groups/{gid}', requirements: ['spaceId' => '\d+'])]
 	public function removeGroup(int $spaceId, string $gid) {
+		$gid = rawurldecode($gid);
 		$space = $this->spaceMapper->find($spaceId);
 
 		$this->folderHelper->removeApplicableGroup(
