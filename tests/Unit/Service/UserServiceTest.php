@@ -387,4 +387,17 @@ class UserServiceTest extends TestCase {
 
 		$this->assertFalse($this->userService()->isMemberOfSpace($this->user, ['id' => 2]));
 	}
+
+	/**
+	 * filterMemberSpaceIds() keeps the workspaces whose user group the connected user is in,
+	 * with a single lookup of its groups.
+	 */
+	public function testFilterMemberSpaceIds(): void {
+		$this->groupManager->expects($this->once())
+			->method('getUserGroupIds')
+			->with($this->user)
+			->willReturn(['SPACE-U-1', 'SPACE-GE-2', 'SPACE-U-3', 'admin']);
+
+		$this->assertSame([1, 3], $this->userService()->filterMemberSpaceIds([1, 2, 3, 4]));
+	}
 }

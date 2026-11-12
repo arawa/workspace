@@ -57,6 +57,7 @@ class ControllerAuthorizationTest extends TestCase {
 	private const OPEN_TO_EVERY_APP_USER = [
 		'WorkspaceApiOcsController::findAll' => 'filters the workspaces by the current user itself',
 		'WorkspaceController::countWorkspaces' => 'counts only the workspaces of the current user, or all of them for a General Manager',
+		'WorkspaceController::findManagers' => 'leaves out the workspaces the current user is neither a General Manager nor a member of',
 	];
 
 	/**
