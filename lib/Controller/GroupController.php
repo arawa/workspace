@@ -25,11 +25,15 @@
 
 namespace OCA\Workspace\Controller;
 
+use OCA\Workspace\Exceptions\GroupException;
+use OCA\Workspace\Group\Admin\AdminUserGroup;
+use OCA\Workspace\Group\SubGroups\SubGroup;
 use OCA\Workspace\Service\Group\GroupFolder\GroupFolderManage;
 use OCA\Workspace\Service\Group\GroupFormatter;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
 use OCA\Workspace\Service\Group\UserGroup;
+use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\Slugger;
 use OCA\Workspace\Service\User\UserFormatter;
@@ -49,11 +53,6 @@ use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
 
 class GroupController extends Controller {
-	private const DEFAULT = [
-		'gid' => null,
-		'displayName' => null,
-	];
-
 	public function __construct(
 		private GroupsWorkspaceService $groupsWorkspace,
 		private IGroupManager $groupManager,
@@ -66,6 +65,8 @@ class GroupController extends Controller {
 		private UserWorkspace $userWorkspace,
 		private GroupMembersOnlyChecker $groupMembersOnlyChecker,
 		private ShareMembersOnlyFilter $shareMembersOnlyFilter,
+		private AdminUserGroup $adminUserGroup,
+		private WorkspaceGroupPolicy $workspaceGroupPolicy,
 	) {
 	}
 
@@ -73,32 +74,27 @@ class GroupController extends Controller {
 	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
-	 * Creates a group
-	 * NB: This function could probably be abused by space managers to create arbitrary group. But, do we really care?
+	 * Creates a subgroup of the workspace, attached to its groupfolder.
+	 * The group's id is generated here: the client only chooses its name.
 	 *
-	 * @var array $data [
-	 *            "gid" => 'Space01',
-	 *            "displayName" => 'Space01'
-	 *            ]
-	 * @var string $spaceId for Middleware
-	 *
+	 * @param int $spaceId
+	 * @param string $name The subgroup's name, without the workspace's prefix and suffix
 	 */
-	public function create(array $data = []): JSONResponse {
-
-		$data = array_merge(self::DEFAULT, $data);
-
-		if (!is_null($this->groupManager->get($data['gid']))) {
-			return new JSONResponse(['Group ' . $data['gid'] . ' already exists'], Http::STATUS_FORBIDDEN);
+	public function create(int $spaceId, string $name): JSONResponse {
+		$name = trim($name);
+		if ($name === '') {
+			return new JSONResponse(['The name of the group cannot be empty'], Http::STATUS_BAD_REQUEST);
 		}
 
-		// Creates group
-		$NCGroup = $this->groupManager->createGroup($data['gid']);
-		if (is_null($NCGroup)) {
-			return new JSONResponse(['Could not create group ' . $data['gid']], Http::STATUS_FORBIDDEN);
+		$space = $this->spaceManager->get($spaceId);
+		if ($this->workspaceGroupPolicy->isNameTaken($spaceId, SubGroup::getDisplayName($name, $space['name']))) {
+			return new JSONResponse(['This group already exists. Please, use another name'], Http::STATUS_CONFLICT);
 		}
 
-		if (!is_null($data['displayName'])) {
-			$NCGroup->setDisplayName($data['displayName']);
+		try {
+			$NCGroup = $this->spaceManager->createSubgroup($spaceId, $name);
+		} catch (GroupException $e) {
+			return new JSONResponse([$e->getMessage()], $e->getCode());
 		}
 
 		return new JSONResponse([
@@ -126,9 +122,11 @@ class GroupController extends Controller {
 	public function delete(string $gid, int $spaceId): JSONResponse {
 		$gid = urldecode(urldecode($gid));
 
-		// TODO Use groupfolder api to retrieve workspace group.
-		if (substr($gid, -strlen($spaceId)) != $spaceId) {
-			return new JSONResponse(['You may only delete workspace groups of this space (ie: group\'s name does not end by the workspace\'s ID)'], Http::STATUS_FORBIDDEN);
+		// Never the user group (U-) nor the manager group (WM-), which the
+		// workspace cannot live without.
+		if (!$this->workspaceGroupPolicy->isSubgroup($spaceId, $gid)) {
+			$this->logger->warning("Refused to delete the {$gid} group, which is not a subgroup of the workspace {$spaceId}.");
+			return new JSONResponse(['You can only delete a subgroup of this workspace'], Http::STATUS_FORBIDDEN);
 		}
 
 		// Delete group
@@ -161,17 +159,20 @@ class GroupController extends Controller {
 	public function rename(string $newGroupName,
 		string $gid,
 		int $spaceId): JSONResponse {
-		$groups = $this->groupManager->search($newGroupName);
-		$groups = array_filter($groups, function ($group) {
-			return UserGroup::isWorkspaceGroup($group);
-		});
+		// The user group (U-) and the manager group (WM-) follow the workspace's
+		// name, and are renamed along with it.
+		if (!$this->workspaceGroupPolicy->isSubgroup($spaceId, $gid)) {
+			$this->logger->warning("Refused to rename the {$gid} group, which is not a subgroup of the workspace {$spaceId}.");
+			return new JSONResponse(['You can only rename a subgroup of this workspace'], Http::STATUS_FORBIDDEN);
+		}
 
-		$groupsNameSearched = array_map(
-			fn ($group) => $group->getGID(),
-			$groups);
+		// Like every subgroup: it can then never pass for the user group or the
+		// manager group, and a subgroup created before 3.0 is still recognised.
+		if (!str_starts_with($newGroupName, SubGroup::PREFIX_DISPLAY_NAME)) {
+			return new JSONResponse(['The name of a subgroup must start with ' . SubGroup::PREFIX_DISPLAY_NAME], Http::STATUS_BAD_REQUEST);
+		}
 
-		if (!empty($groups)
-			&& in_array($newGroupName, $groupsNameSearched)) {
+		if ($this->workspaceGroupPolicy->isNameTaken($spaceId, $newGroupName, $gid)) {
 			return new JSONResponse(
 				'This group already exists. Please, use another name',
 				Http::STATUS_CONFLICT
@@ -203,19 +204,24 @@ class GroupController extends Controller {
 	 *
 	 */
 	public function addUser(string $spaceId, string $gid, string $user): JSONResponse {
-		// Makes sure group exist
+		if (!$this->workspaceGroupPolicy->isOwnGroup((int)$spaceId, $gid)) {
+			$this->logger->warning("Refused to add the user {$user} to the {$gid} group, which is not a group of the workspace {$spaceId}.");
+			return new JSONResponse(['You may only add users to groups of this workspace'], Http::STATUS_FORBIDDEN);
+		}
+
+		// Makes sure group exist. Only an exact gid is accepted: resolving a
+		// display name could target another group than the one checked above.
 		$NCGroup = $this->groupManager->get($gid);
 		if (is_null($NCGroup)) {
-			// In some cases, frontend might give a group's displayName rather than its gid
-			$NCGroup = $this->groupManager->search($gid);
-			if (empty($NCGroup)) {
-				return new JSONResponse(['Group with gid ' . $gid . ' does not exists'], Http::STATUS_EXPECTATION_FAILED);
-			}
-			$NCGroup = $NCGroup[0];
+			return new JSONResponse(['Group with gid ' . $gid . ' does not exists'], Http::STATUS_EXPECTATION_FAILED);
+		}
+
+		$NCUser = $this->userManager->get($user);
+		if (is_null($NCUser)) {
+			return new JSONResponse(['message' => 'User not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		// Adds user to group
-		$NCUser = $this->userManager->get($user);
 		$NCGroup->addUser($NCUser);
 
 		// Adds the user to the application manager group when we are adding a workspace manager
@@ -244,26 +250,23 @@ class GroupController extends Controller {
 	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
-	 * @param array|string $space
-	 * @param string $gid
+	 * @param int $spaceId
 	 * @param string $user
 	 * @return JSONResponse
 	 */
-	public function removeUserFromWorkspace(
-		array|string $space,
-		string $gid,
-		string $user,
-	): JSONResponse {
-		if (gettype($space) === 'string') {
-			$space = json_decode($space, true);
+	public function removeUserFromWorkspace(int $spaceId, string $user): JSONResponse {
+		// The groups are read from the workspace of the route, reloaded here,
+		// never from the request body, which the client controls.
+		$NcUser = $this->userManager->get($user);
+		$space = $this->spaceManager->get($spaceId);
+
+		if (is_null($NcUser) || is_null($space)) {
+			return new JSONResponse(['message' => 'User or workspace not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$NcUser = $this->userManager->get($user);
-
-		$gidsStringify = array_keys($space['groups']);
-
+		// Only the workspace's own groups: an added group may be listed too.
 		$gidsStringify = array_filter(
-			$gidsStringify,
+			$this->workspaceGroupPolicy->ownGroupIds($spaceId),
 			fn ($gid) => $this->groupManager->isInGroup($NcUser->getUID(), $gid)
 		);
 
@@ -279,13 +282,14 @@ class GroupController extends Controller {
 			$gidsStringify
 		);
 
+		$groupnames = [];
 		foreach ($groups as $group) {
 			$group->removeUser($NcUser);
 			$groupnames[] = $group->getGID();
 		}
 
 		if ($this->userService->canRemoveWorkspaceManagers($NcUser)) {
-			$this->userService->removeGEFromWM($NcUser);
+			$this->adminUserGroup->removeUser($NcUser);
 			$workspacesManagersGroup = $this->groupManager->get('WorkspacesManagers');
 			$groupnames[] = $workspacesManagersGroup->getGID();
 		}
@@ -305,28 +309,39 @@ class GroupController extends Controller {
 	 * The function also remove the user from all workspace 'subgroup when the user is being removed from the U- group
 	 * and from the WorkspacesManagers group when the user is being removed from the GE- group
 	 *
-	 * @param array|string $space
+	 * @param int $spaceId
 	 * @var string $gid
 	 * @var string $user
 	 *
 	 */
 	public function removeUser(
 		IRequest $request,
-		array|string $space,
+		int $spaceId,
 		string $gid,
 		string $user): JSONResponse {
 		$cascade = $request->getParam('cascade', false);
 
+		// Checked first, so that the answer never tells whether a group
+		// outside the workspace exists.
+		if (!$this->workspaceGroupPolicy->isOwnGroup($spaceId, $gid)) {
+			$this->logger->warning("Refused to remove the user {$user} from the {$gid} group, which is not a group of the workspace {$spaceId}.");
+			return new JSONResponse(['You may only remove users from groups of this workspace'], Http::STATUS_FORBIDDEN);
+		}
+
 		$NcUser = $this->userManager->get($user);
 		$group = $this->groupManager->get($gid);
 
+		if (is_null($NcUser) || is_null($group)) {
+			return new JSONResponse(['message' => 'User or group not found'], Http::STATUS_NOT_FOUND);
+		}
+
 		if (!$this->groupManager->isInGroup($NcUser->getUID(), $group->getGID())) {
-			throw new \Exception("The $NcUser->getUID() user is not present in the $group->getGID() group.");
+			throw new \Exception("The {$NcUser->getUID()} user is not present in the {$group->getGID()} group.");
 		}
 
 		if (UserGroup::isWorkspaceUserGroupId($group->getGID())
 			&& !$cascade) {
-			throw new \Exception("You must define cascade to true as parameter in the request to remove the user from $group->getGID() group.");
+			throw new \Exception("You must define cascade to true as parameter in the request to remove the user from {$group->getGID()} group.");
 		}
 
 		$groupnames = [];
@@ -336,21 +351,18 @@ class GroupController extends Controller {
 
 		if (WorkspaceManagerGroup::isWorkspaceAdminGroupId($group->getGID())) {
 			if ($this->userService->canRemoveWorkspaceManagers($NcUser)) {
-				$this->userService->removeGEFromWM($NcUser);
+				$this->adminUserGroup->removeUser($NcUser);
 				$workspacesManagersGroup = $this->groupManager->get('WorkspacesManagers');
 				$groupnames[] = $workspacesManagersGroup->getGID();
 			}
 		}
 
 		if ($cascade) {
-			if (gettype($space) === 'string') {
-				$space = json_decode($space, true);
-			}
-
-			$gidsStringify = array_keys($space['groups']);
-
+			// The groups are read from the workspace of the route, reloaded
+			// here, never from the request body, which the client controls.
+			// Only its own groups: an added group may be listed too.
 			$gidsStringify = array_filter(
-				$gidsStringify,
+				$this->workspaceGroupPolicy->ownGroupIds($spaceId),
 				fn ($gid) => $this->groupManager->isInGroup($NcUser->getUID(), $gid)
 			);
 
@@ -371,7 +383,7 @@ class GroupController extends Controller {
 			}
 
 			if ($this->userService->canRemoveWorkspaceManagers($NcUser)) {
-				$this->userService->removeGEFromWM($NcUser);
+				$this->adminUserGroup->removeUser($NcUser);
 				$workspacesManagersGroup = $this->groupManager->get('WorkspacesManagers');
 				$groupnames[] = $workspacesManagersGroup->getGID();
 			}
@@ -382,19 +394,6 @@ class GroupController extends Controller {
 			'user' => $NcUser->getUID(),
 			'groups' => $groupnames
 		]);
-	}
-
-	/**
-	 * @NoAdminRequired
-	 * @SpaceAdminRequired
-	 */
-	public function attachGroupToSpace(int $spaceId, string $gid) {
-		$workspace = $this->spaceManager->get($spaceId);
-		$this->spaceManager->attachGroup($workspace['groupfolderId'], $gid);
-
-		return new JSONResponse([
-			'message' => sprintf('The %s group is attached to the %s workspace (i.e groupfolder)', $gid, $workspace['name']),
-		], Http::STATUS_ACCEPTED);
 	}
 
 	/**
