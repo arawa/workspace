@@ -457,11 +457,14 @@ class WorkspaceController extends Controller {
 			throw new BadRequestException('Error renaming the workspace', 'newSpaceName must be provided');
 		}
 
-		$this->spaceManager->rename($spaceId, $newSpaceName);
+		$space = $this->spaceManager->get($spaceId);
+		$newSpaceName = $this->spaceManager->rename($spaceId, $newSpaceName);
+		$groups = $this->spaceManager->renameOwnGroups($space, $newSpaceName);
 
 		return new JSONResponse([
 			'statuscode' => Http::STATUS_NO_CONTENT,
 			'space' => $newSpaceName,
+			'groups' => $groups,
 		]);
 	}
 }
