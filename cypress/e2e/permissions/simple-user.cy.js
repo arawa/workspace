@@ -54,7 +54,7 @@ const labels = {
 }
 
 // The counter of the "All workspaces" entry of the navigation
-const allWorkspacesCount = (allWorkspaces) => navigationEntry(allWorkspaces).find('.counter-bubble__counter')
+const allWorkspacesCount = (allWorkspaces) => navigationEntry(allWorkspaces).find('.counter-pill__count')
 
 // Shared by every test. The General Manager only sets up the workspaces, so its language does not matter
 let generalManager
