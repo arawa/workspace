@@ -25,7 +25,6 @@
 
 namespace OCA\Workspace\Controller;
 
-use OCA\Workspace\Exceptions\Notifications\AbstractNotificationException;
 use OCA\Workspace\Exceptions\Notifications\BadMimeType;
 use OCA\Workspace\Exceptions\Notifications\InvalidCsvFormatException;
 use OCA\Workspace\Exceptions\Notifications\InvalidSeparatorCsvException;
@@ -40,8 +39,7 @@ use OCA\Workspace\Files\Csv\StructureValidator;
 use OCA\Workspace\Files\FileInterface;
 use OCA\Workspace\Files\FileUploader;
 use OCA\Workspace\Files\NextcloudFile;
-use OCA\Workspace\Notifications\ToastMessager;
-use OCA\Workspace\Response\ErrorResponseFormatter;
+use OCA\Workspace\Service\Csv\CsvImportErrorService;
 use OCA\Workspace\Service\WorkspaceService;
 use OCA\Workspace\Space\SpaceManager;
 use OCA\Workspace\Users\UserFormatter;
@@ -76,6 +74,7 @@ class FileCSVController extends Controller {
 		private IL10N $translate,
 		private IRootFolder $rootFolder,
 		private ValuesValidator $valuesValidator,
+		private CsvImportErrorService $csvImportError,
 	) {
 		parent::__construct($appName, $request);
 		$this->currentUser = $userSession->getUser();
@@ -246,22 +245,9 @@ class FileCSVController extends Controller {
 			$data = $this->importProcess($fileUploader, $space);
 
 			return new JSONResponse($data);
-		} catch (AbstractNotificationException $exception) {
-			return new JSONResponse(
-				ErrorResponseFormatter::format(
-					new ToastMessager($exception->getTitle(), $exception->getMessage()),
-					$exception
-				),
-				$exception->getCode()
-			);
-		} catch (\Exception $exception) {
-			return new JSONResponse(
-				ErrorResponseFormatter::format(
-					new ToastMessager($this->translate->t('Unknown error'), $exception->getMessage()),
-					$exception
-				),
-				$exception->getCode()
-			);
+		} catch (\Throwable $exception) {
+			$error = $this->csvImportError->fromException($exception);
+			return new JSONResponse($error->format(), $error->getStatusCode());
 		}
 	}
 
@@ -293,22 +279,9 @@ class FileCSVController extends Controller {
 			$data = $this->importProcess($nextcloudFile, $space);
 
 			return new JSONResponse($data);
-		} catch (AbstractNotificationException $exception) {
-			return new JSONResponse(
-				ErrorResponseFormatter::format(
-					new ToastMessager($exception->getTitle(), $exception->getMessage()),
-					$exception
-				),
-				$exception->getCode()
-			);
-		} catch (\Exception $exception) {
-			return new JSONResponse(
-				ErrorResponseFormatter::format(
-					new ToastMessager($this->translate->t('Unknown error'), $exception->getMessage()),
-					$exception
-				),
-				$exception->getCode()
-			);
+		} catch (\Throwable $exception) {
+			$error = $this->csvImportError->fromException($exception);
+			return new JSONResponse($error->format(), $error->getStatusCode());
 		}
 	}
 }
