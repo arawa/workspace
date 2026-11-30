@@ -58,6 +58,7 @@ class ControllerAuthorizationTest extends TestCase {
 		'WorkspaceApiOcsController::findAll' => 'filters the workspaces by the current user itself',
 		'WorkspaceController::countWorkspaces' => 'counts only the workspaces of the current user, or all of them for a General Manager',
 		'WorkspaceController::find' => 'answers 404 unless the current user is a General Manager or a member of the workspace',
+		'WorkspaceController::findManagers' => 'leaves out the workspaces the current user is neither a General Manager nor a member of',
 		'WorkspaceController::getFolderUrl' => 'returns the URL of the workspace folder and whether the current user is in its user group',
 		'HubController::getAppIcon' => 'returns the public icon of an installed app',
 	];
