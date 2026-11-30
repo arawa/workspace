@@ -307,4 +307,59 @@ class UserServiceTest extends TestCase {
 
 		$this->assertEquals(false, $result);
 	}
+
+	private function userService(): UserService {
+		return new UserService(
+			$this->groupManager,
+			$this->userSession,
+			$this->logger,
+			$this->connectedGroupService,
+			$this->urlGenerator,
+			$this->userGroup,
+			$this->groupfoldersGroupsMapper,
+		);
+	}
+
+	private function space(): array {
+		return [
+			'id' => 2,
+			'groups' => ['SPACE-GE-2' => [], 'SPACE-U-2' => [], 'SPACE-G-HR-2' => []],
+			'added_groups' => (object)['Marketing' => []],
+		];
+	}
+
+	/**
+	 * @param list<string> $memberOf
+	 */
+	private function mockMemberOf(array $memberOf): void {
+		$this->groupManager
+			->method('isInGroup')
+			->willReturnCallback(fn (string $uid, string $gid) => in_array($gid, $memberOf, true))
+		;
+	}
+
+	public function testIsMemberOfSpaceThroughItsUserGroup(): void {
+		$this->mockMemberOf(['SPACE-U-2']);
+
+		$this->assertTrue($this->userService()->isMemberOfSpace($this->user, $this->space()));
+	}
+
+	public function testIsMemberOfSpaceThroughAnAddedGroup(): void {
+		// The interface promotes such a member before adding them to SPACE-U-2.
+		$this->mockMemberOf(['Marketing']);
+
+		$this->assertTrue($this->userService()->isMemberOfSpace($this->user, $this->space()));
+	}
+
+	public function testIsNotMemberOfSpaceWhenOnlyInOtherGroups(): void {
+		$this->mockMemberOf(['SPACE-U-1', 'admin']);
+
+		$this->assertFalse($this->userService()->isMemberOfSpace($this->user, $this->space()));
+	}
+
+	public function testIsNotMemberOfASpaceWithoutGroups(): void {
+		$this->groupManager->expects($this->never())->method('isInGroup');
+
+		$this->assertFalse($this->userService()->isMemberOfSpace($this->user, ['id' => 2]));
+	}
 }
