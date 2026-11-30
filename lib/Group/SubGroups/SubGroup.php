@@ -36,6 +36,12 @@ class SubGroup {
 	public const PREFIX_GID = 'SPACE-G-';
 	public const PREFIX_DISPLAY_NAME = 'G-';
 
+	/**
+	 * Length of the gid column of the groups table. Above it, Nextcloud's
+	 * Database backend silently replaces the gid with a hash.
+	 */
+	public const MAX_GID_LENGTH = 64;
+
 	public function __construct(
 		private IGroupManager $groupManager,
 		private LoggerInterface $logger,
@@ -63,9 +69,13 @@ class SubGroup {
 		return GroupFormatter::formatGroups($this->get($gids));
 	}
 
+	public static function getDisplayName(string $groupname, string $spacename): string {
+		return sprintf('%s%s-%s', self::PREFIX_DISPLAY_NAME, $groupname, $spacename);
+	}
+
 	public function create(string $groupname, int $id, string $spacename): IGroup {
 		$gid = sprintf('%s%s-%s', self::PREFIX_GID, $groupname, $id);
-		$displayName = sprintf('%s%s-%s', self::PREFIX_DISPLAY_NAME, $groupname, $spacename);
+		$displayName = self::getDisplayName($groupname, $spacename);
 
 		$group = $this->groupManager->get($gid);
 
@@ -88,7 +98,14 @@ class SubGroup {
 			$count++;
 		}
 
+		if (mb_strlen($gid) > self::MAX_GID_LENGTH) {
+			throw new GroupException("The name of the group $groupname is too long.", Http::STATUS_BAD_REQUEST);
+		}
+
 		$group = $this->groupManager->createGroup($gid);
+		if (is_null($group)) {
+			throw new GroupException("The group $gid could not be created.", Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 		$group->setDisplayName($displayName);
 
 		return $group;
