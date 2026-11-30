@@ -176,7 +176,41 @@ class SpaceManager {
 	}
 
 	public function findGroupsBySpaceId(int $id): array {
+		$gids = $this->findFolderGids($this->spaceMapper->find($id));
+		$groups = array_map(fn ($gid) => $this->groupManager->get($gid), $gids);
+		$groupsFormatted = GroupFormatter::formatGroups($groups);
+
+		return $groupsFormatted;
+	}
+
+	/**
+	 * The gids of the Nextcloud groups attached to the workspace, sorted out as
+	 * get() does but without formatting the groups: no count() nor getUsers().
+	 *
+	 * @return list<string>
+	 */
+	public function findAddedGroupIds(int $id): array {
 		$space = $this->spaceMapper->find($id);
+
+		if (is_null($space)) {
+			return [];
+		}
+
+		$gids = [];
+		foreach ($this->findFolderGids($space) as $gid) {
+			$group = $this->groupManager->get($gid);
+			if ($group !== null && !UserGroup::isWorkspaceGroup($group)) {
+				$gids[] = $gid;
+			}
+		}
+
+		return $gids;
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	private function findFolderGids(Space $space): array {
 		$groupfolder = $this->folderHelper
 			->getFolder(
 				$space->getGroupfolderId(),
@@ -191,11 +225,7 @@ class SpaceManager {
 			throw new NotFoundException("Failed loading groupfolder with the folderId {$folderId}");
 		}
 
-		$gids = array_keys($groupfolder['groups']);
-		$groups = array_map(fn ($gid) => $this->groupManager->get($gid), $gids);
-		$groupsFormatted = GroupFormatter::formatGroups($groups);
-
-		return $groupsFormatted;
+		return array_map('strval', array_keys($groupfolder['groups']));
 	}
 
 	/**
