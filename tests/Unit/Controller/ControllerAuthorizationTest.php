@@ -57,6 +57,7 @@ class ControllerAuthorizationTest extends TestCase {
 	private const OPEN_TO_EVERY_APP_USER = [
 		'WorkspaceApiOcsController::findAll' => 'filters the workspaces by the current user itself',
 		'WorkspaceController::countWorkspaces' => 'counts only the workspaces of the current user, or all of them for a General Manager',
+		'WorkspaceController::find' => 'answers 404 unless the current user is a General Manager or a member of the workspace',
 		'WorkspaceController::getFolderUrl' => 'returns the URL of the workspace folder and whether the current user is in its user group',
 		'HubController::getAppIcon' => 'returns the public icon of an installed app',
 	];
