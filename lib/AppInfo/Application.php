@@ -40,6 +40,7 @@ use OCA\Workspace\Middleware\SpaceIdNumberMiddleware;
 use OCA\Workspace\Middleware\SpacenameForbiddenCharactersMiddleware;
 use OCA\Workspace\Middleware\WorkspaceAccessControlMiddleware;
 use OCA\Workspace\Middleware\WorkspaceManagerAccessMiddleware;
+use OCA\Workspace\Middleware\WorkspaceMemberAccessMiddleware;
 use OCA\Workspace\Service\Group\ConnectedGroupsService;
 use OCA\Workspace\Service\SpaceService;
 use OCA\Workspace\Service\UserService;
@@ -92,6 +93,7 @@ class Application extends App implements IBootstrap {
 		$context->registerMiddleware(IsGeneralManagerMiddleware::class);
 		$context->registerMiddleware(GeneralManagerAccessMiddleware::class);
 		$context->registerMiddleware(WorkspaceManagerAccessMiddleware::class);
+		$context->registerMiddleware(WorkspaceMemberAccessMiddleware::class);
 		$context->registerMiddleware(NotificationMiddleware::class);
 		// After the access checks: only a manager of the workspace learns which
 		// groups belong or are attached to it.
