@@ -35,12 +35,18 @@ jobs:
       uses: actions/checkout@main
       with:
         path: nextcloud/apps/workspace
+    - name: Checkout groupfolders
+      run: git clone https://github.com/nextcloud/groupfolders.git --depth 1 -b ${{ matrix.nextcloud-versions }} nextcloud/apps/groupfolders
+    - name: Enable groupfolders app
+      run: php -f nextcloud/occ app:enable groupfolders --force
     - name: Validate composer.json and composer.lock
       working-directory: nextcloud/apps/workspace
       run: composer validate --strict
     - name: Install dependencies
       working-directory: nextcloud/apps/workspace
       run: composer install --prefer-dist --no-progress
+    - name: Enable workspace app
+      run: php -f nextcloud/occ app:enable workspace --force
     - name: Check coding standards
       working-directory: nextcloud/apps/workspace
       run: composer run-script cs:check
