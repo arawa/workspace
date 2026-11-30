@@ -557,6 +557,52 @@ class SpaceManagerTest extends TestCase {
 		$this->spaceManager->create('Espace01');
 	}
 
+	/**
+	 * The name is trimmed before the checks: "Espace01 " used to pass the
+	 * duplicate check, then was stored as "Espace01", a second one.
+	 */
+	public function testChecksTheTrimmedNameForDuplicates(): void {
+		$this->expectException(SpacenameExistException::class);
+
+		$this->workspaceCheck
+			->expects($this->once())
+			->method('isExist')
+			->with('Espace01')
+			->willReturn(true)
+		;
+
+		$this->spaceManager->create(" Espace01 \n");
+	}
+
+	public function testRefusesANameMadeOfBlanks(): void {
+		$this->expectException(BadRequestException::class);
+
+		$this->spaceManager->create('   ');
+	}
+
+	public function testRefusesToRemoveUsersWhenTheManagerGroupIsMissing(): void {
+		$this->groupManager->method('get')->with('SPACE-GE-1')->willReturn(null);
+		$group = $this->createMock(IGroup::class);
+		$group->expects($this->never())->method('removeUser');
+
+		$this->expectException(\OCP\AppFramework\OCS\OCSNotFoundException::class);
+
+		$this->spaceManager->removeUsersFromUserGroup(['id' => 1, 'groups' => ['SPACE-U-1' => []]], $group, []);
+	}
+
+	public function testRefusesToRenameToANameMadeOfBlanks(): void {
+		$space = new Space();
+		$space->setSpaceId(1);
+		$space->setGroupfolderId(1);
+		$space->setSpaceName('Espace01');
+		$this->spaceMapper->method('find')->willReturn($space);
+		$this->folderHelper->expects($this->never())->method('renameFolder');
+
+		$this->expectException(BadRequestException::class);
+
+		$this->spaceManager->rename(1, " \t ");
+	}
+
 	private function createSubGroup(
 		int $id,
 		int $groupfolderId,
