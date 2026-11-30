@@ -43,6 +43,8 @@ jobs:
     - name: Install dependencies
       working-directory: nextcloud/apps/workspace
       run: composer install --prefer-dist --no-progress
+    - name: Enable workspace app
+      run: php -f nextcloud/occ app:enable workspace --force
     - name: Check coding standards
       working-directory: nextcloud/apps/workspace
       run: composer run-script cs:check
