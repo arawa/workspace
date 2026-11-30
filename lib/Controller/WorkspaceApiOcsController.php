@@ -34,6 +34,7 @@ use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Service\Group\GroupsWorkspace;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
+use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\Params\WorkspaceEditParams;
 use OCA\Workspace\Service\UserService;
@@ -516,11 +517,11 @@ class WorkspaceApiOcsController extends OCSController {
 
 		$space = $this->spaceManager->get($id);
 
-		$gids = array_keys($space['groups']);
+		$gids = WorkspaceGroupPolicy::ownGids($space);
 		$spacename = $space['name'];
 
 		if (!in_array($gid, $gids, true)) {
-			throw new OCSException("Group {$gid} does not belongs to the {$spacename} workspace.");
+			throw new OCSForbiddenException("Group {$gid} does not belongs to the {$spacename} workspace.");
 		}
 
 		$usersNotFound = [];
@@ -596,7 +597,7 @@ class WorkspaceApiOcsController extends OCSController {
 		if ($workspace === null) {
 			throw new OCSNotFoundException("Workspace with id {$id} does not exists.");
 		}
-		$gids = array_keys($workspace['groups']);
+		$gids = WorkspaceGroupPolicy::ownGids($workspace);
 		$spacename = $workspace['name'];
 
 		if (!in_array($gid, $gids, true)) {
@@ -660,7 +661,7 @@ class WorkspaceApiOcsController extends OCSController {
 	public function removeGroup(int $id, string $gid): Response {
 		$workspace = $this->spaceManager->get($id);
 
-		if (!in_array($gid, array_keys($workspace['groups']), true)) {
+		if (!in_array($gid, WorkspaceGroupPolicy::ownGids($workspace), true)) {
 			throw new OCSForbiddenException("Group {$gid} does not belongs to the {$workspace['name']} workspace.");
 		}
 
