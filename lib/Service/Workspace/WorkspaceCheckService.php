@@ -37,12 +37,13 @@ class WorkspaceCheckService {
 	}
 
 	/**
-	 * Check if the space name contains specials characters or a blank into the end its name.
+	 * Check if the space name contains specials characters, or control
+	 * characters (line breaks, tabs, null byte...).
 	 * @param string $spacename
 	 * @throws BadRequestException
 	 */
 	public function containSpecialChar(string $spacename): bool {
-		if (preg_match(sprintf('/[%s]/', preg_quote(self::CHARACTERS_SPECIAL, '/')), $spacename)) {
+		if (preg_match(sprintf('/[%s\x00-\x1F\x7F]/', preg_quote(self::CHARACTERS_SPECIAL, '/')), $spacename)) {
 			return true;
 		}
 
