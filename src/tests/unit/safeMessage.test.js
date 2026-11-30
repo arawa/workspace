@@ -19,7 +19,7 @@
  *
  */
 
-import { expect } from '@jest/globals'
+import { describe, expect, it } from 'vitest'
 import { toSafeNodes } from '../../services/Notifications/SafeMessage.js'
 
 /**

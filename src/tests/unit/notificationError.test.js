@@ -19,7 +19,7 @@
  *
  */
 
-import { expect } from '@jest/globals'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { showError } from '@nextcloud/dialogs'
 import showNotificationError, { buildNotificationMessage } from '../../services/Notifications/NotificationError.js'
 
