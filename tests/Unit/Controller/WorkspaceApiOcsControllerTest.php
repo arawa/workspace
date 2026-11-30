@@ -41,6 +41,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\OCS\OCSException;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -2027,6 +2028,15 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$id = 1;
 		$gid = 'SPACE-G-HR-1';
 
+		$this->spaceManager
+			->method('get')
+			->with($id)
+			->willReturn([
+				'name' => 'Espace01',
+				'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
+			])
+		;
+
 		$group = $this->createMock(IGroup::class);
 
 		$this->groupManager
@@ -2060,6 +2070,15 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$id = 1;
 		$gid = 'SPACE-U-1';
 
+		$this->spaceManager
+			->method('get')
+			->with($id)
+			->willReturn([
+				'name' => 'Espace01',
+				'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
+			])
+		;
+
 		$group = $this->createMock(IGroup::class);
 
 		$this->groupManager
@@ -2080,5 +2099,37 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->expectExceptionMessage('You cannot remove the user group (U-) or the workspace manager group (WM-) as they are essential for the app\'s operation.');
 
 		$this->controller->removeGroup($id, $gid);
+	}
+
+	/**
+	 * @dataProvider groupOutsideTheWorkspaceProvider
+	 */
+	public function testRemoveGroupRefusesAGroupOutsideTheWorkspace(string $gid): void {
+		$this->spaceManager
+			->method('get')
+			->with(1)
+			->willReturn([
+				'name' => 'Espace01',
+				'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => [], 'SPACE-G-HR-1' => []],
+				'added_groups' => (object)['Marketing' => []],
+			])
+		;
+
+		$this->groupsWorkspaceService
+			->expects($this->never())
+			->method('removeGroup')
+		;
+
+		$this->expectException(OCSForbiddenException::class);
+
+		$this->controller->removeGroup(1, $gid);
+	}
+
+	public static function groupOutsideTheWorkspaceProvider(): array {
+		return [
+			'a group of another workspace' => ['SPACE-G-HR-2'],
+			'a group added to the workspace' => ['Marketing'],
+			'a group unrelated to any workspace' => ['admin'],
+		];
 	}
 }
