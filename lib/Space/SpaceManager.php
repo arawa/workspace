@@ -333,8 +333,9 @@ class SpaceManager {
 		$space = $this->get($spaceId);
 		$usersAsWorkspaceManager = $this->adminGroup->getUsers($spaceId);
 
+		// Added groups outlive the workspace: they are only detached with its groupfolder.
 		$this->logger->debug('Removing workspace groups.');
-		foreach (array_keys($space['groups']) as $group) {
+		foreach (WorkspaceGroupPolicy::ownGids($space) as $group) {
 			$o_group = $this->groupManager->get($group);
 			if ($o_group !== null) {
 				$o_group->delete();
@@ -499,7 +500,7 @@ class SpaceManager {
 		$types = array_unique(array_map(fn ($uid) => gettype($uid), $uids));
 		$othersStringTypes = array_values(array_filter($types, fn ($type) => $type !== 'string'));
 		$space = $this->get($id);
-		$gids = array_keys($space['groups']);
+		$gids = WorkspaceGroupPolicy::ownGids($space);
 
 		if (!empty($othersStringTypes)) {
 			throw new OCSBadRequestException('uids params must contain an array of strings');
@@ -572,7 +573,7 @@ class SpaceManager {
 			throw new OCSNotFoundException("Cannot find the group {$managerGroupGid}. You have this error because you want to remove users from the group {$group->getGID()}");
 		}
 
-		$gids = array_keys($space['groups']);
+		$gids = WorkspaceGroupPolicy::ownGids($space);
 		$gids = array_filter($gids, fn ($gid) => $gid !== $managerGroupGid);
 
 		$groups = array_map(fn ($gid) => $this->groupManager->get($gid), $gids);

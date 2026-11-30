@@ -1173,15 +1173,25 @@ class SpaceManagerTest extends TestCase {
 			->willReturnOnConsecutiveCalls(false, false)
 		;
 
+		/** @var IGroup&MockObject */
+		$addedGroup = $this->createMock(IGroup::class);
+		$addedGroup
+			->expects($this->never())
+			->method('removeUser')
+		;
+
 		$this->groupManager
 			->expects($this->any())
 			->method('get')
-			->willReturnCallback(function ($gid) use ($userGroup, $managerGroup) {
+			->willReturnCallback(function ($gid) use ($userGroup, $managerGroup, $addedGroup) {
 				if ($gid === 'SPACE-U-1') {
 					return $userGroup;
 				}
 				if ($gid === 'SPACE-GE-1') {
 					return $managerGroup;
+				}
+				if ($gid === 'Compta') {
+					return $addedGroup;
 				}
 			})
 		;
@@ -1249,9 +1259,12 @@ class SpaceManagerTest extends TestCase {
 			->method('get')
 			->willReturn([
 				// other data...
+				'id' => $spaceId,
 				'groups' => [
 					'SPACE-U-1' => [],
 					'SPACE-GE-1' => [],
+					// A Nextcloud group, kept as its members are not the workspace's.
+					'Compta' => ['displayName' => 'G-Compta'],
 				]])
 		;
 
@@ -1488,6 +1501,17 @@ class SpaceManagerTest extends TestCase {
 					],
 					'usersCount' => 0,
 					'slug' => 'SPACE-G-Admin-1'
+				],
+				// A Nextcloud group named like a subgroup: never looked up
+				// below, so its members are left in it.
+				'Compta' => [
+					'gid' => 'Compta',
+					'displayName' => 'G-Compta',
+					'types' => [
+						'Database'
+					],
+					'usersCount' => 0,
+					'slug' => 'Compta'
 				],
 			],
 			'quota' => -3,
@@ -2200,6 +2224,7 @@ class SpaceManagerTest extends TestCase {
 				'groups' => [
 					'SPACE-GE-1' => 31,
 					'SPACE-U-1' => 31,
+					'Compta' => 31,
 				],
 				'root_cache_entry' => null,
 			])
@@ -2218,6 +2243,13 @@ class SpaceManagerTest extends TestCase {
 			$group->expects($this->once())->method('delete');
 			$groups[] = [$gid, $group];
 		}
+
+		// A Nextcloud group whose name makes it look like a subgroup.
+		$addedGroup = $this->createMock(IGroup::class);
+		$addedGroup->method('getGID')->willReturn('Compta');
+		$addedGroup->method('getDisplayName')->willReturn('G-Compta');
+		$addedGroup->expects($this->never())->method('delete');
+		$groups[] = ['Compta', $addedGroup];
 
 		$this->groupManager
 			->method('get')

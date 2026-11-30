@@ -56,9 +56,22 @@ class WorkspaceGroupPolicy {
 			return [];
 		}
 
+		return self::ownGids($space);
+	}
+
+	/**
+	 * Same as ownGroupIds(), for a workspace already loaded.
+	 *
+	 * Its `groups` key is not enough: a Nextcloud group whose display name
+	 * starts with G- lands there too.
+	 *
+	 * @param array $space The workspace as SpaceManager::get() returns it
+	 * @return list<string>
+	 */
+	public static function ownGids(array $space): array {
 		$gids = [];
 		foreach ($space['groups'] as $gid => $group) {
-			if (self::isOwnGid($spaceId, (string)$gid, $group['displayName'] ?? '')) {
+			if (self::isOwnGid((int)$space['id'], (string)$gid, $group['displayName'] ?? '')) {
 				$gids[] = (string)$gid;
 			}
 		}
