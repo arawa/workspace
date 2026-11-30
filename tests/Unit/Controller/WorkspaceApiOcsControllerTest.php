@@ -42,6 +42,7 @@ use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IGroup;
@@ -2115,7 +2116,8 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 			->willThrowException(new GroupException('You cannot remove the user group (U-) or the workspace manager group (WM-) as they are essential for the app\'s operation.'))
 		;
 
-		$this->expectException(OCSException::class);
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionCode(Http::STATUS_BAD_REQUEST);
 		$this->expectExceptionMessage('You cannot remove the user group (U-) or the workspace manager group (WM-) as they are essential for the app\'s operation.');
 
 		$this->controller->removeGroup($id, $gid);

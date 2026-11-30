@@ -87,7 +87,7 @@ export default {
 					const title = err.response.data.data.title
 					const text = err.response.data.data.message
 					showNotificationError(title, text, duration)
-					console.error(err.response.data.exception)
+					console.error(err)
 				}
 				this.isLookingUpUsers = false
 				event.target.value = ''

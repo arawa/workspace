@@ -6,85 +6,26 @@ use OCA\Workspace\Notifications\ToastMessager;
 
 /**
  * A formatter for a Response class type if an error is encounter.
- * @uses ErrorResponseFormatter::format($exception)
+ * It only holds what the user is shown: the exception details are logged, not sent.
+ * @uses new ErrorResponseFormatter($notification, $statusCode)
  */
 class ErrorResponseFormatter {
-	public static function format(ToastMessager $notification, \Exception $exception): array {
-
-		$data = array_merge(
-			self::createMedata($exception),
-			self::createData($notification),
-			self::createDataException($exception)
-		);
-
-		return $data;
+	public function __construct(
+		private ToastMessager $notification,
+		private int $statusCode,
+	) {
 	}
 
-	private static function createMedata(\Exception $exception): array {
-		$code = $exception->getCode();
-
-		$dataMetadata = [
-			'metadata' => [
-				'status' => $code >= 200 && $code < 300 ? 'ok' : 'failure',
-				'status_code' => $code,
-				'message' => $exception->getMessage()
-			]
-		];
-
-		return $dataMetadata;
+	public function getStatusCode(): int {
+		return $this->statusCode;
 	}
 
-	private static function createData(ToastMessager $notification): array {
-		$dataEndUser = [];
-
-		$dataEndUser['data'] = [
-			'title' => $notification->getTitle(),
-			'message' => $notification->getMessage(),
-		];
-
-		return $dataEndUser;
-	}
-
-	private static function createDataException(\Exception $exception): array {
-		$dataException = [];
-
-		$dataException['exception'] = [
-			/**
-			 * string
-			 */
-			'exception_message' => $exception->getMessage(),
-
-			/**
-			 * int
-			 */
-			'exception_code' => $exception->getCode(),
-
-			/**
-			 * array
-			 */
-			'exception_file' => [
-				/**
-				 * string - absolute path.
-				 */
-				'name' => $exception->getFile(),
-
-				/**
-				 * int - the line number of the file.
-				 */
-				'line' => $exception->getLine(),
+	public function format(): array {
+		return [
+			'data' => [
+				'title' => $this->notification->getTitle(),
+				'message' => $this->notification->getMessage(),
 			],
-
-			/**
-			 * array
-			 */
-			'exception_trace' => $exception->getTrace(),
-
-			/**
-			 * string
-			 */
-			'exception_trace_string' => $exception->getTraceAsString()
 		];
-
-		return $dataException;
 	}
 }
