@@ -2344,4 +2344,47 @@ class SpaceManagerTest extends TestCase {
 
 		$spaceManagerPartial->remove((string)$spaceId);
 	}
+
+	public function testFindAddedGroupIdsKeepsOnlyTheAttachedNextcloudGroups(): void {
+		$space = new Space();
+		$space->setSpaceId(1);
+		$space->setGroupfolderId(10);
+
+		$this->spaceMapper->method('find')->with(1)->willReturn($space);
+		$this->rootFolder->method('getRootFolderStorageId')->willReturn(2);
+
+		$this->folderHelper
+			->method('getFolder')
+			->with(10, 2)
+			->willReturn([
+				'groups' => [
+					'SPACE-GE-1' => 31,
+					'SPACE-U-1' => 31,
+					'Marketing' => 31,
+					'Compta' => 31,
+					'missing-group' => 31,
+				],
+			])
+		;
+
+		$groups = [];
+		foreach (['SPACE-GE-1' => 'WM-Espace01', 'SPACE-U-1' => 'U-Espace01', 'Marketing' => 'Marketing', 'Compta' => 'G-Compta'] as $gid => $displayName) {
+			$group = $this->createMock(IGroup::class);
+			$group->method('getGID')->willReturn($gid);
+			$group->method('getDisplayName')->willReturn($displayName);
+			// Formatting the groups is what get() does and this lookup avoids.
+			$group->expects($this->never())->method('getUsers');
+			$group->expects($this->never())->method('count');
+			$groups[] = [$gid, $group];
+		}
+		$this->groupManager->method('get')->willReturnMap($groups);
+
+		$this->assertSame(['Marketing'], $this->spaceManager->findAddedGroupIds(1));
+	}
+
+	public function testFindAddedGroupIdsOfAMissingWorkspace(): void {
+		$this->spaceMapper->method('find')->willReturn(null);
+
+		$this->assertSame([], $this->spaceManager->findAddedGroupIds(1));
+	}
 }

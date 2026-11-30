@@ -31,9 +31,11 @@ use OCA\Workspace\Middleware\IsGeneralManagerMiddleware;
 use OCA\Workspace\Middleware\IsSpaceAdminMiddleware;
 use OCA\Workspace\Middleware\NotificationMiddleware;
 use OCA\Workspace\Middleware\OCSMiddleware;
+use OCA\Workspace\Middleware\RequireConnectedGroupInSpaceMiddleware;
 use OCA\Workspace\Middleware\RequireExistingGroupMiddleware;
 use OCA\Workspace\Middleware\RequireExistingSpaceMiddleware;
 use OCA\Workspace\Middleware\RequireExistingUsersMiddleware;
+use OCA\Workspace\Middleware\RequireGroupInSpaceMiddleware;
 use OCA\Workspace\Middleware\SpaceIdNumberMiddleware;
 use OCA\Workspace\Middleware\SpacenameForbiddenCharactersMiddleware;
 use OCA\Workspace\Middleware\WorkspaceAccessControlMiddleware;
@@ -94,6 +96,10 @@ class Application extends App implements IBootstrap {
 		$context->registerMiddleware(GeneralManagerAccessMiddleware::class);
 		$context->registerMiddleware(WorkspaceManagerAccessMiddleware::class);
 		$context->registerMiddleware(NotificationMiddleware::class);
+		// After the access checks: only a manager of the workspace learns which
+		// groups belong or are attached to it.
+		$context->registerMiddleware(RequireGroupInSpaceMiddleware::class);
+		$context->registerMiddleware(RequireConnectedGroupInSpaceMiddleware::class);
 		$context->registerMiddleware(DuplicateSpacenameMiddleware::class);
 		$context->registerMiddleware(SpacenameForbiddenCharactersMiddleware::class);
 
