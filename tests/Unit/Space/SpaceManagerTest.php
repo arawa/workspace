@@ -30,6 +30,7 @@ use Mockery;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
+use OCA\Workspace\Exceptions\InvalidParamException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Exceptions\SpacenameExistException;
 use OCA\Workspace\Exceptions\WorkspaceNameSpecialCharException;
@@ -49,6 +50,7 @@ use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\User\UserFormatter;
 use OCA\Workspace\Service\UserService;
+use OCA\Workspace\Service\Validator\ColorValidator;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use OCA\Workspace\Service\WorkspaceService;
 use OCA\Workspace\Space\SpaceManager;
@@ -143,7 +145,8 @@ class SpaceManagerTest extends TestCase {
 			$this->workspaceService,
 			$this->colorCode,
 			$this->userSession,
-			$this->workspaceFormatter
+			$this->workspaceFormatter,
+			new ColorValidator(),
 		);
 	}
 
@@ -262,7 +265,8 @@ class SpaceManagerTest extends TestCase {
 			$this->workspaceService,
 			$this->colorCode,
 			$this->userSession,
-			$workspaceFormatter
+			$workspaceFormatter,
+			new ColorValidator(),
 		);
 
 		$actual = $spaceManager->get($spaceId);
@@ -1339,7 +1343,8 @@ class SpaceManagerTest extends TestCase {
 				$this->workspaceService,
 				$this->colorCode,
 				$this->userSession,
-				$this->workspaceFormatter
+				$this->workspaceFormatter,
+				new ColorValidator(),
 			])
 			->onlyMethods(['get'])
 			->getMock()
@@ -2386,9 +2391,33 @@ class SpaceManagerTest extends TestCase {
 			$this->workspaceService,
 			$this->colorCode,
 			$this->userSession,
-			new WorkspaceFormatter($this->logger, $this->groupManager, $this->userService)
+			new WorkspaceFormatter($this->logger, $this->groupManager, $this->userService),
+			new ColorValidator(),
 		);
 
 		$spaceManager->remove((string)$spaceId);
+	}
+
+	public function testSetsAValidColor(): void {
+		$space = new Space();
+		$this->spaceMapper
+			->expects($this->once())
+			->method('updateColorCode')
+			->with('#5ca609', 3)
+			->willReturn($space);
+
+		$this->assertSame($space, $this->spaceManager->setColor(3, '#5ca609'));
+	}
+
+	/**
+	 * setColor() is the only place a color is written: an invalid one must
+	 * never reach the database, whichever route or command calls it.
+	 */
+	public function testNeverStoresAnInvalidColor(): void {
+		$this->spaceMapper->expects($this->never())->method('updateColorCode');
+
+		$this->expectException(InvalidParamException::class);
+
+		$this->spaceManager->setColor(3, 'red; background: url(https://example.com/x.png)');
 	}
 }
