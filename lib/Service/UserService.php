@@ -164,6 +164,28 @@ class UserService {
 	}
 
 	/**
+	 * Whether the user belongs to one of the workspace's groups, added groups
+	 * included: a member coming from an added group is promoted to manager
+	 * before being added to the workspace's user group.
+	 *
+	 * @param array $space the workspace as SpaceManager::get() returns it
+	 */
+	public function isMemberOfSpace(IUser $user, array $space): bool {
+		$gids = array_merge(
+			array_keys($space['groups'] ?? []),
+			array_keys((array)($space['added_groups'] ?? []))
+		);
+
+		foreach ($gids as $gid) {
+			if ($this->groupManager->isInGroup($user->getUID(), $gid)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Return `true` if the user can be removed from workspace manager group (SPACE-GE), Otherwise, `false`.
 	 *
 	 * @param IUser $user
