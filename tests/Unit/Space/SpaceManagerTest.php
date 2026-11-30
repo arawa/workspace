@@ -693,7 +693,8 @@ class SpaceManagerTest extends TestCase {
 				$this->groupManager,
 				$this->workspaceManagerGroup,
 				$this->workspaceService,
-				$this->colorCode
+				$this->colorCode,
+				new ColorValidator()
 			])
 			->onlyMethods(['get'])
 			->getMock()
@@ -2420,7 +2421,8 @@ class SpaceManagerTest extends TestCase {
 				$this->groupManager,
 				$this->workspaceManagerGroup,
 				$this->workspaceService,
-				$this->colorCode
+				$this->colorCode,
+				new ColorValidator()
 			])
 			->onlyMethods(['get'])
 			->getMock()
