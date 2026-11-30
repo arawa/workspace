@@ -26,14 +26,13 @@
 namespace OCA\Workspace\Service;
 
 use OCA\Workspace\Db\SpaceMapper;
-use OCA\Workspace\Service\Group\ConnectedGroupsService;
-use OCA\Workspace\Service\Group\GroupFormatter;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Share\Group\GroupMembersOnlyChecker;
 use OCA\Workspace\Share\Group\ShareMembersOnlyFilter;
 use OCP\Collaboration\Collaborators\ISearch;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
@@ -51,7 +50,6 @@ class WorkspaceService {
 		private UserService $userService,
 		private ShareMembersOnlyFilter $shareMembersFilter,
 		private GroupMembersOnlyChecker $memberGroupOnlyChecker,
-		private ConnectedGroupsService $connectedGroups,
 		private ISearch $collaboratorSearch,
 	) {
 	}
@@ -93,14 +91,44 @@ class WorkspaceService {
 	 * @uses OCA\Workspace\User\UserSearcher
 	 */
 	private function searchUsersByDisplayName(string $term): array {
-		$users = [];
-
 		$term = $term === '*' ? '' : $term;
-		$users = $this->userManager->searchDisplayName($term, 50);
 
-		$users = array_unique($users, SORT_REGULAR);
+		// The sharing search applies the user enumeration settings of the instance,
+		// which IUserManager::searchDisplayName() ignores.
+		[$result] = $this->collaboratorSearch->search(
+			$term,
+			[
+				IShare::TYPE_USER
+			],
+			false,
+			50,
+			0
+		);
 
-		return $users;
+		$uids = array_map(
+			fn (array $match): string => (string)$match['value']['shareWith'],
+			array_merge($result['exact']['users'] ?? [], $result['users'] ?? [])
+		);
+
+		// The sharing search never returns the current user, who may still add themselves to a workspace.
+		$currentUser = $this->userSession->getUser();
+		if ($currentUser !== null && $this->userMatchesTerm($currentUser, $term)) {
+			$uids[] = $currentUser->getUID();
+		}
+
+		$users = array_map(
+			fn (string $uid) => $this->userManager->get($uid),
+			array_unique($uids)
+		);
+
+		return array_values(array_filter($users));
+	}
+
+	private function userMatchesTerm(IUser $user, string $term): bool {
+		$term = mb_strtolower($term);
+
+		return str_contains(mb_strtolower($user->getUID()), $term)
+			|| str_contains(mb_strtolower($user->getDisplayName()), $term);
 	}
 
 	/**
@@ -131,11 +159,11 @@ class WorkspaceService {
 	 * Returns a list of users whose name matches $term
 	 *
 	 * @param string $term
-	 * @param array|string $space
+	 * @param array $space the workspace, as loaded on the server
 	 *
 	 * @return array
 	 */
-	public function autoComplete(string $term, array|string $space): array {
+	public function autoComplete(string $term, array $space): array {
 		// lookup users
 		$searchingUsers = $this->searchUsers($term);
 
@@ -211,35 +239,5 @@ class WorkspaceService {
 		}
 
 		return (object)$users;
-	}
-
-	/**
-	 *
-	 * Adds groups information to a workspace
-	 *
-	 * @param array|string The workspace to which we want to add groups info
-	 * @return array assoc $workspace
-	 *
-	 */
-	public function addGroupsInfo(array|string $workspace): array {
-		if (!isset($workspace['groups'])) {
-			return $workspace;
-		}
-		$groups = array_map(
-			fn ($gid) => $this->groupManager->get($gid),
-			array_keys($workspace['groups'])
-		);
-		$addedGroups = [];
-		foreach (array_keys($workspace['groups']) as $gid) {
-			$addedToGroup = $this->connectedGroups->getConnectedGroupsToSpaceGroup($gid);
-			if ($addedToGroup !== null) {
-				$addedGroups = array_merge($addedGroups, $addedToGroup);
-			}
-		}
-
-		$workspace['groups'] = GroupFormatter::formatGroups($groups);
-		$workspace['added_groups'] = GroupFormatter::formatGroups($addedGroups);
-
-		return $workspace;
 	}
 }
