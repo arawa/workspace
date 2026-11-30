@@ -1235,6 +1235,19 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->assertEquals($expected->getStatus(), $actual->getStatus());
 	}
 
+	/**
+	 * rename() trims the name: the groups must get the same trimmed name,
+	 * not one ending with a line break.
+	 */
+	public function testRenamesTheGroupsWithTheTrimmedName(): void {
+		$this->spaceManager->method('get')->with(2)->willReturn(['name' => 'Espace02']);
+
+		$this->spaceManager->expects($this->once())->method('rename')->with(2, 'Espace03');
+		$this->spaceManager->expects($this->once())->method('renameGroups')->with(2, 'Espace02', 'Espace03');
+
+		$this->controller->edit(2, "Espace03\n");
+	}
+
 	public function testEditWithNameParamInInteger(): void {
 		$id = 1;
 		$params = [
@@ -1901,6 +1914,29 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->assertEquals($expected, $actual);
 		$this->assertEquals($expected->getData(), $actual->getData());
 		$this->assertEquals(Http::STATUS_OK, $actual->getStatus());
+	}
+
+	public function testRemovesUsersFromTheManagerGroupThroughItsOwnBranch(): void {
+		$group = $this->createMock(IGroup::class);
+		$group->method('getGID')->willReturn('SPACE-GE-1');
+		$group->method('getDisplayName')->willReturn('WM-Espace01');
+		$this->groupManager->method('get')->with('SPACE-GE-1')->willReturn($group);
+
+		$this->spaceManager->method('get')->with(1)->willReturn([
+			'name' => 'Espace01',
+			'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => []],
+		]);
+
+		$user = $this->createMock(IUser::class);
+		$this->userManager->method('get')->with('user1')->willReturn($user);
+
+		$this->spaceManager
+			->expects($this->once())
+			->method('removeUsersFromWorkspaceManagerGroup')
+			->with($group, [$user]);
+		$this->spaceManager->expects($this->never())->method('removeUsersFromSubGroup');
+
+		$this->controller->removeUsersFromGroup(1, 'SPACE-GE-1', ['user1']);
 	}
 
 	public function testFindUsersById(): void {
