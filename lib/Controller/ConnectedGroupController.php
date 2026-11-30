@@ -8,6 +8,7 @@ use OCA\Workspace\Folder\RootFolder;
 use OCA\Workspace\Group\Admin\AdminGroup;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Helper\GroupfolderHelper;
+use OCA\Workspace\Service\Group\ConnectableGroupChecker;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Slugger;
 use OCA\Workspace\Service\UserService;
@@ -17,6 +18,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Services\IAppConfig;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
 
@@ -34,6 +36,8 @@ class ConnectedGroupController extends Controller {
 		private UserGroup $userGroup,
 		private UserService $userService,
 		private WorkspaceService $workspaceService,
+		private ConnectableGroupChecker $connectableGroupChecker,
+		private IAppConfig $appConfig,
 	) {
 	}
 
@@ -49,33 +53,31 @@ class ConnectedGroupController extends Controller {
 	 */
 	public function addGroup(int $spaceId, string $gid): JSONResponse {
 
-		if (!$this->groupManager->groupExists($gid)) {
-			$message = sprintf('The group %s does not exist', $gid);
-
-			$this->logger->error($message);
-
+		if ($this->appConfig->getAppValueBool('added_group_disabled', false)) {
 			return new JSONResponse(
 				[
-					'message' => $message,
+					'message' => 'Adding groups to a workspace is disabled',
 					'success' => false
 				],
-				Http::STATUS_NOT_FOUND
+				Http::STATUS_FORBIDDEN
 			);
 		}
 
 		$group = $this->groupManager->get($gid);
 
-		if (UserGroup::isWorkspaceGroup($group)) {
-			$message = sprintf('The group %s cannot be added, as it is already a workspace group', $gid);
+		// The same answer whether the group does not exist or may not be added,
+		// so that the request does not reveal which groups exist.
+		if ($group === null || !$this->connectableGroupChecker->canBeConnected($group)) {
+			$message = sprintf('The group %s cannot be added to a workspace', $gid);
 
-			$this->logger->error($message);
+			$this->logger->warning($message);
 
 			return new JSONResponse(
 				[
 					'message' => $message,
 					'success' => false
 				],
-				Http::STATUS_NOT_FOUND
+				Http::STATUS_FORBIDDEN
 			);
 		}
 
