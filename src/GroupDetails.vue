@@ -78,7 +78,7 @@
 			<AddUsersTabs @close-sidebar="toggleShowSelectUsersModal" />
 		</NcDialog>
 		<AlertRemoveGroup v-if="showRemoveConnectedGroupModal"
-			:message="t('workspace', '<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>', { groupname: decodeURIComponent(decodeURIComponent($route.params.slug)), spacename: getSpaceName })"
+			:message="t('workspace', '<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>', { groupname: getDisplaynameGroup, spacename: getSpaceName })"
 			@cancel="closeConnectedGroupModal"
 			@remove-group="removeConnectedGroup" />
 		<AlertRemoveGroup v-if="showRemoveGroupModal"
@@ -138,9 +138,8 @@ export default {
 			return this.$store.getters.isSpaceAddedGroup(this.$route.params.space, decodeURIComponent(this.$route.params.slug))
 		},
 		getDisplaynameGroup() {
-			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
 			const gid = decodeURIComponent(decodeURIComponent(this.$route.params.slug))
-			return space.groups[gid].displayName
+			return this.$store.getters.groupName(this.$route.params.space, gid)
 		},
 		getSpaceName() {
 			return this.$store.getters.getSpaceByNameOrId(this.$route.params.space).name
