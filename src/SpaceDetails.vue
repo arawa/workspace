@@ -112,8 +112,7 @@
 			</template>
 		</NcEmptyContent>
 		<UserTable v-else
-			:key="'user-' + $route.params.space"
-			:spaceName="$route.params.space" />
+			:key="'user-' + $route.params.space" />
 		<NcDialog v-if="showSelectUsersModal"
 			:name="t('workspace', 'Add users')"
 			size="normal"

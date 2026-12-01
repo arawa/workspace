@@ -70,7 +70,7 @@
 				</NcActions>
 			</div>
 		</div>
-		<UserTable :spaceName="decodeURIComponent(decodeURIComponent($route.params.slug))" :editable="!isAddedGroup" />
+		<UserTable />
 		<NcDialog v-if="showSelectUsersModal"
 			:name="t('workspace', 'Add users')"
 			size="normal"
