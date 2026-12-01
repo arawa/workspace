@@ -1,5 +1,6 @@
 /**
  * Checks if a group with the same displayName already exists in the space
+ *
  * @param {object} space Space object
  * @param {string} displayName name of the group to check
  * @return {undefined|object}

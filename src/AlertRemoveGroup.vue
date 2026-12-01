@@ -1,6 +1,6 @@
 <template>
 	<NcModal
-		label-id="alert-remove-group-message"
+		labelId="alert-remove-group-message"
 		size="normal">
 		<div class="container-modal-remove">
 			<NcNoteCard id="alert-remove-group-message" type="warning">
