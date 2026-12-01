@@ -71,8 +71,7 @@
 									{{ t('workspace', 'View profile') }}
 								</NcActionButton>
 							</NcActions>
-							<NcActions v-else>
-								:forceMenu="true">
+							<NcActions v-else :forceMenu="true">
 								<NcActionButton v-if="user.profile !== undefined"
 									icon="icon-user"
 									:closeAfterClick="true"
