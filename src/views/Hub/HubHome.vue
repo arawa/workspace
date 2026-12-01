@@ -71,11 +71,13 @@ export default {
 			teamfolderDarkIcon: null,
 		}
 	},
-	created() {
-		this.loadHub()
-	},
-	updated() {
-		this.loadHub()
+	watch: {
+		spaceId: {
+			handler() {
+				this.loadHub()
+			},
+			immediate: true,
+		},
 	},
 	methods: {
 		// Loads the hub of the workspace. One the user is not a member of is missing from the
