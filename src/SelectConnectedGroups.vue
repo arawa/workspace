@@ -1,10 +1,10 @@
 <template>
 	<NcModal class="modal-connected-groups"
-		name="select connected groups"
+		labelId="select-connected-groups-title"
 		@close="close()">
 		<div class="container-select-groups">
 			<header class="header-select-groups">
-				<h1>
+				<h1 id="select-connected-groups-title">
 					{{ t('workspace', 'Add a group') }}
 				</h1>
 			</header>
@@ -118,7 +118,7 @@ export default {
 		},
 		removeGroupFromBatch(group) {
 			this.groupsSelected = this.groupsSelected.filter((g) => {
-				return g.displayName !== group.displayName
+				return g.gid !== group.gid
 			})
 		},
 		debounceLookGroups: debounce(function(term) {
@@ -131,7 +131,7 @@ export default {
 
 			this.loadingGroups = true
 			const space = this.space
-			const groupsPresents = Object.keys(space.added_groups) || []
+			const groupsPresents = Object.keys(space.added_groups)
 
 			axios.get(generateUrl('/apps/workspace/groups'), {
 				params: {
@@ -147,8 +147,8 @@ export default {
 						groups.push(response.data[key])
 					}
 
-					const groupnames = this.groupsSelected.map((group) => group.displayName)
-					groups = groups.filter((group) => !groupnames.includes(group.displayName))
+					const gids = this.groupsSelected.map((group) => group.gid)
+					groups = groups.filter((group) => !gids.includes(group.gid))
 
 					this.groupsSelectable = groups
 				})
@@ -191,15 +191,15 @@ export default {
 
 .header-select-groups {
 	display: flex;
-	padding: 10px;
+	padding: calc(var(--default-grid-baseline) * 2);
 	font-weight: bold;
 	align-self: start;
-	margin-inline-start: 16px;
+	margin-inline-start: calc(var(--default-grid-baseline) * 4);
 }
 
 .header-select-groups h1 {
-	margin: 10px;
-	margin-bottom: 16px;
+	margin: calc(var(--default-grid-baseline) * 2);
+	margin-bottom: calc(var(--default-grid-baseline) * 4);
 	font-size: 20px;
 }
 
@@ -211,16 +211,6 @@ export default {
 	width: 500px;
 }
 
-.body-select-groups :deep(.v-select.select.vs--open .vs__dropdown-toggle) {
-	border-width: 2px;
-	border-color: var(--color-border-dark);
-	border-bottom: rgb(0,0,0,0);
-}
-
-.body-select-groups:hover :deep(.v-select.select .vs__dropdown-toggle) {
-	border-color: var(--color-primary);
-}
-
 .body-select-groups:hover :deep(.v-select.select.vs--open) .vs__dropdown-menu {
 	border-color: var(--color-primary) !important;
 }
@@ -230,16 +220,11 @@ export default {
 	border-color: var(--color-border-dark) !important;
 }
 
-.body-select-groups :deep(.v-select.select .vs__dropdown-toggle) {
-	border-width: 2px;
-	border-color: var(--color-border-dark);
-}
-
 .content-group-list {
 	width: 80%;
 	height: 400px;
-	padding: 8px;
-	margin-top: 16px;
+	padding: calc(var(--default-grid-baseline) * 2);
+	margin-top: calc(var(--default-grid-baseline) * 4);
 }
 
 .content-group-list-empty {
@@ -254,11 +239,11 @@ export default {
 }
 
 .btn-add-groups {
-	margin: 24px 0 24px 0;
+	margin: calc(var(--default-grid-baseline) * 6) 0;
 }
 
 .groupname {
-	margin-inline-start: 14px;
+	margin-inline-start: calc(var(--default-grid-baseline) * 3);
 }
 
 .select-group-list {
@@ -283,7 +268,7 @@ export default {
 	display: flex;
 	align-items: center;
 	justify-content: start;
-	gap: 12px;
+	gap: calc(var(--default-grid-baseline) * 3);
 }
 
 </style>

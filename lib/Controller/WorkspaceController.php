@@ -25,9 +25,12 @@
 
 namespace OCA\Workspace\Controller;
 
+use OCA\Workspace\Attribute\WorkspaceMemberRequired;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
+use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Folder\RootFolder;
+use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\Formatter\WorkspaceFormatter;
 use OCA\Workspace\Service\Group\ConnectedGroupsService;
@@ -46,11 +49,14 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 class WorkspaceController extends Controller {
+
+	private const MAX_WORKSPACES_PER_REQUEST = 100;
 
 	public function __construct(
 		IRequest $request,
@@ -69,6 +75,7 @@ class WorkspaceController extends Controller {
 		private IURLGenerator $urlGenerator,
 		private ConnectedGroupsService $connectedGroups,
 		private IAppConfig $appConfig,
+		private AdminUserGroup $adminUserGroup,
 		public $AppName,
 	) {
 		parent::__construct($AppName, $request);
@@ -85,10 +92,15 @@ class WorkspaceController extends Controller {
 
 	/**
 	 * @NoAdminRequired
-	 * @WorkspaceManagerAccessMiddleware
 	 * @param string $spaceName
 	 */
 	public function createWorkspace(string $spaceName): JSONResponse {
+		// The rule combines two roles and an app setting, which no annotation
+		// expresses: it is checked here. An earlier `@WorkspaceManagerAccessMiddleware`
+		// annotation was read by no middleware and protected nothing.
+		if (!$this->userService->canCreateWorkspace()) {
+			return new JSONResponse(['message' => 'You are not allowed to create a workspace'], Http::STATUS_FORBIDDEN);
+		}
 
 		$workspaceManagersCanCreateWorkspace
 			= $this->userService->isSpaceManager()
@@ -189,6 +201,33 @@ class WorkspaceController extends Controller {
 	}
 
 	/**
+	 * Returns a workspace that the connected user may use, keyed by its name as in findAll(),
+	 * for a page opened on a workspace beyond the first page of the list.
+	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(
+		verb: 'GET',
+		url: '/spaces/{spaceId}'
+	)]
+	public function find(int $spaceId): JSONResponse {
+		if (!$this->userService->isUserGeneralAdmin() && !$this->userService->isMemberOfSpace($spaceId)) {
+			return new JSONResponse([], Http::STATUS_NOT_FOUND);
+		}
+
+		try {
+			$space = $this->spaceManager->get($spaceId);
+		} catch (NotFoundException) {
+			return new JSONResponse([], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($space === null) {
+			return new JSONResponse([], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse([$space['name'] => $space]);
+	}
+
+	/**
 	 * SpaceAdminRequired
 	 */
 	#[NoAdminRequired]
@@ -219,6 +258,7 @@ class WorkspaceController extends Controller {
 	/**
 	 * @NoAdminRequired
 	 */
+	#[WorkspaceMemberRequired]
 	public function getUsers(int $spaceId): JSONResponse {
 
 		$space = $this->spaceMapper->find($spaceId);
@@ -249,6 +289,7 @@ class WorkspaceController extends Controller {
 	/**
 	 * @NoAdminRequired
 	 */
+	#[WorkspaceMemberRequired]
 	public function getAdmins(int $spaceId): JSONResponse {
 
 		$space = $this->spaceMapper->find($spaceId);
@@ -270,19 +311,57 @@ class WorkspaceController extends Controller {
 				Http::STATUS_BAD_REQUEST);
 		}
 
-		$adminUsers = [];
-		foreach ($groupfolder['groups'] as $gid => $groupInfo) {
-			if (WorkspaceManagerGroup::isWorkspaceAdminGroupId($gid)) {
-				$group = $this->groupManager->get($gid);
-				if ($group !== null) {
-					$users = $group->getUsers();
-					$adminUsers = $this->userFormatter->formatUsers($users, $groupfolder, (string)$spaceId);
-				}
-				break;
-			}
+		// The manager group may exist without being attached to the groupfolder
+		$users = isset($groupfolder['groups'][WorkspaceManagerGroup::get($spaceId)]) ? $this->getManagerUsers($spaceId) : [];
+
+		return new JSONResponse($this->userFormatter->formatUsers($users, $groupfolder, (string)$spaceId));
+	}
+
+	/**
+	 * Returns the Workspace Managers of several workspaces at once, keyed by workspace id.
+	 * The workspaces the connected user may not see are left out.
+	 *
+	 * @param string $workspaceIds comma-separated workspace ids, 100 at most
+	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(
+		verb: 'GET',
+		url: '/managers'
+	)]
+	public function findManagers(string $workspaceIds): JSONResponse {
+		$ids = explode(',', $workspaceIds);
+
+		if (count($ids) > self::MAX_WORKSPACES_PER_REQUEST || array_filter($ids, fn ($id) => !ctype_digit($id))) {
+			return new JSONResponse([], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse($adminUsers);
+		$spaceIds = array_values(array_unique(array_map('intval', $ids)));
+		if (!$this->userService->isUserGeneralAdmin()) {
+			$spaceIds = $this->userService->filterMemberSpaceIds($spaceIds);
+		}
+
+		if ($spaceIds === []) {
+			return new JSONResponse([]);
+		}
+
+		// A single query: it also leaves out the workspaces which do not exist
+		$managers = [];
+		foreach ($this->spaceMapper->findAll(ids: $spaceIds) as $space) {
+			// array_values: getUsers() is keyed by uid, which would serialize as an object
+			$managers[$space->getSpaceId()] = array_values(array_map(
+				fn (IUser $user) => ['uid' => $user->getUID(), 'name' => $user->getDisplayName()],
+				$this->getManagerUsers($space->getSpaceId())
+			));
+		}
+
+		return new JSONResponse($managers);
+	}
+
+	/**
+	 * @return IUser[] the members of the Workspace Managers group
+	 */
+	private function getManagerUsers(int $spaceId): array {
+		return $this->groupManager->get(WorkspaceManagerGroup::get($spaceId))?->getUsers() ?? [];
 	}
 
 	/**
@@ -313,39 +392,16 @@ class WorkspaceController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 * @param string|array $workspace
-	 */
-	public function addGroupsInfo(string|array $workspace): JSONResponse {
-		return new JSONResponse($this->workspaceService->addGroupsInfo($workspace));
-	}
-
-	/**
-	 * @NoAdminRequired
-	 * @param string|array $workspace
-	 */
-	public function addUsersInfo(string|array $workspace): JSONResponse {
-		if (gettype($workspace) === 'string') {
-			$workspace = json_decode($workspace, true);
-		}
-		return new JSONResponse($this->workspaceService->addUsersInfo($workspace));
-	}
-
-	/**
 	 * Returns a list of users whose name matches $term
 	 *
-	 * @NoAdminRequired
-	 * @param string $term
-	 * @param string $spaceId
-	 * @param string|array $space
+	 * The workspace is read on the server, never from the request: the roles
+	 * and groups of the users found are those of this workspace only.
 	 *
+	 * @NoAdminRequired
+	 * @SpaceAdminRequired
 	 */
-	public function lookupUsers(string $term,
-		string $spaceId,
-		string|array $space): JSONResponse {
-		if (gettype($space) === 'string') {
-			$space = json_decode($space, true);
-		}
+	public function lookupUsers(string $term, int $spaceId): JSONResponse {
+		$space = $this->spaceManager->get($spaceId);
 		$users = $this->workspaceService->autoComplete($term, $space);
 		return new JSONResponse($users);
 	}
@@ -383,30 +439,48 @@ class WorkspaceController extends Controller {
 	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
-	 * @param array|string $space
+	 * @param int $spaceId
 	 * @param string $userId
 	 *
 	 */
-	public function changeUserRole(array|string $space,
-		string $userId): JSONResponse {
-		if (gettype($space) === 'string') {
-			$space = json_decode($space, true);
+	public function changeUserRole(int $spaceId, string $userId): JSONResponse {
+		// The workspace is the one of the route, already checked by the middleware.
+		// The request body is not read for it: it is controlled by the client.
+		$user = $this->userManager->get($userId);
+		$managerGroup = $this->groupManager->get(WorkspaceManagerGroup::get($spaceId));
+
+		if (is_null($user) || is_null($managerGroup)) {
+			return new JSONResponse(['message' => 'User or workspace not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$user = $this->userManager->get($userId);
-		$GEgroup = $this->groupManager->get(WorkspaceManagerGroup::get($space['id']));
-		if ($GEgroup->inGroup($user)) {
+		if ($managerGroup->inGroup($user)) {
 			// Changing a user's role from admin to user
-			$GEgroup->removeUser($user);
+			$managerGroup->removeUser($user);
 			$this->logger->debug('Removing a user from a GE group. Removing it from the ' . ManagersWorkspace::WORKSPACES_MANAGERS . ' group if needed.');
 			if ($this->userService->canRemoveWorkspaceManagers($user)) {
-				$this->userService->removeGEFromWM($user, $space);
+				$this->adminUserGroup->removeUser($user);
 			}
-		} else {
-			// Changing a user's role from user to admin
-			$this->groupManager->get(WorkspaceManagerGroup::get($space['id']))->addUser($user);
-			$this->groupManager->get(ManagersWorkspace::WORKSPACES_MANAGERS)->addUser($user);
+
+			return new JSONResponse();
 		}
+
+		// Changing a user's role from user to admin: only a member of the workspace
+		$space = $this->spaceManager->get($spaceId);
+		if (is_null($space) || !$this->userService->isInSpaceGroups($user, $space)) {
+			return new JSONResponse(['message' => 'Only a member of the workspace can become its manager'], Http::STATUS_FORBIDDEN);
+		}
+
+		// Checked before any change, so that a missing group never leaves the user
+		// promoted halfway. Adding a user already in a group does nothing.
+		$workspacesManagers = $this->groupManager->get(ManagersWorkspace::WORKSPACES_MANAGERS);
+		if (is_null($workspacesManagers)) {
+			$this->logger->error('The ' . ManagersWorkspace::WORKSPACES_MANAGERS . ' group does not exist: the user was not promoted.');
+
+			return new JSONResponse(['message' => 'The ' . ManagersWorkspace::WORKSPACES_MANAGERS . ' group does not exist'], Http::STATUS_NOT_FOUND);
+		}
+
+		$managerGroup->addUser($user);
+		$workspacesManagers->addUser($user);
 
 		return new JSONResponse();
 	}
@@ -429,11 +503,14 @@ class WorkspaceController extends Controller {
 			throw new BadRequestException('Error renaming the workspace', 'newSpaceName must be provided');
 		}
 
-		$this->spaceManager->rename($spaceId, $newSpaceName);
+		$space = $this->spaceManager->get($spaceId);
+		$newSpaceName = $this->spaceManager->rename($spaceId, $newSpaceName);
+		$groups = $this->spaceManager->renameOwnGroups($space, $newSpaceName);
 
 		return new JSONResponse([
 			'statuscode' => Http::STATUS_NO_CONTENT,
 			'space' => $newSpaceName,
+			'groups' => $groups,
 		]);
 	}
 }

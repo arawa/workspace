@@ -9,11 +9,11 @@
     "Error: unknown role" : "Fehler: Unbekannte Rolle",
     "Error in file format" : "Fehler im Dateiformat",
     "The file must be in <b>CSV format</b>." : "Die Datei muss im <b>CSV-Format</b> sein.",
-    "Unknown error" : "Unbekannter Fehler",
     "This space or groupfolder already exists. Please, use another space name.\nIf a \"toto\" space exists, you cannot create the \"tOTo\" space.\nPlease check also the groupfolder doesn't exist." : "Dieser Bereich oder Gruppenordner existiert bereits. Bitte einen anderen Bereichsnamen verwenden.\nWenn ein \"toto\"-Bereich vorhanden ist, kann ein \"tOTo\"-Raum nicht erstellt werden.\nBitte auch überprüfen, dass der Gruppenordner nicht existiert",
     "Error - Duplicate space name" : "Fehler - Doppelter Arbeitsbereichname",
     "Your Workspace name must not contain the following characters: %s" : "Der Arbeitsbereichsname darf die folgenden Zeichen nicht enthalten: %s",
     "Error creating workspace" : "Fehler beim Erstellen des Arbeitsbereichs",
+    "Unknown error" : "Unbekannter Fehler",
     "Email address %s is linked to multiple users. Impossible to know which user to choose." : "Die E-Mail-Adresse %s ist mit mehreren Benutzern verknüpft. Es ist unmöglich zu festzustellen, welcher Benutzer ausgewählt werden soll.",
     "Workspace" : "Workspace",
     "Create team folders with delegated management" : "Team-Ordner mit delegierter Verwaltung erstellen",
@@ -108,7 +108,6 @@
     "Error while removing group as manager ACL" : "Fehler beim Entfernen der Gruppe als Manager-ACL",
     "Impossible to remove group from the advanced permissions." : "Gruppe konnte nicht aus den erweiterten Berechtigungen entfernt werden.",
     "Can't load workspace users" : "Benutzer des Arbeitsbereichs konnten nicht geladen werden",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "Die Gruppe {gid} kann nicht an den Arbeitsbereich angefügt werden. Besteht ein Problem mit der Verbindung?",
     "Error to create a workspace" : "Fehler beim Erstellen eines Arbeitsbereichs",
     "An error occurred while trying to add user" : "Es ist ein Fehler beim Hinzufügen des Benutzers aufgetreten",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "{user_name} konnte nicht dem Arbeitsbereich hinzugefügt werden. Bitte erneut versuchen oder an die Administration wenden.",
@@ -122,7 +121,7 @@
     "Unable to remove {user} from the group. Please try again or contact your administrator." : "{user} konnte nicht aus der Gruppe entfernt werden. Bitte erneut versuchen oder an die Administration wenden.",
     "An error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Es ist ein Fehler beim Ändern der Rolle des Benutzers {user} aufgetreten. <br>Fehler: {error}",
     "Unable to change the role of {user}. Please try again or contact your administrator." : "Die Rolle von {user} konnte nicht geändert werden. Bitte erneut versuchen oder an die Administration wenden.",
-    "An error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Es ist ein Fehler beim Aktualisieren des Arbeitsbereichskontigents aufgetreten. <br>Fehler: {error}",
+    "An error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Es ist ein Fehler beim Aktualisieren des Arbeitsbereichskontingents aufgetreten. <br>Fehler: {error}",
     "Unable to update the workspace's quota. Please try again or contact your administrator." : "Kontingent des Arbeitsbereichs konnte nicht aktualisiert werden. Bitte erneut versuchen oder an die Administration wenden.",
     "Caution, users highlighted in red are not yet member of this workspace. They will be automatically added." : "Achtung, rot hervorgehobene Benutzer sind noch nicht Mitglied dieses Arbeitsbereichs. Sie werden automatisch hinzugefügt.",
     "Error 403" : "Fehler 403",
@@ -144,7 +143,7 @@
     "Network error occurred while trying to delete group {group}<br>Error: {error}" : "Es ist ein Netzwerkfehler beim Löschen der Gruppe {group} aufgetreten<br> Fehler: {error}",
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Es ist ein Netzwerkfehler beim Entfernen des Benutzers aus der Gruppe {group} aufgetreten.<br>Fehler: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Es ist ein Netzwerkfehler beim Ändern der Rolle des Benutzers {user} aufgetreten. <br>Fehler: {error}",
-    "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Netzwerkfehler beim Aktualisieren des Arbeitsbereichskontigents. <br>Fehler: {error}",
+    "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Netzwerkfehler beim Aktualisieren des Arbeitsbereichskontingents. <br>Fehler: {error}",
     "Access denied" : "Zugriff verweigert"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

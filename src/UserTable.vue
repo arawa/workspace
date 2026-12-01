@@ -332,25 +332,14 @@ export default {
 	background-color: var(--color-primary-light);
 }
 
-.user-admin:hover {
-	background-color: #f5f5f5 !important;
-}
-
-.user-simple:hover {
-	background-color: #f5f5f5 !important;
-}
-
 .user-info {
 	width: 30%;
-	padding-inline-start: 8px;
-}
-
-.user-name {
-	font-size: large;
+	padding-inline-start: calc(var(--default-grid-baseline) * 2);
 }
 
 .user-email {
-	color: gray;
+	font-size: smaller;
+	color: var(--color-text-maxcontrast);
 }
 
 .table-space-detail {

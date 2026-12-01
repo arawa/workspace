@@ -24,16 +24,22 @@ class OCSMiddleware extends Middleware {
 		if ($controller instanceof OCSController) {
 			$status = (int)$exception->getCode();
 
-			// An unexpected error (e.g. a TypeError, wrapped by the dispatcher)
-			// carries no HTTP status: answer 500 and log it, as nothing else will.
-			if ($status < 400 || $status >= 600) {
-				$this->logger->error($exception->getMessage(), ['exception' => $exception]);
-				$status = Http::STATUS_INTERNAL_SERVER_ERROR;
+			// A client error (4xx) carries a message meant for the caller.
+			if ($status >= 400 && $status < 500) {
+				return new JSONResponse([
+					'message' => $exception->getMessage(),
+				], $status);
 			}
 
+			// Anything else is a server error, or an unexpected one (e.g. a
+			// TypeError wrapped by the dispatcher, with no HTTP status): its
+			// message may hold internal details (paths, queries...), so it is
+			// logged and the caller only gets a generic message.
+			$this->logger->error($exception->getMessage(), ['exception' => $exception]);
+
 			return new JSONResponse([
-				'message' => $exception->getMessage(),
-			], $status);
+				'message' => 'Internal server error',
+			], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		throw $exception;

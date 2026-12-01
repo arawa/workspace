@@ -95,7 +95,7 @@ class Create extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 
 		$outputMessage = '<info>success</info>';
-		$spacename = $input->getArgument('name');
+		$spacename = trim($input->getArgument('name'));
 
 		if ($input->hasParameterOption('--user-workspace-manager')) {
 			$pattern = $input->getOption('user-workspace-manager');

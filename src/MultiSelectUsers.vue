@@ -42,9 +42,8 @@
 				<div class="option-content">
 					<NcAvatar
 						class="option-avatar"
-						:type="user"
 						:displayName="option.name"
-						:uid="option.uid"
+						:user="option.uid"
 						:title="option.name"
 						:showUserStatus="false" />
 					<div class="option-text">
@@ -82,6 +81,7 @@ export default {
 		return {
 			isLookingUpUsers: false, // True when we are looking up users
 			selectableUsers: [], // Users matching a search term
+			lastLookupId: 0, // Identifies the latest lookup, to ignore the answers of older ones
 		}
 	},
 	mounted() {
@@ -102,14 +102,18 @@ export default {
 				return
 			}
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
+			if (!space) {
+				return
+			}
 			const spaceId = space.id
+			const lookupId = ++this.lastLookupId
 			// TODO: limit max results?
 			this.isLookingUpUsers = true
-			axios.post(generateUrl(`/apps/workspace/api/autoComplete/${term}/${spaceId}`),
-				{
-					space,
-				})
+			axios.post(generateUrl(`/apps/workspace/api/autoComplete/${encodeURIComponent(term)}/${spaceId}`))
 				.then((resp) => {
+					if (lookupId !== this.lastLookupId) {
+						return
+					}
 					if (resp.status === 200) {
 						const users = this.removeDuplicatedUsers(resp.data)
 						const usersToDisplay = this.filterAlreadyPresentUsers(users)
@@ -125,9 +129,10 @@ export default {
 					showNotificationError(t('workspace', 'Network error'), text, 3000)
 				})
 				.finally(() => {
-					this.isLookingUpUsers = false
+					if (lookupId === this.lastLookupId) {
+						this.isLookingUpUsers = false
+					}
 				})
-			this.isLookingUpUsers = false
 		},
 		removeDuplicatedUsers(users) {
 			const usersWithoutDuplicated = Array.from(
@@ -185,16 +190,6 @@ export default {
 	width: 80%;
 }
 
-.multiselect-area :deep(.v-select.select.vs--open .vs__dropdown-toggle) {
-	border-width: 2px;
-	border-color: var(--color-border-dark);
-	border-bottom: rgb(0,0,0,0);
-}
-
-.multiselect-area:hover :deep(.v-select.select .vs__dropdown-toggle) {
-	border-color: var(--color-primary);
-}
-
 .multiselect-area:hover :deep(.v-select.select.vs--open) .vs__dropdown-menu {
 	border-color: var(--color-primary) !important;
 }
@@ -204,16 +199,11 @@ export default {
 	border-color: var(--color-border-dark) !important;
 }
 
-.multiselect-area :deep(.v-select.select .vs__dropdown-toggle) {
-	border-width: 2px;
-	border-color: var(--color-border-dark);
-}
-
 .option-content {
 	display: flex;
 	align-items: center;
 	justify-content: start;
-	gap: 12px;
+	gap: calc(var(--default-grid-baseline) * 3);
 }
 
 .option-content, .option-text, .option-avatar {

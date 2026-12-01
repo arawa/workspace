@@ -27,7 +27,9 @@ namespace OCA\Workspace\Space;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
+use OCA\Workspace\Exceptions\CreateGroupException;
 use OCA\Workspace\Exceptions\CreateWorkspaceException;
+use OCA\Workspace\Exceptions\InvalidParamException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Exceptions\SpacenameExistException;
 use OCA\Workspace\Exceptions\WorkspaceNameSpecialCharException;
@@ -46,9 +48,11 @@ use OCA\Workspace\Service\Group\ConnectedGroupsService;
 use OCA\Workspace\Service\Group\GroupFormatter;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
 use OCA\Workspace\Service\Group\UserGroup;
+use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\User\UserFormatter;
 use OCA\Workspace\Service\UserService;
+use OCA\Workspace\Service\Validator\ColorValidator;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use OCA\Workspace\Service\WorkspaceService;
 use OCP\AppFramework\Http;
@@ -85,14 +89,15 @@ class SpaceManager {
 		private IUserSession $userSession,
 		private WorkspaceFormatter $workspaceFormatter,
 		private WorkspaceOcsFormatter $workspaceOcsFormatter,
+		private ColorValidator $colorValidator,
 	) {
 	}
 
 	public function create(string $spacename): array {
-		if ($spacename === false
-			|| $spacename === null
-			|| $spacename === ''
-		) {
+		// Trimmed first, as rename() does: the checks below see the stored name.
+		$spacename = $this->deleteBlankSpaceName($spacename);
+
+		if ($spacename === '') {
 			throw new BadRequestException('Error creating workspace', 'spaceName must be provided');
 		}
 
@@ -103,8 +108,6 @@ class SpaceManager {
 		if ($this->workspaceCheck->isExist($spacename)) {
 			throw new SpacenameExistException();
 		}
-
-		$spacename = $this->deleteBlankSpaceName($spacename);
 
 		$folderId = $this->folderHelper->createFolder($spacename);
 
@@ -125,8 +128,20 @@ class SpaceManager {
 			$this->logger->info("Workspace {$spacename} created by $uid");
 		}
 
-		$newSpaceManagerGroup = $this->workspaceManagerGroup->create($space);
-		$newSpaceUsersGroup = $this->userGroup->create($space);
+		$newSpaceManagerGroup = null;
+		try {
+			$newSpaceManagerGroup = $this->workspaceManagerGroup->create($space);
+			$newSpaceUsersGroup = $this->userGroup->create($space);
+		} catch (CreateGroupException $e) {
+			// Leave no half-created workspace behind, nor its group already created.
+			$newSpaceManagerGroup?->delete();
+			$this->spaceMapper->deleteSpace($space->getId());
+			$this->folderHelper->removeFolder($folderId);
+
+			$this->logger->warning("Workspace {$spacename} not created: {$e->getMessage()}");
+
+			throw $e;
+		}
 
 		$this->folderHelper->setFolderAcl($folderId, true);
 
@@ -175,7 +190,41 @@ class SpaceManager {
 	}
 
 	public function findGroupsBySpaceId(int $id): array {
+		$gids = $this->findFolderGids($this->spaceMapper->find($id));
+		$groups = array_map(fn ($gid) => $this->groupManager->get($gid), $gids);
+		$groupsFormatted = GroupFormatter::formatGroups($groups);
+
+		return $groupsFormatted;
+	}
+
+	/**
+	 * The gids of the Nextcloud groups attached to the workspace, sorted out as
+	 * get() does but without formatting the groups: no count() nor getUsers().
+	 *
+	 * @return list<string>
+	 */
+	public function findAddedGroupIds(int $id): array {
 		$space = $this->spaceMapper->find($id);
+
+		if (is_null($space)) {
+			return [];
+		}
+
+		$gids = [];
+		foreach ($this->findFolderGids($space) as $gid) {
+			$group = $this->groupManager->get($gid);
+			if ($group !== null && !UserGroup::isWorkspaceGroup($group)) {
+				$gids[] = $gid;
+			}
+		}
+
+		return $gids;
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	private function findFolderGids(Space $space): array {
 		$groupfolder = $this->folderHelper
 			->getFolder(
 				$space->getGroupfolderId(),
@@ -190,11 +239,7 @@ class SpaceManager {
 			throw new NotFoundException("Failed loading groupfolder with the folderId {$folderId}");
 		}
 
-		$gids = array_keys($groupfolder['groups']);
-		$groups = array_map(fn ($gid) => $this->groupManager->get($gid), $gids);
-		$groupsFormatted = GroupFormatter::formatGroups($groups);
-
-		return $groupsFormatted;
+		return array_map('strval', array_keys($groupfolder['groups']));
 	}
 
 	/**
@@ -208,7 +253,13 @@ class SpaceManager {
 		$spacename = $space->getSpaceName();
 		$group = $this->subGroup->create($groupname, $id, $spacename);
 
-		$this->folderHelper->addApplicableGroup($space->getGroupfolderId(), $group->getGID());
+		// A group left unattached would keep its name taken for good.
+		try {
+			$this->folderHelper->addApplicableGroup($space->getGroupfolderId(), $group->getGID());
+		} catch (\Exception $e) {
+			$group->delete();
+			throw $e;
+		}
 
 		$gid = $group->getGID();
 
@@ -316,8 +367,9 @@ class SpaceManager {
 		$space = $this->get($spaceId);
 		$usersAsWorkspaceManager = $this->adminGroup->getUsers($spaceId);
 
+		// Added groups outlive the workspace: they are only detached with its groupfolder.
 		$this->logger->debug('Removing workspace groups.');
-		foreach (array_keys($space['groups']) as $group) {
+		foreach (WorkspaceGroupPolicy::ownGids($space) as $group) {
 			$o_group = $this->groupManager->get($group);
 			if ($o_group !== null) {
 				$o_group->delete();
@@ -345,7 +397,10 @@ class SpaceManager {
 	 * @param int $spaceId related to the id of a space.
 	 * @param string $newSpaceName related to the  new space name.
 	 */
-	public function rename(int $spaceId, string $newSpaceName): void {
+	/**
+	 * @return string The workspace's new name, as saved
+	 */
+	public function rename(int $spaceId, string $newSpaceName): string {
 		$space = $this->spaceMapper->find($spaceId);
 
 		if (is_null($space)) {
@@ -353,6 +408,10 @@ class SpaceManager {
 		}
 
 		$newSpaceName = $this->deleteBlankSpaceName($newSpaceName);
+
+		if ($newSpaceName === '') {
+			throw new BadRequestException('Error renaming the workspace', 'newSpaceName must be provided');
+		}
 
 		if ($this->workspaceCheck->containSpecialChar($newSpaceName)) {
 			throw new WorkspaceNameSpecialCharException();
@@ -364,6 +423,8 @@ class SpaceManager {
 
 		$this->folderHelper->renameFolder($space->getGroupfolderId(), $newSpaceName);
 		$this->spaceMapper->updateSpaceName($newSpaceName, $spaceId);
+
+		return $newSpaceName;
 	}
 
 	public function setQuota(int $spaceId, int $quota): void {
@@ -381,7 +442,15 @@ class SpaceManager {
 		$this->folderHelper->setFolderQuota($space->getGroupfolderId(), $quota);
 	}
 
+	/**
+	 * The only place a workspace color is written: it is checked here, so
+	 * that no caller can store anything but a 6-digit hexadecimal color code.
+	 *
+	 * @throws InvalidParamException
+	 */
 	public function setColor(int $spaceId, string $colorCode): Space {
+		$this->colorValidator->validate($colorCode);
+
 		return $this->spaceMapper->updateColorCode($colorCode, $spaceId);
 	}
 
@@ -431,11 +500,53 @@ class SpaceManager {
 		}
 	}
 
+	/**
+	 * Renames the workspace's own groups after its new name. The user group
+	 * (U-) and the manager group (WM-) take the display name the workspace's
+	 * name dictates. A subgroup named after the old name (G-<name>-<old name>)
+	 * takes the new one; any other subgroup keeps its name. Added groups are
+	 * never renamed.
+	 *
+	 * @param array $space The workspace as get() returned it before its renaming
+	 * @return array<string, string> The new display names, keyed by gid
+	 */
+	public function renameOwnGroups(array $space, string $newSpacename): array {
+		$spaceId = (int)$space['id'];
+		$suffix = '-' . $space['name'];
+
+		$renamed = [];
+		foreach ($space['groups'] as $gid => $group) {
+			$gid = (string)$gid;
+			$displayName = $group['displayName'] ?? '';
+
+			if (!WorkspaceGroupPolicy::isOwnGid($spaceId, $gid, $displayName)) {
+				continue;
+			}
+
+			$newDisplayName = match (true) {
+				$gid === UserGroup::get($spaceId) => UserGroup::getDisplayPrefixUserGroup() . $newSpacename,
+				$gid === WorkspaceManagerGroup::get($spaceId) => WorkspaceManagerGroup::getDisplayPrefixManagerGroup() . $newSpacename,
+				str_ends_with($displayName, $suffix) => substr($displayName, 0, -strlen($suffix)) . '-' . $newSpacename,
+				default => $displayName,
+			};
+
+			$NCGroup = $this->groupManager->get($gid);
+			if ($newDisplayName === $displayName || is_null($NCGroup)) {
+				continue;
+			}
+
+			$NCGroup->setDisplayName($newDisplayName);
+			$renamed[$gid] = $newDisplayName;
+		}
+
+		return $renamed;
+	}
+
 	public function removeUsersFromWorkspace(int $id, array $uids): void {
 		$types = array_unique(array_map(fn ($uid) => gettype($uid), $uids));
 		$othersStringTypes = array_values(array_filter($types, fn ($type) => $type !== 'string'));
 		$space = $this->get($id);
-		$gids = array_keys($space['groups']);
+		$gids = WorkspaceGroupPolicy::ownGids($space);
 
 		if (!empty($othersStringTypes)) {
 			throw new OCSBadRequestException('uids params must contain an array of strings');
@@ -504,11 +615,11 @@ class SpaceManager {
 		$managerGroupGid = "SPACE-GE-{$space['id']}";
 		$managerGroup = $this->groupManager->get($managerGroupGid);
 
-		if (is_null($managerGroupGid)) {
+		if (is_null($managerGroup)) {
 			throw new OCSNotFoundException("Cannot find the group {$managerGroupGid}. You have this error because you want to remove users from the group {$group->getGID()}");
 		}
 
-		$gids = array_keys($space['groups']);
+		$gids = WorkspaceGroupPolicy::ownGids($space);
 		$gids = array_filter($gids, fn ($gid) => $gid !== $managerGroupGid);
 
 		$groups = array_map(fn ($gid) => $this->groupManager->get($gid), $gids);
