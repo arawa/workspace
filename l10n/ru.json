@@ -35,6 +35,8 @@
     "Group name" : "Название группы",
     "Delete group" : "Удалить группу",
     "Remove added group" : "Удалить добавленную группу",
+    "<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>" : "<b>Внимание!</b> После удаления группы <b>{groupname}</b> её пользователи потеряют доступ к рабочему пространству <b>{spacename}</b>, за исключением:<br><br>- менеджеров рабочего пространства (<b>WM-{spacename}</b>)<br>- участников <b>групп рабочего пространства</b> (с префиксом <b>G-</b>)<br>- участников другой <b>добавленной группы</b><br>- пользователей, добавленных вручную в рабочее пространство <b>{spacename}</b>",
+    "<b>Warning!</b> After deletion of the <b>{groupname}</b> group, its users will retain access to the <b>{spacename}</b> workspace" : "<b>Внимание!</b> После удаления группы <b>{groupname}</b> её пользователи сохранят доступ к рабочему пространству <b>{spacename}</b>.",
     "Error" : "Ошибка",
     "Please specify a name." : "Укажите имя.",
     "New workspace" : "Новое рабочее пространство",
