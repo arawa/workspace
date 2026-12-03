@@ -37,6 +37,8 @@ OC.L10N.register(
     "Group name" : "Gruppenavn",
     "Delete group" : "Slet gruppe",
     "Remove added group" : "Fjern tilføjet gruppe",
+    "<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>" : "<b>Advarsel!</b> Når gruppen <b>{groupname}</b> er fjernet, mister dens brugere adgangen til arbejdsområdet <b>{spacename}</b>, bortset fra:<br><br>- arbejdsområdeansvarlige (<b>WM-{spacename}</b>)<br>- brugere, der er medlemmer af <b>grupper i arbejdsområdet</b> (med præfikset <b>G-</b>)<br>- brugere, der er medlemmer af en anden <b>tilføjet gruppe</b><br>- brugere, der er tilføjet manuelt fra arbejdsområdet <b>{spacename}</b>",
+    "<b>Warning!</b> After deletion of the <b>{groupname}</b> group, its users will retain access to the <b>{spacename}</b> workspace" : "<b>Advarsel!</b> Når gruppen <b>{groupname}</b> er slettet, beholder dens brugere adgangen til arbejdsområdet <b>{spacename}</b>.",
     "Error" : "Fejl",
     "Please specify a name." : "Angiv et navn.",
     "New workspace" : "Nyt arbejdsområde",
