@@ -57,7 +57,7 @@ const labels = {
 		deleteGroup: 'Delete group',
 		cancel: 'Cancel',
 		confirm: 'Confirm',
-		deleteWarning: (group, space) => `Please note that after deleting the ${group} group, its users will retain access to the ${space} workspace`,
+		deleteWarning: (group, space) => `Warning! After deletion of the ${group} group, its users will retain access to the ${space} workspace`,
 	},
 	fr: {
 		actions: 'Actions',
@@ -68,7 +68,8 @@ const labels = {
 		deleteGroup: 'Supprimer le groupe',
 		cancel: 'Annuler',
 		confirm: 'Confirmer',
-		deleteWarning: (group, space) => `Veuillez noter qu'après la suppression du groupe ${group}, ses utilisateurs conserveront l'accès au workspace ${space}`,
+		// shortcut: the wording of #1711 is not translated on Transifex yet, so the French page shows it in English; use the French text once it is
+		deleteWarning: (group, space) => labels.en.deleteWarning(group, space),
 	},
 }
 

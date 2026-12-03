@@ -62,7 +62,7 @@ const labels = {
 		removeAddedGroup: 'Remove added group',
 		cancel: 'Cancel',
 		confirm: 'Confirm',
-		removeWarning: (group, space) => `Warning, after removal of group ${group}, its users will lose access to the ${space} workspace, with the exception of:`
+		removeWarning: (group, space) => `Warning! After removal of group ${group}, its users will lose access to the ${space} workspace, with the exception of:`
 			+ `- Workspace Managers (WM-${space})`
 			+ '- users who are members of Workspace groups (prefixed G-)'
 			+ '- users who are members of another Added Group'
@@ -78,12 +78,8 @@ const labels = {
 		removeAddedGroup: 'Retirer le groupe ajouté',
 		cancel: 'Annuler',
 		confirm: 'Confirmer',
-		// French typography: a non-breaking space before ":"
-		removeWarning: (group, space) => `Attention, après la suppression du groupe ${group}, ses utilisateurs perdront l'accès au workspace ${space}, à l'exception des\u00a0: `
-			+ `- Workspaces Managers (WM-${space})`
-			+ '- utilisateurs qui sont membres d\'un groupe workspace (préfixé G-)'
-			+ '- utilisateurs qui sont membres d\'un autre groupe Ajouté'
-			+ `- des utilisateurs ajoutés manuellement depuis le workspace ${space}`,
+		// shortcut: the wording of #1711 is not translated on Transifex yet, so the French page shows it in English; use the French text once it is
+		removeWarning: (group, space) => labels.en.removeWarning(group, space),
 	},
 }
 
