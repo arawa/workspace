@@ -35,6 +35,8 @@
     "Group name" : "群組名稱",
     "Delete group" : "刪除群組",
     "Remove added group" : "移除新增的群組",
+    "<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>" : "<b>警告</b>，在移除群組 <b>{groupname}</b> 之後，其使用者會失去對 <b>{spacename}</b> 工作空間的存取權，除了：<br><br>- 工作空間管理員（<b>WM-{spacename}</b>）<br>- <b>工作空間群組</b>成員的使用者（前綴為 <b>G-</b>）<br>- 其他<b>新增群組成員</b>的使用者<br>- 手動從工作空間 <b>{spacename}</b> 新增的使用者",
+    "<b>Warning!</b> After deletion of the <b>{groupname}</b> group, its users will retain access to the <b>{spacename}</b> workspace" : "<b>警告！</b>刪除 <b>{groupname}</b> 群組後，其使用者將會保留對 <b>{spacename}</b> 工作空間的存取權",
     "Error" : "錯誤",
     "Please specify a name." : "請指定名稱。",
     "New workspace" : "新增工作空間",
