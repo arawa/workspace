@@ -46,7 +46,8 @@
 						:display-name="option.name"
 						:user="option.uid"
 						:title="option.name"
-						:show-user-status="false" />
+						:show-user-status="false"
+						:disable-menu="true" />
 					<div class="option-text">
 						<p>{{ option.name }}</p>
 						<small>{{ option.email }}</small>
