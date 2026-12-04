@@ -58,7 +58,7 @@ trait InactiveGroupfolders {
 		$pathes = array_map(fn ($node) => $node->getPath(), $folders);
 
 		$groupfolders = $this->folderManager->getAllFolders();
-		$folderIds = array_values(array_map(fn ($groupfolder) => $groupfolder['id'], $groupfolders));
+		$folderIds = array_values(array_map(fn ($groupfolder) => $groupfolder->id, $groupfolders));
 
 		$regex = '/.*[0-9]+/';
 		$folders = array_filter($pathes, fn ($path) => preg_match($regex, $path));
@@ -88,7 +88,8 @@ class WorkSpaceChecker {
 		private IRootFolder $rootFolder,
 	) {
 		$this->spaces = $spaceMapper->findAll();
-		$this->groupFolders = $folderManager->getAllFolders();
+		// Groupfolders returns FolderDefinitionWithMappings objects; the checks below read arrays.
+		$this->groupFolders = array_map(fn ($folder) => $folder->toArray(), $folderManager->getAllFolders());
 		$this->loadGroupFoldersGroups();
 		$this->loadGroups();
 	}
