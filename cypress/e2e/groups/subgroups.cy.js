@@ -71,8 +71,8 @@ const labels = {
 		deleteGroup: 'Supprimer le groupe',
 		cancel: 'Annuler',
 		confirm: 'Confirmer',
-		// shortcut: the wording of #1711 is not translated on Transifex yet, so the French page shows it in English; use the French text once it is
-		deleteWarning: (group, space) => labels.en.deleteWarning(group, space),
+		// cy.contains() reads the non-breaking space Transifex puts before the "!" as a plain space
+		deleteWarning: (group, space) => `Avertissement ! Après la suppression du groupe ${group}, ses utilisateurs conserveront l'accès au workspace ${space}`,
 	},
 }
 
