@@ -73,7 +73,7 @@
     "@nextcloud/l10n": "^3.4.0",
     "@nextcloud/router": "^3.2.0",
     "@nextcloud/vue": "^9.14.0",
-    "@vueuse/components": "^14.1.0",
+    "@vueuse/components": "^15.1.0",
     "debounce": "^4.0.0",
     "ramda": "^0.32.0",
     "vue": "^3.5.29",
