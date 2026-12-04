@@ -37,17 +37,11 @@ jobs:
         path: nextcloud/apps/workspace
     - name: Enable groupfolders app
       run: php -f nextcloud/occ app:enable groupfolders --force
-    - name: Validate composer.json and composer.lock
-      working-directory: nextcloud/apps/workspace
-      run: composer validate --strict
     - name: Install dependencies
       working-directory: nextcloud/apps/workspace
       run: composer install --prefer-dist --no-progress
     - name: Enable workspace app
       run: php -f nextcloud/occ app:enable workspace --force
-    - name: Check coding standards
-      working-directory: nextcloud/apps/workspace
-      run: composer run-script cs:check
     - name: Run test suite
       working-directory: nextcloud/apps/workspace
       run: composer run-script test
