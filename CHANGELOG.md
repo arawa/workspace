@@ -429,6 +429,7 @@ This release fixes 13 security vulnerabilities. We strongly recommend updating a
 ### Features
 
 - You can now use existing user groups (LDAP/AD or local) with Workspaces by @smarinier @zak39 in ([#905](https://github.com/arawa/workspace/pull/905))
+- Import users in a workspace group from a CSV file by @acdmft in ([#872](https://github.com/arawa/workspace/pull/872))
 
 ### Fixes and Improvements
 
@@ -437,6 +438,13 @@ This release fixes 13 security vulnerabilities. We strongly recommend updating a
 - Correctly remove user from WorkspacesManagers group when demoting by @zak39 in ([#980](https://github.com/arawa/workspace/pull/980))
 - Hide modal window menu when there is an error message by @acdmft in ([#839](https://github.com/arawa/workspace/pull/839))
 - Ensure groups is an array before try to access them by @solracsf in ([#849](https://github.com/arawa/workspace/pull/849))
+- Repair the migration to the new group names of the 3.0.0 and 3.0.1 releases by @zak39 in ([#843](https://github.com/arawa/workspace/pull/843))
+- Fix the namespaces of the Exception classes by @smarinier in ([#863](https://github.com/arawa/workspace/pull/863))
+- Prevent duplicate users_oidc when searching users by their display name by @zak39 in ([#892](https://github.com/arawa/workspace/pull/892))
+- Make the distinction between the page#index routes by @zak39 in ([#906](https://github.com/arawa/workspace/pull/906))
+- Don't remove a user from a subgroup by @zak39 in ([#907](https://github.com/arawa/workspace/pull/907))
+- Replace the CSS spinner by the Nextcloud spinner by @acdmft in ([#887](https://github.com/arawa/workspace/pull/887))
+- Split the workspace list into SpaceItem and GroupItem components by @zak39 in ([#880](https://github.com/arawa/workspace/pull/880))
 - Fixing a bug that prevented the creation of Workspaces and Workspaces groups when being logged for too long by @zak39 in ([#1066](https://github.com/arawa/workspace/pull/1066), [#1080](https://github.com/arawa/workspace/pull/1080) , [#1081](https://github.com/arawa/workspace/pull/1081), [#1082](https://github.com/arawa/workspace/pull/1082))
 - And many others: see here
 
@@ -548,7 +556,7 @@ Thanks to [zak#39](https://github.com/zak39), [smarinier](https://github.com/sma
 
 ## [3.0.5] - 2024-03-04
 
-## Changed
+### Changed
 
 - Workspace release 3.0.5 and making it available for nc28 ( [#919](https://github.com/arawa/workspace/pull/919) )
 
@@ -570,17 +578,18 @@ Thanks to [zak#39](https://github.com/zak39), [smarinier](https://github.com/sma
 
 ### Fixed
 
-- Backport/update to 3.0.0/stable3.0 ( [#868] https://github.com/arawa/workspace/pull/868 )
+- Backport/update to 3.0.0/stable3.0 ( [#868](https://github.com/arawa/workspace/pull/868) )
 - Fix/remove space issue/stable3.0 ( [#840](https://github.com/arawa/workspace/pull/840))
-- Hotfix/ingore guest virtual group upgrade300/stable3.0 # ( [#848](https://github.com/arawa/workspace/pull/848) )
+- Hotfix/ingore guest virtual group upgrade300/stable3.0 ( [#848](https://github.com/arawa/workspace/pull/848) )
 - Backport/ignore virtual groups/stable3.0 ( [#867](https://github.com/arawa/workspace/pull/867) )
 - Backport/rename workspace for 3.x.x/stable3.0 ( [#866](https://github.com/arawa/workspace/pull/866) )
+- Get SPACE-GE and SPACE-U groups only ( [#858](https://github.com/arawa/workspace/pull/858) )
 
-# [3.0.1] - 2023-05-26
+## [3.0.1] - 2023-05-26
 
 ### Fixed
 
--  Hotfix/update change groupsname/834/stable3.0 ( [#835](https://github.com/arawa/workspace/pull/835) )
+- Hotfix/update change groupsname/834/stable3.0 ( [#835](https://github.com/arawa/workspace/pull/835) )
 - Fix workspace removal issue ( [#838](https://github.com/arawa/workspace/pull/838))
 - fix(php): Move the V300 constant ( [#841](https://github.com/arawa/workspace/pull/841) )
 - Ignore guest virtual group ( [#847](https://github.com/arawa/workspace/pull/847) )
