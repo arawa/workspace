@@ -36,10 +36,8 @@ use OCA\Workspace\Exceptions\SpacenameExistException;
 use OCA\Workspace\Exceptions\WorkspaceNameSpecialCharException;
 use OCA\Workspace\Folder\RootFolder;
 use OCA\Workspace\Group\AddedGroups\AddedGroups;
-use OCA\Workspace\Group\Admin\AdminGroup;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Group\SubGroups\SubGroup;
-use OCA\Workspace\Group\User\UserGroup as UserWorkspaceGroup;
 use OCA\Workspace\Helper\FolderStorageManagerHelper;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\ColorCode;
@@ -70,7 +68,6 @@ use Psr\Log\LoggerInterface;
 class SpaceManagerTest extends TestCase {
 
 	private MockObject&AddedGroups $addedGroups;
-	private MockObject&AdminGroup $adminGroup;
 	private MockObject&AdminUserGroup $adminUserGroup;
 	private MockObject&ColorCode $colorCode;
 	private MockObject&ConnectedGroupsService $conntectedGroupService;
@@ -85,7 +82,6 @@ class SpaceManagerTest extends TestCase {
 	private MockObject&UserFormatter $userFormatter;
 	private MockObject&UserGroup $userGroup;
 	private MockObject&UserService $userService;
-	private MockObject&UserWorkspaceGroup $userWorkspaceGroup;
 	private MockObject&WorkspaceCheckService $workspaceCheck;
 	private MockObject&WorkspaceManagerGroup $workspaceManagerGroup;
 	private MockObject&WorkspaceService $workspaceService;
@@ -100,7 +96,6 @@ class SpaceManagerTest extends TestCase {
 		parent::setUp();
 
 		$this->addedGroups = $this->createMock(AddedGroups::class);
-		$this->adminGroup = $this->createMock(AdminGroup::class);
 		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
 		$this->colorCode = $this->createMock(ColorCode::class);
 		$this->conntectedGroupService = $this->createMock(ConnectedGroupsService::class);
@@ -115,7 +110,6 @@ class SpaceManagerTest extends TestCase {
 		$this->userGroup = $this->createMock(UserGroup::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->userService = $this->createMock(UserService::class);
-		$this->userWorkspaceGroup = $this->createMock(UserWorkspaceGroup::class);
 		$this->workspaceCheck = $this->createMock(WorkspaceCheckService::class);
 		$this->workspaceManagerGroup = $this->createMock(WorkspaceManagerGroup::class);
 		$this->workspaceService = $this->createMock(WorkspaceService::class);
@@ -128,13 +122,11 @@ class SpaceManagerTest extends TestCase {
 			$this->rootFolder,
 			$this->workspaceCheck,
 			$this->userGroup,
-			$this->adminGroup,
 			$this->adminUserGroup,
 			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
-			$this->userWorkspaceGroup,
 			$this->spaceMapper,
 			$this->conntectedGroupService,
 			$this->logger,
@@ -248,13 +240,11 @@ class SpaceManagerTest extends TestCase {
 			$this->rootFolder,
 			$this->workspaceCheck,
 			$this->userGroup,
-			$this->adminGroup,
 			$this->adminUserGroup,
 			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
-			$this->userWorkspaceGroup,
 			$this->spaceMapper,
 			$this->conntectedGroupService,
 			$this->logger,
@@ -1326,13 +1316,11 @@ class SpaceManagerTest extends TestCase {
 				$this->rootFolder,
 				$this->workspaceCheck,
 				$this->userGroup,
-				$this->adminGroup,
 				$this->adminUserGroup,
 				$this->addedGroups,
 				$this->folderStorageManagerHelper,
 				$this->subGroup,
 				$this->userManager,
-				$this->userWorkspaceGroup,
 				$this->spaceMapper,
 				$this->conntectedGroupService,
 				$this->logger,
@@ -1469,13 +1457,50 @@ class SpaceManagerTest extends TestCase {
 			->with($user)
 		;
 
-		$this->adminGroup
+		$this->adminUserGroup
 			->expects($this->once())
 			->method('addUser')
-			->with($user, $spaceId)
+			->with($user)
 		;
 
 		$this->spaceManager->addUserAsWorkspaceManager($spaceId, $uid);
+	}
+
+	public function testAddUserAsWorkspaceManagerAddsUserToUserGroupWhenNotMember(): void {
+		$user = $this->createMock(IUser::class);
+		$managerGroup = $this->createMock(IGroup::class);
+		$userGroup = $this->createMock(IGroup::class);
+
+		$this->userManager->method('get')->willReturn($user);
+		$this->groupManager->method('get')->willReturn($managerGroup, $userGroup);
+		$userGroup->method('inGroup')->willReturn(false);
+
+		$userGroup
+			->expects($this->once())
+			->method('addUser')
+			->with($user)
+		;
+
+		$this->spaceManager->addUserAsWorkspaceManager(4, 'user01');
+	}
+
+	public function testAddUserAsWorkspaceManagerThrowsWhenUserDoesNotExist(): void {
+		$this->userManager->method('get')->willReturn(null);
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessage("The user user01 doesn't exist.");
+
+		$this->spaceManager->addUserAsWorkspaceManager(4, 'user01');
+	}
+
+	public function testAddUserAsWorkspaceManagerThrowsWhenAGroupIsMissing(): void {
+		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->groupManager->method('get')->willReturn($this->createMock(IGroup::class), null);
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessage('SPACE-GE-4 and SPACE-U-4 must both exist.');
+
+		$this->spaceManager->addUserAsWorkspaceManager(4, 'user01');
 	}
 
 	public function testRemoveUsersFromSubGroup(): void {
@@ -2331,11 +2356,19 @@ class SpaceManagerTest extends TestCase {
 			->willReturn($folder)
 		;
 
+		$manager = $this->createMock(IUser::class);
+		$manager->method('getUID')->willReturn('bob');
+		$this->userService->method('canRemoveWorkspaceManagers')->with($manager)->willReturn(true);
+		$this->adminUserGroup->expects($this->once())->method('removeUser')->with($manager);
+
 		$groups = [];
 		foreach (['SPACE-GE-1', 'SPACE-U-1'] as $gid) {
 			$group = $this->createMock(IGroup::class);
 			$group->method('getGID')->willReturn($gid);
 			$group->expects($this->once())->method('delete');
+			if ($gid === 'SPACE-GE-1') {
+				$group->method('getUsers')->willReturn([$manager]);
+			}
 			$groups[] = [$gid, $group];
 		}
 
@@ -2374,13 +2407,11 @@ class SpaceManagerTest extends TestCase {
 			$this->rootFolder,
 			$this->workspaceCheck,
 			$this->userGroup,
-			$this->adminGroup,
 			$this->adminUserGroup,
 			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
-			$this->userWorkspaceGroup,
 			$this->spaceMapper,
 			$this->conntectedGroupService,
 			$this->logger,
