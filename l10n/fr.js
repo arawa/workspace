@@ -37,6 +37,7 @@ OC.L10N.register(
     "Group name" : "Nom du groupe",
     "Delete group" : "Supprimer le groupe",
     "Remove added group" : "Retirer le groupe ajouté",
+    "<b>Warning!</b> After deletion of the <b>{groupname}</b> group, its users will retain access to the <b>{spacename}</b> workspace" : "<b>Avertissement !</b> Après la suppression du groupe <b>{groupname}</b>, ses utilisateurs conserveront l'accès au workspace <b>{spacename}</b>",
     "Error" : "Erreur",
     "Please specify a name." : "Veuillez indiquer un nom.",
     "New workspace" : "Nouveau workspace",
