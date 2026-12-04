@@ -5,7 +5,6 @@ namespace OCA\Workspace\Controller;
 use OCA\Workspace\Attribute\RequireConnectedGroupInSpace;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Folder\RootFolder;
-use OCA\Workspace\Group\Admin\AdminGroup;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\Group\ConnectableGroupChecker;
@@ -29,7 +28,6 @@ class ConnectedGroupController extends Controller {
 		private LoggerInterface $logger,
 		private RootFolder $rootFolder,
 		private IGroupManager $groupManager,
-		private AdminGroup $adminGroup,
 		private AdminUserGroup $adminUserGroup,
 		private SpaceMapper $spaceMapper,
 		private SpaceManager $spaceManager,

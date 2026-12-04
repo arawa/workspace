@@ -26,18 +26,11 @@ namespace OCA\Workspace\Commands;
 
 use OCA\Workspace\Exceptions\Notifications\EmailDoesntUniqueException;
 use OCA\Workspace\Files\MassiveWorkspaceCreation\Csv;
-use OCA\Workspace\Group\Admin\AdminGroup;
-use OCA\Workspace\Group\Admin\AdminGroupManager;
-use OCA\Workspace\Group\User\UserGroup;
-use OCA\Workspace\Group\User\UserGroupManager;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use OCA\Workspace\Space\SpaceManager;
 use OCA\Workspace\User\UserFinder;
 use OCA\Workspace\User\UserPresenceChecker;
-use OCP\IGroupManager;
-use OCP\IRequest;
-use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -47,15 +40,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 class Import extends Command {
 
 	public function __construct(
-		private AdminGroup $adminGroup,
 		private Csv $csvCreatingWorkspaces,
 		private GroupfolderHelper $groupfolderHelper,
-		private IGroupManager $groupManager,
-		private IRequest $request,
-		private IUserManager $userManager,
 		private SpaceManager $spaceManager,
 		private UserFinder $userFinder,
-		private UserGroup $userGroup,
 		private UserPresenceChecker $userChecker,
 		private WorkspaceCheckService $workspaceCheckService,
 		private LoggerInterface $logger,
@@ -142,14 +130,11 @@ class Import extends Command {
 			$user = $this->userFinder->findUser($data['user_uid']);
 
 			$workspace = $this->spaceManager->create($data['workspace_name']);
-			$adminGroupname = AdminGroupManager::findWorkspaceManager($workspace);
-			$userGroupname = UserGroupManager::findWorkspaceManager($workspace);
 
 			$quota = $this->convertToByte($data['quota']);
 			$this->groupfolderHelper->setFolderQuota($workspace['folder_id'], $quota);
 
-			$this->adminGroup->addUser($user, $workspace['id']);
-			$this->userGroup->addUser($user, $userGroupname);
+			$this->spaceManager->addUserAsWorkspaceManager((int)$workspace['id'], $user->getUID());
 		}
 
 		$this->logger->info('workspaces import done');

@@ -29,8 +29,8 @@ use OCP\IUser;
 use Psr\Log\LoggerInterface;
 
 /**
- * This class gathers all users from the
- * OCA\Workspace\Group\Admin\AdminGroup class
+ * This class gathers all users from the workspace manager groups
+ * (OCA\Workspace\Service\Group\WorkspaceManagerGroup)
  * in the "WorkspacesManagers" group.
  */
 class AdminUserGroup {
