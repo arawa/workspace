@@ -21,16 +21,10 @@
  */
 
 import { recommendedJavascript } from '@nextcloud/eslint-config'
-import globals from 'globals'
+import pluginCypress from 'eslint-plugin-cypress'
 
 export default [
 	...recommendedJavascript,
-	{
-		files: ['src/tests/**'],
-		languageOptions: {
-			globals: globals.jest,
-		},
-	},
 	// @nextcloud/eslint-config 9 is stricter than 8 and enforces a new code style.
 	// Until the codebase is migrated to it, keep the level of @nextcloud/eslint-config 8:
 	// same settings for the rules it already had, new rules disabled.
@@ -59,10 +53,14 @@ export default [
 	{
 		// Documentation rules, which @nextcloud/eslint-config does not apply to tests
 		files: ['**/*.js', '**/*.vue'],
-		ignores: ['src/tests/**'],
+		ignores: ['src/tests/**', '**/*.cy.*'],
 		rules: {
-			'jsdoc/check-tag-names': ['warn', { definedTags: ['jest-environment'] }],
+			'jsdoc/check-tag-names': 'warn',
 		},
+	},
+	{
+		...pluginCypress.configs.recommended,
+		files: ['cypress/**/*.js'],
 	},
 	{
 		files: ['**/*.vue'],

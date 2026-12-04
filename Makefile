@@ -48,7 +48,7 @@ ifneq (,$(wildcard $(CURDIR)/composer.json))
 	make composer
 endif
 ifneq (,$(wildcard $(CURDIR)/package.json))
-	npm install -f --no-optional
+	npm install -f
 	make npm-$(flavor)
 endif
 
@@ -88,6 +88,7 @@ fullclean: clean
 	rm -rf vendor \
 	node_modules \
 	js \
+	css \
 	package-lock.json \
 	composer.lock
 
@@ -130,8 +131,11 @@ source:
 	--exclude="../$(app_name)/eslint.config.js" \
 	--exclude="../$(app_name)/.vscode" \
 	--exclude="../$(app_name)/.github" \
-	--exclude="../$(app_name)/webpack.*.js" \
+	--exclude="../$(app_name)/vite.config.js" \
 	--exclude="../$(app_name)/tests" \
+	--exclude="../$(app_name)/cypress" \
+	--exclude="../$(app_name)/cypress.config.js" \
+	--exclude="../$(app_name)/tsconfig.json" \
 	--exclude="../$(app_name)/src/tests" \
 	--exclude="../$(app_name)/phpunit.xml" \
 	--exclude="../$(app_name)/phpunit.integration.xml" \
@@ -139,7 +143,7 @@ source:
 	--exclude="../$(app_name)/.phpcs-fixer.dist.cache" \
 	--exclude="../$(app_name)/dependabot.yml" \
 	--exclude="../$(app_name)/notes" \
-	--exclude="../$(app_name)/babel.config.js" \
+	--exclude="../$(app_name)/vitest.config.js" \
 	--exclude="../$(app_name)/composer.json" \
 	--exclude="../$(app_name)/composer.lock" \
 	--exclude="../$(app_name)/stylelint.config.js" \
@@ -164,6 +168,9 @@ appstore:
 	--exclude="../$(app_name)/.git" \
 	--exclude="../$(app_name)/build" \
 	--exclude="../$(app_name)/tests" \
+	--exclude="../$(app_name)/cypress" \
+	--exclude="../$(app_name)/cypress.config.js" \
+	--exclude="../$(app_name)/tsconfig.json" \
 	--exclude="../$(app_name)/Makefile" \
 	--exclude="../$(app_name)/*.log" \
 	--exclude="../$(app_name)/phpunit*xml" \
@@ -185,7 +192,7 @@ appstore:
 	--exclude="../$(app_name)/js/.*" \
 	../$(app_name)
 	zip -r "$(appstore_package_name).zip" ../$(app_name) \
-	--exclude "../$(app_name)/.git/*" "../$(app_name)/build/*" "../$(app_name)/tests/*" \
+	--exclude "../$(app_name)/.git/*" "../$(app_name)/build/*" "../$(app_name)/tests/*" "../$(app_name)/cypress/*" "../$(app_name)/cypress.config.js" "../$(app_name)/tsconfig.json" \
 	"../$(app_name)/Makefile" "../$(app_name)/*.log" "../$(app_name)/phpunit*xml" \
 	"../$(app_name)/composer.*" "../$(app_name)/js/node_modules/*" "../$(app_name)/js/tests/*" \
 	"../$(app_name)/js/test/*" "../$(app_name)/js/*.log" "../$(app_name)/js/package.json" \

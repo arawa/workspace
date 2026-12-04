@@ -306,4 +306,127 @@ class UserServiceTest extends TestCase {
 
 		$this->assertEquals(false, $result);
 	}
+
+	/**
+	 * occ commands run without a user session: formatting a workspace
+	 * (WorkspaceFormatter) must not crash on a null user.
+	 */
+	public function testWithoutUserSession(): void {
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn(null);
+
+		$this->groupManager->expects($this->never())->method('isInGroup');
+
+		$userService = new UserService(
+			$this->groupManager,
+			$userSession,
+			$this->logger,
+			$this->connectedGroupService,
+			$this->urlGenerator,
+			$this->userGroup,
+			$this->groupfoldersGroupsMapper,
+			$this->appConfig);
+
+		$this->assertFalse($userService->isUserGeneralAdmin());
+		$this->assertFalse($userService->isSpaceManagerOfSpace(['id' => 1]));
+		$this->assertFalse($userService->isMemberOfSpace(1));
+		$this->assertTrue($userService->isSimpleUserOfSpace(['id' => 1]));
+	}
+
+	/**
+	 * isMemberOfSpace() tells whether the connected user is in the user group of the workspace.
+	 */
+	public function testIsMemberOfSpace(): void {
+		foreach ([true, false] as $isMember) {
+			$groupManager = $this->createMock(IGroupManager::class);
+			$groupManager->expects($this->once())
+				->method('isInGroup')
+				->with($this->user->getUID(), 'SPACE-U-1')
+				->willReturn($isMember);
+
+			$userSession = $this->createMock(IUserSession::class);
+			$userSession->method('getUser')->willReturn($this->user);
+
+			$userService = new UserService(
+				$groupManager,
+				$userSession,
+				$this->logger,
+				$this->connectedGroupService,
+				$this->urlGenerator,
+				$this->userGroup,
+				$this->groupfoldersGroupsMapper,
+				$this->appConfig);
+
+			$this->assertSame($isMember, $userService->isMemberOfSpace(1));
+		}
+	}
+
+	private function userService(): UserService {
+		return new UserService(
+			$this->groupManager,
+			$this->userSession,
+			$this->logger,
+			$this->connectedGroupService,
+			$this->urlGenerator,
+			$this->userGroup,
+			$this->groupfoldersGroupsMapper,
+			$this->appConfig,
+		);
+	}
+
+	private function space(): array {
+		return [
+			'id' => 2,
+			'groups' => ['SPACE-GE-2' => [], 'SPACE-U-2' => [], 'SPACE-G-HR-2' => []],
+			'added_groups' => (object)['Marketing' => []],
+		];
+	}
+
+	/**
+	 * @param list<string> $memberOf
+	 */
+	private function mockMemberOf(array $memberOf): void {
+		$this->groupManager
+			->method('isInGroup')
+			->willReturnCallback(fn (string $uid, string $gid) => in_array($gid, $memberOf, true))
+		;
+	}
+
+	public function testIsInSpaceGroupsThroughItsUserGroup(): void {
+		$this->mockMemberOf(['SPACE-U-2']);
+
+		$this->assertTrue($this->userService()->isInSpaceGroups($this->user, $this->space()));
+	}
+
+	public function testIsInSpaceGroupsThroughAnAddedGroup(): void {
+		// The interface promotes such a member before adding them to SPACE-U-2.
+		$this->mockMemberOf(['Marketing']);
+
+		$this->assertTrue($this->userService()->isInSpaceGroups($this->user, $this->space()));
+	}
+
+	public function testIsNotInSpaceGroupsWhenOnlyInOtherGroups(): void {
+		$this->mockMemberOf(['SPACE-U-1', 'admin']);
+
+		$this->assertFalse($this->userService()->isInSpaceGroups($this->user, $this->space()));
+	}
+
+	public function testIsNotInSpaceGroupsWithoutGroups(): void {
+		$this->groupManager->expects($this->never())->method('isInGroup');
+
+		$this->assertFalse($this->userService()->isInSpaceGroups($this->user, ['id' => 2]));
+	}
+
+	/**
+	 * filterMemberSpaceIds() keeps the workspaces whose user group the connected user is in,
+	 * with a single lookup of its groups.
+	 */
+	public function testFilterMemberSpaceIds(): void {
+		$this->groupManager->expects($this->once())
+			->method('getUserGroupIds')
+			->with($this->user)
+			->willReturn(['SPACE-U-1', 'SPACE-GE-2', 'SPACE-U-3', 'admin']);
+
+		$this->assertSame([1, 3], $this->userService()->filterMemberSpaceIds([1, 2, 3, 4]));
+	}
 }

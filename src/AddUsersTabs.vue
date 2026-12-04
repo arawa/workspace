@@ -29,7 +29,7 @@
 				:name="titleSearch"
 				:order="1">
 				<MultiSelectUsers class="input-select-users"
-					:all-selected-users="allSelectedUsers"
+					:allSelectedUsers="allSelectedUsers"
 					@change="addUserToBatch" />
 				<template #icon>
 					<span />
@@ -39,9 +39,13 @@
 				:name="titleImport"
 				:order="2">
 				<div class="buttons-import-groups">
-					<ButtonUploadLocalFile :all-selected-users="allSelectedUsers"
+					<ButtonUploadLocalFile :allSelectedUsers="allSelectedUsers"
+						:disabled="isImporting"
+						@loading="isImporting = $event"
 						@push="pushUsersFromButton" />
-					<ButtonUploadShareFiles :all-selected-users="allSelectedUsers"
+					<ButtonUploadShareFiles :allSelectedUsers="allSelectedUsers"
+						:disabled="isImporting"
+						@loading="isImporting = $event"
 						@push="pushUsersFromButton" />
 				</div>
 				<template #icon>
@@ -60,7 +64,7 @@
 				<div class="popover">
 					<p>{{ informCsvStructureMessage }}</p>
 					<br>
-					<NcRichText :use-markdown="true"
+					<NcRichText :useMarkdown="true"
 						:text="csvTemplateMarkdown" />
 				</div>
 			</NcPopover>
@@ -91,6 +95,7 @@
 		</NcNoteCard>
 		<div class="buttons-groups">
 			<NcButton
+				:disabled="isImporting || allSelectedUsers.length === 0"
 				@click="addUsersToWorkspaceOrGroup()">
 				{{ t('workspace', 'Add these users') }}
 			</NcButton>
@@ -132,6 +137,7 @@ export default {
 		return {
 			allSelectedUsers: [], // All selected users from all searches
 			importTab: false,
+			isImporting: false, // True while a CSV import is running
 		}
 	},
 	computed: {
@@ -395,7 +401,7 @@ section.app-sidebar__tab--active {
 }
 
 .select-users-wrapper :deep(.app-sidebar-tabs) {
-	margin-top: -10px !important;
+	margin-top: calc(var(--default-grid-baseline) * -2) !important;
 	flex: 1 1 120px !important;
 }
 
@@ -429,21 +435,20 @@ section.app-sidebar__tab--active {
 .select-users-wrapper :deep(.app-sidebar-tabs__content) {
 	min-height: 60px !important;
 	height: auto !important;
-	padding-top: 20px;
+	padding-top: calc(var(--default-grid-baseline) * 5);
 }
 
 // FIXME: Obivously we should at some point not randomly reuse the sidebar component
 // since this is not oficially supported
 .modal-container .app-sidebar {
-	$modal-padding: 14px;
+	$modal-padding: calc(var(--default-grid-baseline) * 3);
 	border: 0;
-	min-width: calc(100% - #{$modal-padding * 2});
+	min-width: calc(100% - 2 * #{$modal-padding});
 	position: relative;
 	top: 0;
-	left: 0;
-	right: 0;
-	max-width: calc(100% - #{$modal-padding * 2});
-	padding: 0 14px;
+	inset-inline: 0;
+	max-width: calc(100% - 2 * #{$modal-padding});
+	padding: 0 $modal-padding;
 	height: auto; // retirer le mode auto
 	overflow: initial;
 	user-select: text;
@@ -464,14 +469,14 @@ section.app-sidebar__tab--active {
 
 .select-users-list {
 	flex-grow: 1;
-	margin: 25px 0;
+	margin: calc(var(--default-grid-baseline) * 6) 0;
 	border-style: solid;
 	border-width: 1px;
 	border-color: transparent;
 	width: 82%;
 	overflow: scroll;
 	height: 330px;
-	padding: 8px;
+	padding: calc(var(--default-grid-baseline) * 2);
 }
 
 .select-users-list-empty {
@@ -489,7 +494,7 @@ section.app-sidebar__tab--active {
 
 .user-entry {
 	justify-content: space-between;
-	padding-left: 5px;
+	padding-inline-start: var(--default-grid-baseline);
 }
 
 .user-entry {
@@ -499,27 +504,27 @@ section.app-sidebar__tab--active {
 }
 
 .user-not-member {
-	background-color: rgba(var(--color-error-rgb), 0.5);
+	background-color: var(--color-error);
 }
 
 .buttons-import-groups {
 	display: flex;
 	width: 560px;
 	justify-content: space-around;
-	margin-top: 15px;
+	margin-top: calc(var(--default-grid-baseline) * 4);
 }
 
 .input-select-users {
 	display: flex;
 	justify-content: center;
 	width: 100%;
-	margin-top: 15px;
+	margin-top: calc(var(--default-grid-baseline) * 4);
 }
 
 .information-import {
 	position: absolute;
 	top: 56px;
-	right: 66px;
+	inset-inline-end: 66px;
 	z-index: 9999;
 }
 
@@ -528,7 +533,7 @@ section.app-sidebar__tab--active {
 }
 
 .popover {
-	padding: 15px;
+	padding: calc(var(--default-grid-baseline) * 4);
 }
 
 .onImportTab {
@@ -540,7 +545,7 @@ section.app-sidebar__tab--active {
 }
 
 .buttons-groups {
-	margin: 25px 0 25px 0;
+	margin: calc(var(--default-grid-baseline) * 6) 0;
 }
 
 </style>

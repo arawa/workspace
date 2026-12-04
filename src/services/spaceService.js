@@ -18,7 +18,6 @@
  *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
  */
 
 import axios from '@nextcloud/axios'
@@ -26,7 +25,16 @@ import { PREFIX_MANAGER, PREFIX_USER } from '../constants.js'
 import { generateUrl } from '@nextcloud/router'
 import BadCreateError from '../Errors/BadCreateError.js'
 import showNotificationError, { showCreatingWorkspaceNotification } from './Notifications/NotificationError.js'
-import AddGroupToGroupfolderError from '../Errors/Groupfolders/AddGroupToGroupfolderError.js'
+
+/**
+ * @param {number[]} workspaceIds the workspaces to load the Workspace Managers of
+ * @return {Promise} resolves with the managers keyed by workspace id
+ */
+export function getManagers(workspaceIds) {
+	return axios.get(generateUrl('/apps/workspace/managers'), {
+		params: { workspaceIds: workspaceIds.join(',') },
+	})
+}
 
 /**
 	* @param {string} spaceName it's a name for the space to create
@@ -86,6 +94,17 @@ export function getUsers(spaceId) {
 }
 
 /**
+ * Get a workspace the user may use, as the list of workspaces gives it
+ *
+ * @param {number} spaceId id of space
+ * @return {Promise<object>} the workspace, keyed by its name
+ */
+export function getSpace(spaceId) {
+	return axios.get(generateUrl('/apps/workspace/spaces/{spaceId}', { spaceId }))
+		.then(resp => resp.data)
+}
+
+/**
 	* @param {string} spacename it's the name of the space which will create
 	* @return {string}
 	*/
@@ -133,29 +152,6 @@ export function isSpaceUsers(group) {
 }
 
 /**
- * @param {number} spaceId of a workspace
- * @param {string} gid it's an id (string format) of a group
- * @return {Promise}
- * @throws {AddGroupToGroupfolderError}
- */
-export function addGroupToWorkspace(spaceId, gid) {
-	return axios.post(generateUrl(`/apps/workspace/spaces/${spaceId}/group-attach`), {
-		gid,
-	})
-		.then(resp => {
-			return resp.data
-		})
-		.catch(error => {
-			showNotificationError(
-				t('workspace', 'Error groups'),
-				t('workspace', 'Impossible to attach the {gid} group to workspace. May be a problem with the connection?', { gid }),
-				5000)
-			console.error('Impossible to attach the group to workspace. May be a problem with the connection?', gid, error)
-			throw new AddGroupToGroupfolderError('Error to add Space Manager group in the groupfolder')
-		})
-}
-
-/**
  * @param {number} spaceId it's the id relative to workspace
  * @return {Promise}
  */
@@ -200,6 +196,7 @@ export function renameSpace(spaceId, newSpaceName) {
 			if (resp.data.statuscode === 204) {
 				respFormat.data.statuscode = 204
 				respFormat.data.space = newSpaceName
+				respFormat.data.groups = resp.data.groups ?? {}
 				return respFormat
 			}
 
@@ -224,6 +221,7 @@ export function renameSpace(spaceId, newSpaceName) {
 
 /**
  * Get the folder URL for accessing files
+ *
  * @param {number} spaceId is id for space
  * @return {object} { url: String, user_in_group: Bool }, Folder information : folder url and group membership
  */

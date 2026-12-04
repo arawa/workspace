@@ -45,7 +45,7 @@
 				v-for="(space, spaceName) in $store.state.spaces"
 				:key="space.id"
 				:space="space"
-				:space-name="spaceName" />
+				:spaceName="spaceName" />
 			<!-- <div id="app-settings">
 					<div id="app-settings-header">
 						<button v-if="$root.$data.isUserGeneralAdmin"
@@ -203,7 +203,7 @@ export default {
 }
 
 .input-new-item :deep(.app-navigation-entry-button .app-navigation-entry-icon) {
-	margin-right: 4px;
+	margin-inline-end: var(--default-grid-baseline);
 }
 
 .btn-light :deep(.app-navigation-entry-button) {
@@ -220,11 +220,13 @@ export default {
 }
 
 .app-navigation-entry {
-	padding-right: 0px;
+	padding-inline-end: 0px;
 }
+
 .ws-navigation-header {
 	padding: var(--app-navigation-padding);
 }
+
 .ws-navigation-spacer {
 	height: var(--app-navigation-padding);
 }

@@ -35,19 +35,19 @@
 			</div>
 			<div class="group-actions">
 				<div v-if="!isAddedGroup">
-					<NcActions default-icon="icon-add">
+					<NcActions defaultIcon="icon-add">
 						<NcActionButton icon="icon-add"
-							:close-after-click="true"
+							:closeAfterClick="true"
 							@click="toggleShowSelectUsersModal">
 							{{ t('workspace', 'Add users') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
-				<NcActions ref="ncAction">
+				<NcActions ref="ncAction" @closed="showRenameGroupInput = false">
 					<NcActionButton v-if="!$store.getters.isGEorUGroup($route.params.space, decodeURIComponent(decodeURIComponent($route.params.slug))) && !isAddedGroup"
 						v-show="!showRenameGroupInput"
 						icon="icon-rename"
-						@click="toggleShowRenameGroupInput">
+						@click="openRenameGroupInput">
 						{{ t('workspace', 'Rename group') }}
 					</NcActionButton>
 					<NcActionInput v-if="!$store.getters.isGEorUGroup($route.params.space, decodeURIComponent(decodeURIComponent($route.params.slug)))"
@@ -70,7 +70,7 @@
 				</NcActions>
 			</div>
 		</div>
-		<UserTable :space-name="decodeURIComponent(decodeURIComponent($route.params.slug))" :editable="!isAddedGroup" />
+		<UserTable />
 		<NcDialog v-if="showSelectUsersModal"
 			:name="t('workspace', 'Add users')"
 			size="normal"
@@ -79,11 +79,11 @@
 			<AddUsersTabs @close-sidebar="toggleShowSelectUsersModal" />
 		</NcDialog>
 		<AlertRemoveGroup v-if="showRemoveConnectedGroupModal"
-			:message="t('workspace', 'Warning, after removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another Added Group<br>- users manually added from the Workspace <b>{spacename}</b>', { groupname: decodeURIComponent(decodeURIComponent($route.params.slug)), spacename: getSpaceName }, null, { escape: false })"
+			:message="t('workspace', '<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>', { groupname: getDisplaynameGroup, spacename: getSpaceName })"
 			@cancel="closeConnectedGroupModal"
 			@remove-group="removeConnectedGroup" />
 		<AlertRemoveGroup v-if="showRemoveGroupModal"
-			:message="t('workspace', 'Please note that after deleting the {groupname} group, its users will retain access to the {spacename} workspace', { groupname: getDisplaynameGroup, spacename: getSpaceName })"
+			:message="t('workspace', '<b>Warning!</b> After deletion of the <b>{groupname}</b> group, its users will retain access to the <b>{spacename}</b> workspace', { groupname: getDisplaynameGroup, spacename: getSpaceName })"
 			@cancel="closeRemoveGroupModal"
 			@remove-group="deleteGroup" />
 	</div>
@@ -219,7 +219,7 @@ export default {
 		},
 		onRenameGroup(e) {
 			// Hides NcActionInput
-			this.toggleShowRenameGroupInput()
+			this.showRenameGroupInput = false
 			this.$refs.ncAction.opened = false
 
 			// Don't accept empty names
@@ -251,11 +251,11 @@ export default {
 				newGroupName: group,
 			})
 		},
-		toggleShowRenameGroupInput() {
-			this.showRenameGroupInput = !this.showRenameGroupInput
-			if (this.showRenameGroupInput === true) {
-				this.$refs.renameGroupInput.$el.focus()
-			}
+		async openRenameGroupInput() {
+			this.showRenameGroupInput = true
+			// The input is hidden by v-show until the next render, and $el is its <li> wrapper
+			await this.$nextTick()
+			this.$refs.renameGroupInput.$el.querySelector('input').focus()
 		},
 		toggleShowSelectUsersModal() {
 			this.showSelectUsersModal = !this.showSelectUsersModal

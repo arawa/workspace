@@ -103,10 +103,11 @@ class UserService {
 	}
 
 	/**
-	 * @return boolean true if user is general admin, false otherwise
+	 * @return boolean true if user is general admin, false otherwise (or without a user session, e.g. in occ)
 	 */
 	public function isUserGeneralAdmin(): bool {
-		if ($this->groupManager->isInGroup($this->userSession->getUser()->getUID(), ManagersWorkspace::GENERAL_MANAGER)) {
+		$user = $this->userSession->getUser();
+		if ($user !== null && $this->groupManager->isInGroup($user->getUID(), ManagersWorkspace::GENERAL_MANAGER)) {
 			return true;
 		}
 		return false;
@@ -124,6 +125,46 @@ class UserService {
 		return false;
 	}
 
+	/**
+	 * @return boolean true if user is a member of the user group of the specified workspace, false otherwise
+	 */
+	public function isMemberOfSpace(int $spaceId): bool {
+		$user = $this->userSession->getUser();
+		return $user !== null && $this->groupManager->isInGroup($user->getUID(), UserGroup::get($spaceId));
+	}
+
+	/**
+	 * Whether the current user may create a workspace: a General Manager always,
+	 * a Workspace Manager only when `allow_wm_workspace_creation` is enabled.
+	 */
+	public function canCreateWorkspace(): bool {
+		if ($this->isUserGeneralAdmin()) {
+			return true;
+		}
+
+		$user = $this->userSession->getUser();
+		if ($user === null || !$this->groupManager->isInGroup($user->getUID(), ManagersWorkspace::WORKSPACES_MANAGERS)) {
+			return false;
+		}
+
+		return $this->appConfig->getAppValueBool('allow_wm_workspace_creation', false);
+	}
+
+	/**
+	 * @param int[] $spaceIds
+	 * @return int[] the workspaces whose user group the connected user is in, with a single group lookup
+	 */
+	public function filterMemberSpaceIds(array $spaceIds): array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return [];
+		}
+
+		$gids = $this->groupManager->getUserGroupIds($user);
+
+		return array_values(array_filter($spaceIds, fn (int $spaceId) => in_array(UserGroup::get($spaceId), $gids, true)));
+	}
+
 	public function isSimpleUserOfSpace(array $space): bool {
 		if ($this->isUserGeneralAdmin() || $this->isSpaceManagerOfSpace($space)) {
 			return false;
@@ -132,13 +173,44 @@ class UserService {
 	}
 
 	/**
+	 * @param array $space The space
+	 * @return boolean true if user is member of the user group of the specified workspace, false otherwise
+	 */
+	public function isUserOfSpace(array $space): bool {
+		return $this->groupManager->isInGroup($this->userSession->getUser()->getUID(), UserGroup::get($space['id']));
+	}
+
+	/**
 	 * @param array $id The space id
 	 * @return boolean true if user is space manager of the specified workspace, false otherwise
 	 */
 	public function isSpaceManagerOfSpace(array $space): bool {
-		if ($this->groupManager->isInGroup($this->userSession->getUser()->getUID(), WorkspaceManagerGroup::get($space['id']))) {
+		$user = $this->userSession->getUser();
+		if ($user !== null && $this->groupManager->isInGroup($user->getUID(), WorkspaceManagerGroup::get($space['id']))) {
 			return true;
 		}
+		return false;
+	}
+
+	/**
+	 * Whether the user belongs to one of the workspace's groups, added groups
+	 * included: a member coming from an added group is promoted to manager
+	 * before being added to the workspace's user group.
+	 *
+	 * @param array $space the workspace as SpaceManager::get() returns it
+	 */
+	public function isInSpaceGroups(IUser $user, array $space): bool {
+		$gids = array_merge(
+			array_keys($space['groups'] ?? []),
+			array_keys((array)($space['added_groups'] ?? []))
+		);
+
+		foreach ($gids as $gid) {
+			if ($this->groupManager->isInGroup($user->getUID(), $gid)) {
+				return true;
+			}
+		}
+
 		return false;
 	}
 

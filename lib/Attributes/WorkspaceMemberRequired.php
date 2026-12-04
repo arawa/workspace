@@ -1,10 +1,10 @@
+<?php
+
 /**
- * @copyright Copyright (c) 2017 Arawa
+ * @copyright Copyright (c) 2022 Arawa
  *
- * @author 2021 Baptiste Fotia <baptiste.fotia@arawa.fr>
- * @author 2021 Cyrille Bollu <cyrille@bollu.be>
- *
- * @license AGPL-3.0-or-later
+ * @author 2026 Baptiste Fotia <fotia.baptiste@hotmail.com>
+ * @license GNU AGPL version 3 or any later version
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as
@@ -21,9 +21,13 @@
  *
  */
 
-const { merge } = require('webpack-merge')
-const webpackConfig = require('@nextcloud/webpack-vue-config')
+namespace OCA\Workspace\Attribute;
 
-module.exports = merge(webpackConfig, {
-	devtool: 'source-map'
-})
+use Attribute;
+
+/**
+ * All methods with this attribute will be accessible to General Managers, and to users who are Workspace Manager or member of the workspace given by the `spaceId` parameter.
+ */
+#[Attribute(Attribute::TARGET_METHOD)]
+class WorkspaceMemberRequired {
+}

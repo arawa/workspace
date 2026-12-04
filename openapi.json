@@ -674,7 +674,7 @@
                                         "type": "string",
                                         "nullable": true,
                                         "default": null,
-                                        "description": "Optional - Workspace color in hexadecimal format (example: #f91616)."
+                                        "description": "Optional - Workspace color, a `#` followed by 6 hexadecimal digits (example: #f91616). Shorter or longer codes are refused."
                                     },
                                     "quota": {
                                         "type": "integer",
@@ -2148,6 +2148,34 @@
                                                 "data": {
                                                     "nullable": true
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "if the group cannot be removed (a protected group)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "ocs"
+                                    ],
+                                    "properties": {
+                                        "ocs": {
+                                            "type": "object",
+                                            "required": [
+                                                "meta",
+                                                "data"
+                                            ],
+                                            "properties": {
+                                                "meta": {
+                                                    "$ref": "#/components/schemas/OCSMeta"
+                                                },
+                                                "data": {}
                                             }
                                         }
                                     }

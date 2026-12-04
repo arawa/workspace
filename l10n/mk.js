@@ -17,6 +17,7 @@ OC.L10N.register(
     "Add" : "Додади",
     "No users" : "Нема корисници",
     "Quota" : "Квота",
+    "Users" : "Корисници",
     "Role" : "Улога",
     "Groups" : "Групи",
     "View profile" : "Прегледај профил",
@@ -25,7 +26,6 @@ OC.L10N.register(
     "Appearance" : "Изглед",
     "Save" : "Сними",
     "Loading …" : "Се вчитува …",
-    "or" : "или",
-    "Delete user" : "Избриши корисник"
+    "Access denied" : "Забранет пристап"
 },
 "nplurals=2; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : 1;");

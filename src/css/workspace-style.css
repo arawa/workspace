@@ -24,20 +24,21 @@
  table-space-detail {
 	width: 100%;
 }
+
 .workspace-th {
 	color: grey;
-	padding: 5px;
+	padding: var(--default-grid-baseline);
 	border-bottom: 1px solid lightgray;
 }
 
 .workspace-td {
-	padding: 5px;
+	padding: var(--default-grid-baseline);
 	border-bottom: 1px solid lightgray;
 }
 
 .workspace-tr {
 	height: 52px;
-	padding: 5px;
+	padding: var(--default-grid-baseline);
 }
 
 tbody > .workspace-tr:hover {
@@ -66,7 +67,7 @@ tbody > .workspace-tr:hover {
 }
 
 .color-picker:hover {
-	background-image: url('../img/color_picker.svg');
+	background-image: url('../../img/color_picker.svg');
 	background-repeat: no-repeat;
 	background-position: center center;
 }
@@ -79,7 +80,7 @@ tbody > .workspace-tr:hover {
 }
 
 .user-counter {
-	margin-right: 5px;
+	margin-inline-end: var(--default-grid-baseline);
 }
 
 /* hooks navigation NC 27 */
@@ -89,7 +90,7 @@ tbody > .workspace-tr:hover {
 }
 
 .workspace-sidebar .app-navigation-entry__title .app-navigation-entry__utils {
-	margin-right: 30px;
+	margin-inline-end: calc(var(--default-grid-baseline) * 8);
 }
 
 /* hooks nc31 */
@@ -109,7 +110,7 @@ tbody > .workspace-tr:hover {
 }
 
 .space-color-picker {
-	margin-right: 8px;
+	margin-inline-end: calc(var(--default-grid-baseline) * 2);
 }
 
 /**
@@ -117,4 +118,8 @@ tbody > .workspace-tr:hover {
 */
 .empty-content {
 	height: 85vh;
+}
+
+.popover-content {
+	padding: calc(var(--default-grid-baseline) * 2);
 }

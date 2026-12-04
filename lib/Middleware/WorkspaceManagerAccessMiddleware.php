@@ -40,7 +40,8 @@ class WorkspaceManagerAccessMiddleware extends Middleware {
 
 			$space = $this->spaceService->find($id);
 
-			if (!$this->userService->isSpaceManagerOfSpace($space->jsonSerialize())) {
+			// A workspace that does not exist is refused like any other one.
+			if ($space === null || !$this->userService->isSpaceManagerOfSpace($space->jsonSerialize())) {
 				throw new ForbiddenException("You are not Workspace Manager for the workspace with the id {$id}.");
 			}
 

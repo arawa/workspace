@@ -24,7 +24,6 @@ OC.L10N.register(
     "Group name" : "ຊື່ກຸ່ມ",
     "Delete group" : "ລຶບກຸ່ມ",
     "Remove added group" : "ເອົາກຸ່ມທີ່ເພີ່ມອອກ",
-    "Warning, after removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another Added Group<br>- users manually added from the Workspace <b>{spacename}</b>" : "ຄຳເຕືອນ, ຫຼັງຈາກເອົາກຸ່ມ <b>{groupname}</b> ອອກ, ຜູ້ໃຊ້ໃນກຸ່ມຈະສູນເສຍການເຂົ້າເຖິງພື້ນທີ່ວຽກ <b>{spacename}</b>, ຍົກເວັ້ນ:<br><br>- ຜູ້ຈັດການພື້ນທີ່ວຽກ (<b>WM-{spacename}</b>)<br>- ຜູ້ໃຊ້ທີ່ເປັນສະມາຊິກຂອງ <b>ກຸ່ມພື້ນທີ່ວຽກ</b> (ຂຶ້ນຕົ້ນດ້ວຍ <b>G-</b>)<br>- ຜູ້ໃຊ້ທີ່ເປັນສະມາຊິກຂອງກຸ່ມອື່ນທີ່ຖືກເພີ່ມເຂົ້າມາ<br>- ຜູ້ໃຊ້ທີ່ຖືກເພີ່ມດ້ວຍຕົນເອງຈາກພື້ນທີ່ວຽກ <b>{spacename}</b>",
     "Error" : "ຂໍ້ຜິດພາດ",
     "Settings" : "ການຕັ້ງຄ່າ",
     "Network error" : "Network error",
@@ -58,14 +57,11 @@ OC.L10N.register(
     "Save" : "ບັນທຶກ",
     "Loading …" : "ກຳລັງໂຫຼດ …",
     "Can't load workspace users" : "ບໍ່ສາມາດໂຫຼດຜູ້ໃຊ້ຂອງພື້ນທີ່ວຽກໄດ້",
-    "or" : "ຫຼື",
     "Error 403" : "ຜິດພາດ 403",
     "You aren't allowed to access into this application !" : "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຂົ້າເຖິງແອັບພລິເຄຊັນນີ້!",
     "return to home" : "ກັບໄປໜ້າຫຼັກ",
-    "A network error occured when trying to change the workspace's color.<br>The error is: {error}" : "ເກີດຂໍ້ຜິດພາດດ້ານເຄືອຂ່າຍຂະນະພະຍາຍາມປ່ຽນສີພື້ນທີ່ວຽກ.<br>ຂໍ້ຜິດພາດຄື: {error}",
-    "Rename space" : "ປ່ຽນຊື່ພື້ນທີ່ວຽກ",
-    "Space name" : "ຊື່ພື້ນທີ່ວຽກ",
-    "Delete user" : "ລຶບຜູ້ໃຊ້",
-    "Loading..." : "ກຳລັງໂຫລດ..."
+    "Warning, after removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another Added Group<br>- users manually added from the Workspace <b>{spacename}</b>" : "ຄຳເຕືອນ, ຫຼັງຈາກເອົາກຸ່ມ <b>{groupname}</b> ອອກ, ຜູ້ໃຊ້ໃນກຸ່ມຈະສູນເສຍການເຂົ້າເຖິງພື້ນທີ່ວຽກ <b>{spacename}</b>, ຍົກເວັ້ນ:<br><br>- ຜູ້ຈັດການພື້ນທີ່ວຽກ (<b>WM-{spacename}</b>)<br>- ຜູ້ໃຊ້ທີ່ເປັນສະມາຊິກຂອງ <b>ກຸ່ມພື້ນທີ່ວຽກ</b> (ຂຶ້ນຕົ້ນດ້ວຍ <b>G-</b>)<br>- ຜູ້ໃຊ້ທີ່ເປັນສະມາຊິກຂອງກຸ່ມອື່ນທີ່ຖືກເພີ່ມເຂົ້າມາ<br>- ຜູ້ໃຊ້ທີ່ຖືກເພີ່ມດ້ວຍຕົນເອງຈາກພື້ນທີ່ວຽກ <b>{spacename}</b>",
+    "Loading..." : "ກຳລັງໂຫລດ...",
+    "Access denied" : "ການເຂົ້າເຖິງຖືກປະຕິເສດ"
 },
 "nplurals=1; plural=0;");
