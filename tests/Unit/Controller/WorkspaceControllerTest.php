@@ -28,6 +28,7 @@ namespace OCA\Workspace\Tests\Unit\Controller;
 
 use OCA\Workspace\Controller\WorkspaceController;
 use OCA\Workspace\Db\SpaceMapper;
+use OCA\Workspace\Exceptions\GroupFolderFunctionException;
 use OCA\Workspace\Folder\RootFolder;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Helper\GroupfolderHelper;
@@ -158,6 +159,71 @@ class WorkspaceControllerTest extends TestCase {
 			->with($this->isInstanceOf(IUser::class), $this->callback(fn (array $space) => $space['id'] === 2))
 			->willReturn($isMember)
 		;
+	}
+
+	public function testFindAllFormatsEachWorkspaceFromASingleGroupfoldersFetch(): void {
+		$this->userService->method('isUserGeneralAdmin')->willReturn(true);
+		$workspace = ['id' => 1, 'groupfolder_id' => 10, 'name' => 'Espace01'];
+		$this->workspaceService->method('getAll')->willReturn([$workspace]);
+
+		$folder = $this->createMock('OCA\GroupFolders\Folder\FolderWithMappingsAndCache');
+		$folder->method('toArray')->willReturn(['id' => 10, 'size' => 0]);
+
+		$this->folderHelper->expects($this->once())->method('getAllFoldersWithSize')->willReturn([10 => $folder]);
+		$this->folderHelper->expects($this->never())->method('getFolder');
+
+		$this->workspaceFormatter
+			->expects($this->once())
+			->method('format')
+			->with($workspace, ['id' => 10, 'size' => 0])
+			->willReturn(['name' => 'Espace01'])
+		;
+
+		$response = $this->controller->findAll();
+
+		$this->assertSame(['Espace01' => ['name' => 'Espace01']], $response->getData());
+	}
+
+	public function testFindAllScopesTheWorkspacesToTheUserWhenNotGeneralManager(): void {
+		$this->userService->method('isUserGeneralAdmin')->willReturn(false);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('user01');
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$this->workspaceService
+			->expects($this->once())
+			->method('getAll')
+			->with(null, null, null, 'user01')
+			->willReturn([])
+		;
+		$this->folderHelper->method('getAllFoldersWithSize')->willReturn([]);
+
+		$this->assertSame([], $this->controller->findAll()->getData());
+	}
+
+	public function testFindAllSkipsAndLogsAWorkspaceWhoseGroupfolderIsMissing(): void {
+		$this->userService->method('isUserGeneralAdmin')->willReturn(true);
+		$this->workspaceService->method('getAll')->willReturn([
+			['id' => 1, 'groupfolder_id' => 10, 'name' => 'Espace01'],
+		]);
+		$this->folderHelper->method('getAllFoldersWithSize')->willReturn([]);
+
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains('Espace01'));
+		$this->workspaceFormatter->expects($this->never())->method('format');
+
+		$this->assertSame([], $this->controller->findAll()->getData());
+	}
+
+	public function testFindAllLetTheGroupfolderFailureThrough(): void {
+		$this->userService->method('isUserGeneralAdmin')->willReturn(true);
+		$this->workspaceService->method('getAll')->willReturn([
+			['id' => 1, 'groupfolder_id' => 10, 'name' => 'Espace01'],
+		]);
+		$this->folderHelper->method('getAllFoldersWithSize')->willThrowException(new GroupFolderFunctionException('boom'));
+
+		$this->expectException(GroupFolderFunctionException::class);
+
+		$this->controller->findAll();
 	}
 
 	public function testChangeUserRolePromotesAMemberOfTheWorkspaceOfTheRoute(): void {
