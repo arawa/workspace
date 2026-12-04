@@ -676,14 +676,14 @@ class SpaceManager {
 
 		$spaces = [];
 
+		// One query for every groupfolder instead of one getFolder() call per workspace.
+		$foldersById = $this->folderHelper->getAllFoldersWithSize();
+
 		foreach ($workspaces as $workspace) {
-			$folderInfo = $this->folderHelper
-				->getFolder(
-					$workspace['groupfolder_id'],
-					$this->rootFolder->getRootFolderStorageId()
-				)
-				?->toArray()
-			;
+			$folderInfo = ($foldersById[$workspace['groupfolder_id']] ?? null)?->toArray();
+			if ($folderInfo === null) {
+				$this->logger->warning("The groupfolder associated with {$workspace['name']} does not seem to exist.");
+			}
 			$spaces[] = $this->workspaceOcsFormatter->format($workspace, $folderInfo);
 		}
 
