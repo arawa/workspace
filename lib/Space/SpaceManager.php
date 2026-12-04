@@ -35,10 +35,8 @@ use OCA\Workspace\Exceptions\SpacenameExistException;
 use OCA\Workspace\Exceptions\WorkspaceNameSpecialCharException;
 use OCA\Workspace\Folder\RootFolder;
 use OCA\Workspace\Group\AddedGroups\AddedGroups;
-use OCA\Workspace\Group\Admin\AdminGroup;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Group\SubGroups\SubGroup;
-use OCA\Workspace\Group\User\UserGroup as UserWorkspaceGroup;
 use OCA\Workspace\Helper\FolderStorageManagerHelper;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\ColorCode;
@@ -69,13 +67,11 @@ class SpaceManager {
 		private RootFolder $rootFolder,
 		private WorkspaceCheckService $workspaceCheck,
 		private UserGroup $userGroup,
-		private AdminGroup $adminGroup,
 		private AdminUserGroup $adminUserGroup,
 		private AddedGroups $addedGroups,
 		private FolderStorageManagerHelper $folderStorageManagerHelper,
 		private SubGroup $subGroup,
 		private IUserManager $userManager,
-		private UserWorkspaceGroup $userWorkspaceGroup,
 		private SpaceMapper $spaceMapper,
 		private ConnectedGroupsService $connectedGroupsService,
 		private LoggerInterface $logger,
@@ -375,7 +371,11 @@ class SpaceManager {
 
 	public function remove(string $spaceId): void {
 		$space = $this->get($spaceId);
-		$usersAsWorkspaceManager = $this->adminGroup->getUsers($spaceId);
+		$managerGroup = $this->groupManager->get(WorkspaceManagerGroup::get((int)$spaceId));
+		if ($managerGroup === null) {
+			$this->logger->warning("The manager group of the workspace {$spaceId} is missing: its managers are not checked for removal from WorkspacesManagers.");
+		}
+		$usersAsWorkspaceManager = $managerGroup?->getUsers() ?? [];
 
 		// Added groups outlive the workspace: they are only detached with its groupfolder.
 		$this->logger->debug('Removing workspace groups.');
@@ -662,12 +662,19 @@ class SpaceManager {
 		$managerGroup = $this->groupManager->get($managerGid);
 		$userGroup = $this->groupManager->get($userGid);
 
+		if ($user === null) {
+			throw new NotFoundException("The user {$uid} doesn't exist.");
+		}
+		if ($managerGroup === null || $userGroup === null) {
+			throw new NotFoundException("The groups {$managerGid} and {$userGid} must both exist.");
+		}
+
 		if (!$userGroup->inGroup($user)) {
 			$userGroup->addUser($user);
 		}
 
 		$managerGroup->addUser($user);
-		$this->adminGroup->addUser($user, $spaceId);
+		$this->adminUserGroup->addUser($user);
 	}
 
 	public function findAll(?int $offset = null, ?int $limit = null, ?string $search = null, ?string $uid = null): ?array {

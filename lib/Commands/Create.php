@@ -25,9 +25,6 @@
 namespace OCA\Workspace\Commands;
 
 use OCA\Workspace\Exceptions\SpacenameExistException;
-use OCA\Workspace\Group\Admin\AdminGroup;
-use OCA\Workspace\Group\User\UserGroup;
-use OCA\Workspace\Group\User\UserGroupManager;
 use OCA\Workspace\Space\SpaceManager;
 use OCA\Workspace\User\UserFinder;
 use OCA\Workspace\User\UserPresenceChecker;
@@ -46,9 +43,7 @@ class Create extends Command {
 
 	public function __construct(
 		private SpaceManager $spaceManager,
-		private AdminGroup $adminGroup,
 		private LoggerInterface $logger,
-		private UserGroup $userGroup,
 		private UserPresenceChecker $userChecker,
 		private UserFinder $userFinder,
 	) {
@@ -136,20 +131,16 @@ class Create extends Command {
 		} catch (SpacenameExistException $e) {
 			$output->writeln(sprintf('The space %s already exists', $spacename));
 			$workspace = $this->spaceManager->getByName($spacename);
+			if ($workspace === []) {
+				throw new \Exception(sprintf('The space %s exists but cannot be read.', $spacename));
+			}
 		}
 
 		if ($input->hasParameterOption('--user-workspace-manager')) {
 			$userManagerName = $input->getOption('user-workspace-manager');
+			$user = $this->userFinder->findUser($userManagerName);
 
-			$this->addUserToAdminGroupManager(
-				$userManagerName,
-				$workspace
-			);
-
-			$this->addUserToUserGroupManager(
-				$userManagerName,
-				$workspace
-			);
+			$this->spaceManager->addUserAsWorkspaceManager((int)$workspace['id'], $user->getUID());
 		}
 
 		if ($input->hasParameterOption('--format')) {
@@ -221,21 +212,6 @@ class Create extends Command {
 		}
 
 		return $valueInByte;
-	}
-
-	private function addUserToAdminGroupManager(string $username, array $workspace): bool {
-		$user = $this->userFinder->findUser($username);
-		$this->adminGroup->addUser($user, (int)$workspace['id']);
-
-		return true;
-	}
-
-	private function addUserToUserGroupManager(string $username, array $workspace): bool {
-		$user = $this->userFinder->findUser($username);
-		$groupname = UserGroupManager::findWorkspaceManager($workspace);
-		$this->userGroup->addUser($user, $groupname);
-
-		return true;
 	}
 
 	private function checkValueFormatOptionIsValid(InputInterface $input): bool {
