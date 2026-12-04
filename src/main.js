@@ -30,6 +30,8 @@ import { translate as t, translatePlural as n } from '@nextcloud/l10n'
 import { vElementVisibility } from '@vueuse/components'
 import VueLazyload from '@jambonn/vue-lazyload'
 
+import '@nextcloud/dialogs/style.css'
+
 const app = createApp(App)
 
 app
