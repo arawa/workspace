@@ -37,6 +37,7 @@ OC.L10N.register(
     "Group name" : "Nom du groupe",
     "Delete group" : "Supprimer le groupe",
     "Remove added group" : "Retirer le groupe ajouté",
+    "<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>" : "<b>Attention !</b> Après la suppression du groupe <b>{groupname}</b>, ses utilisateurs perdront l'accès au workspace <b>{spacename}</b>, à l'exception des :<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- utilisateurs qui sont membres des <b>groupes du workspace</b> (préfixé avec <b>G-</b>)<br>- utilisateurs qui sont membres d'un autre <b>Groupe Ajouté</b><br>- utilisateurs ajoutés manuellement depuis le workspace <b>{spacename}</b>",
     "<b>Warning!</b> After deletion of the <b>{groupname}</b> group, its users will retain access to the <b>{spacename}</b> workspace" : "<b>Avertissement !</b> Après la suppression du groupe <b>{groupname}</b>, ses utilisateurs conserveront l'accès au workspace <b>{spacename}</b>",
     "Error" : "Erreur",
     "Please specify a name." : "Veuillez indiquer un nom.",
