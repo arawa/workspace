@@ -18,18 +18,17 @@
  *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
  */
 
-import { getUsers, addGroupToWorkspace } from '../services/spaceService.js'
+import { getUsers, getManagers } from '../services/spaceService.js'
 import { generateUrl } from '@nextcloud/router'
-import { PREFIX_GID_SUBGROUP_SPACE, PREFIX_DISPLAYNAME_SUBGROUP_SPACE } from '../constants.js'
+import { PREFIX_DISPLAYNAME_SUBGROUP_SPACE } from '../constants.js'
 import axios from '@nextcloud/axios'
 import showNotificationError from '../services/Notifications/NotificationError.js'
 import ManagerGroup from '../services/Groups/ManagerGroup.js'
 import router from '../router.js'
 import UserGroup from '../services/Groups/UserGroup.js'
-import { alreadyExistsGroupName, alreadyExistsGroupId } from '../services/Groups/functions.js'
+import { alreadyExistsGroupName } from '../services/Groups/functions.js'
 import { t } from '@nextcloud/l10n'
 
 export default {
@@ -138,54 +137,41 @@ export default {
 	},
 	// Creates a group and navigates to its details page
 	createGroup(context, { space, gid }) {
-		// Groups must be postfixed with the ID of the space they belong
-		const spaceId = space.id
 		const displayName = `${PREFIX_DISPLAYNAME_SUBGROUP_SPACE}${gid}-${space.name}`
-		let newGid = `${PREFIX_GID_SUBGROUP_SPACE}${gid}-${space.id}`
 
 		if (alreadyExistsGroupName(space, displayName)) {
 			showNotificationError(t('workspace', 'Duplication of groups'), t('workspace', 'The group already exists.'), 3000)
 			return
 		}
 
-		let incGid = 0
-		while (alreadyExistsGroupId(space, newGid)) {
-			// If the group already exists, we generate a new gid
-			incGid++
-			newGid = `${PREFIX_GID_SUBGROUP_SPACE}${gid}${incGid}-${space.id}`
-		}
-		// Creates group in backend
+		// The backend chooses the group's id and attaches the group to the workspace
 		axios.post(generateUrl('/apps/workspace/api/group'),
 			{
-				data: {
-					spaceId,
-					gid: newGid,
-					displayName,
-				},
 				spaceId: space.id,
+				name: gid,
 			})
 			.then((resp) => {
-				addGroupToWorkspace(space.id, resp.data.group.gid)
+				const group = resp.data.group
 				// Creates group in frontend
 				context.commit('addGroupToSpace', {
 					space,
-					gid: newGid,
-					displayName,
-					types: resp.data.group.types,
-					slug: resp.data.group.slug,
+					gid: group.gid,
+					displayName: group.displayName,
+					types: group.types,
+					slug: group.slug,
 				})
 				// Navigates to the g roup's details page
 				space.isOpen = true
 				router.push({
-					path: `/group/${space.id}/${resp.data.group.slug}`,
+					path: `/group/${space.id}/${group.slug}`,
 				})
 				// eslint-disable-next-line no-console
-				console.log('Group ' + newGid + ' created')
+				console.log('Group ' + group.gid + ' created')
 			})
 			.catch((e) => {
-				context.commit('removeGroupFromSpace', { name, newGid })
-				const message = (e.response && e.response.data && e.response.data.msg) ?? e.message
-				const text = t('workspace', 'A network error occurred while trying to create group {group}<br>Error: {error}', { error: message, group: newGid })
+				// The backend explains a refusal in the first entry of the response
+				const message = e.response?.data?.msg ?? e.response?.data?.[0] ?? e.message
+				const text = t('workspace', 'A network error occurred while trying to create group {group}<br>Error: {error}', { error: message, group: gid })
 				showNotificationError(t('workspace', 'Error'), text, 4000)
 			})
 	},
@@ -464,25 +450,20 @@ export default {
 		return result
 	},
 	setSpaceQuota(context, { name, quota }) {
-		// Updates frontend
 		const space = context.getters.getSpaceByNameOrId(name)
-		const oldQuota = space.quota
-		context.commit('setSpaceQuota', { name, quota })
 
-		// Updates backend
+		// Updates frontend only once the backend has accepted the new quota
 		const url = generateUrl(`/apps/workspace/spaces/${space.id}/quota`)
-		axios.post(url, { quota })
+		return axios.post(url, { quota })
 			.then(resp => {
-				if (resp.status !== 200) {
-					// Reverts change made in the frontend in case of error
-					context.commit('setSpaceQuota', { name, oldQuota })
+				if (resp.status === 200) {
+					context.commit('setSpaceQuota', { name, quota })
+				} else {
 					const text = t('workspace', 'An error occurred while trying to update the workspace\'s quota.<br>Error: {error}', { error: resp.statusText })
 					showNotificationError(t('workspace', 'Error'), text, 3000)
 				}
 			})
 			.catch((e) => {
-				// Reverts change made in the frontend in case of error
-				context.commit('setSpaceQuota', { name, oldQuota })
 				console.error('Error updating workspace quota', e)
 				const text = t('workspace', 'Unable to update the workspace\'s quota. Please try again or contact your administrator.')
 				showNotificationError(t('workspace', 'Network error'), text, 3000)
@@ -555,6 +536,21 @@ export default {
 			.catch(error => {
 				console.error(error)
 			})
+	},
+	async loadManagers(context, { workspaceIds }) {
+		try {
+			const { data } = await getManagers(workspaceIds)
+			workspaceIds.forEach((id) => {
+				const space = context.getters.getSpaceById(id)
+				// Never overwrites managers loaded in the meantime, which are more complete.
+				// A workspace left out by the server (not visible) gets no manager.
+				if (space && space.managers === null) {
+					context.commit('addSpaceAdminUsers', { name: space.name, managers: data[id] ?? [] })
+				}
+			})
+		} catch (error) {
+			console.error(error)
+		}
 	},
 	addUserManager(context, { spaceName, user }) {
 		context.commit('ADD_USER_MANAGER', { spaceName, user })

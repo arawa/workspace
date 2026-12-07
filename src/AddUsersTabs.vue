@@ -28,7 +28,7 @@
 				:name="titleSearch"
 				:order="1">
 				<MultiSelectUsers class="input-select-users"
-					:all-selected-users="allSelectedUsers"
+					:allSelectedUsers="allSelectedUsers"
 					@change="addUserToBatch" />
 				<template #icon>
 					<span />
@@ -38,9 +38,13 @@
 				:name="titleImport"
 				:order="2">
 				<div class="buttons-import-groups">
-					<ButtonUploadLocalFile :all-selected-users="allSelectedUsers"
+					<ButtonUploadLocalFile :allSelectedUsers="allSelectedUsers"
+						:disabled="isImporting"
+						@loading="isImporting = $event"
 						@push="pushUsersFromButton" />
-					<ButtonUploadShareFiles :all-selected-users="allSelectedUsers"
+					<ButtonUploadShareFiles :allSelectedUsers="allSelectedUsers"
+						:disabled="isImporting"
+						@loading="isImporting = $event"
 						@push="pushUsersFromButton" />
 					<NcPopover>
 						<template #trigger>
@@ -92,6 +96,7 @@
 		</NcNoteCard>
 		<div class="buttons-groups">
 			<NcButton
+				:disabled="isImporting || allSelectedUsers.length === 0"
 				@click="addUsersToWorkspaceOrGroup()">
 				{{ t('workspace', 'Add these users') }}
 			</NcButton>
@@ -132,6 +137,7 @@ export default {
 	data() {
 		return {
 			allSelectedUsers: [], // All selected users from all searches
+			isImporting: false, // True while a CSV import is running
 		}
 	},
 	computed: {

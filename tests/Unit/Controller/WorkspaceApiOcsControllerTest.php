@@ -25,6 +25,8 @@
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use Mockery;
+use OCA\Workspace\Attribute\RequireExistingGroup;
+use OCA\Workspace\Attribute\RequireGroupInSpace;
 use OCA\Workspace\Controller\WorkspaceApiOcsController;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
@@ -40,6 +42,7 @@ use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IGroup;
@@ -1233,6 +1236,19 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->assertEquals($expected->getStatus(), $actual->getStatus());
 	}
 
+	/**
+	 * rename() trims the name: the groups must get the same trimmed name,
+	 * not one ending with a line break.
+	 */
+	public function testRenamesTheGroupsWithTheTrimmedName(): void {
+		$this->spaceManager->method('get')->with(2)->willReturn(['name' => 'Espace02']);
+
+		$this->spaceManager->expects($this->once())->method('rename')->with(2, 'Espace03');
+		$this->spaceManager->expects($this->once())->method('renameGroups')->with(2, 'Espace02', 'Espace03');
+
+		$this->controller->edit(2, "Espace03\n");
+	}
+
 	public function testEditWithNameParamInInteger(): void {
 		$id = 1;
 		$params = [
@@ -1901,6 +1917,29 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 		$this->assertEquals(Http::STATUS_OK, $actual->getStatus());
 	}
 
+	public function testRemovesUsersFromTheManagerGroupThroughItsOwnBranch(): void {
+		$group = $this->createMock(IGroup::class);
+		$group->method('getGID')->willReturn('SPACE-GE-1');
+		$group->method('getDisplayName')->willReturn('WM-Espace01');
+		$this->groupManager->method('get')->with('SPACE-GE-1')->willReturn($group);
+
+		$this->spaceManager->method('get')->with(1)->willReturn([
+			'name' => 'Espace01',
+			'groups' => ['SPACE-GE-1' => [], 'SPACE-U-1' => []],
+		]);
+
+		$user = $this->createMock(IUser::class);
+		$this->userManager->method('get')->with('user1')->willReturn($user);
+
+		$this->spaceManager
+			->expects($this->once())
+			->method('removeUsersFromWorkspaceManagerGroup')
+			->with($group, [$user]);
+		$this->spaceManager->expects($this->never())->method('removeUsersFromSubGroup');
+
+		$this->controller->removeUsersFromGroup(1, 'SPACE-GE-1', ['user1']);
+	}
+
 	public function testFindUsersById(): void {
 		$id = 1;
 		$usersFormatted = [
@@ -2076,9 +2115,48 @@ class WorkspaceApiOcsControllerTest extends TestCase {
 			->willThrowException(new GroupException('You cannot remove the user group (U-) or the workspace manager group (WM-) as they are essential for the app\'s operation.'))
 		;
 
-		$this->expectException(OCSException::class);
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionCode(Http::STATUS_BAD_REQUEST);
 		$this->expectExceptionMessage('You cannot remove the user group (U-) or the workspace manager group (WM-) as they are essential for the app\'s operation.');
 
 		$this->controller->removeGroup($id, $gid);
+	}
+
+	public function testRemoveGroupAnswersAGroupDeletedInTheMeantime(): void {
+		$this->groupManager
+			->method('get')
+			->willReturn(null)
+		;
+
+		$this->groupsWorkspaceService
+			->expects($this->never())
+			->method('removeGroup')
+		;
+
+		$this->expectException(OCSNotFoundException::class);
+
+		$this->controller->removeGroup(1, 'SPACE-G-HR-1');
+	}
+
+	/**
+	 * These routes check their group in RequireGroupInSpaceMiddleware, which
+	 * refuses a missing group like another workspace's. RequireExistingGroup
+	 * would answer "was not found" first and tell which groups exist.
+	 *
+	 * @dataProvider groupRouteProvider
+	 */
+	public function testGroupRoutesRequireAGroupOfTheWorkspace(string $method): void {
+		$reflectionMethod = new \ReflectionMethod(WorkspaceApiOcsController::class, $method);
+
+		$this->assertCount(1, $reflectionMethod->getAttributes(RequireGroupInSpace::class));
+		$this->assertSame([], $reflectionMethod->getAttributes(RequireExistingGroup::class));
+	}
+
+	public static function groupRouteProvider(): array {
+		return [
+			['addUsersToGroup'],
+			['removeUsersFromGroup'],
+			['removeGroup'],
+		];
 	}
 }

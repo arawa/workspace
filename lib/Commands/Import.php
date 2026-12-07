@@ -24,19 +24,13 @@
 
 namespace OCA\Workspace\Commands;
 
+use OCA\Workspace\Exceptions\Notifications\EmailDoesntUniqueException;
 use OCA\Workspace\Files\MassiveWorkspaceCreation\Csv;
-use OCA\Workspace\Group\Admin\AdminGroup;
-use OCA\Workspace\Group\Admin\AdminGroupManager;
-use OCA\Workspace\Group\User\UserGroup;
-use OCA\Workspace\Group\User\UserGroupManager;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use OCA\Workspace\Space\SpaceManager;
 use OCA\Workspace\User\UserFinder;
 use OCA\Workspace\User\UserPresenceChecker;
-use OCP\IGroupManager;
-use OCP\IRequest;
-use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -46,15 +40,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 class Import extends Command {
 
 	public function __construct(
-		private AdminGroup $adminGroup,
 		private Csv $csvCreatingWorkspaces,
 		private GroupfolderHelper $groupfolderHelper,
-		private IGroupManager $groupManager,
-		private IRequest $request,
-		private IUserManager $userManager,
 		private SpaceManager $spaceManager,
 		private UserFinder $userFinder,
-		private UserGroup $userGroup,
 		private UserPresenceChecker $userChecker,
 		private WorkspaceCheckService $workspaceCheckService,
 		private LoggerInterface $logger,
@@ -110,6 +99,11 @@ class Import extends Command {
 			}
 		}
 
+		// Checked with the others, before any workspace is created.
+		if (in_array('', array_column($dataFormated, 'workspace_name'), true)) {
+			throw new \Exception('Impossible to import your workspaces from the csv file: a workspace name is empty.');
+		}
+
 		$spacenamesWithCharacterSpecials = $this->getWorkspacesWithCharacterSpecials($dataFormated);
 
 		if (!is_null($spacenamesWithCharacterSpecials)) {
@@ -136,14 +130,11 @@ class Import extends Command {
 			$user = $this->userFinder->findUser($data['user_uid']);
 
 			$workspace = $this->spaceManager->create($data['workspace_name']);
-			$adminGroupname = AdminGroupManager::findWorkspaceManager($workspace);
-			$userGroupname = UserGroupManager::findWorkspaceManager($workspace);
 
 			$quota = $this->convertToByte($data['quota']);
 			$this->groupfolderHelper->setFolderQuota($workspace['folder_id'], $quota);
 
-			$this->adminGroup->addUser($user, $workspace['id']);
-			$this->userGroup->addUser($user, $userGroupname);
+			$this->spaceManager->addUserAsWorkspaceManager((int)$workspace['id'], $user->getUID());
 		}
 
 		$this->logger->info('workspaces import done');
@@ -252,22 +243,34 @@ class Import extends Command {
 
 	private function getUsersArentExist(array $dataResponse): ?string {
 		$usersAreNotExist = [];
-		$message = '';
+		$emailsShared = [];
 
 		foreach ($dataResponse as $data) {
-			if (!$this->userChecker->checkUserExist($data['user_uid'])) {
-				$usersAreNotExist[] = $data['user_uid'];
+			try {
+				if (!$this->userChecker->checkUserExist($data['user_uid'])) {
+					$usersAreNotExist[] = $data['user_uid'];
+				}
+			} catch (EmailDoesntUniqueException) {
+				$emailsShared[] = $data['user_uid'];
 			}
 		}
 
+		$message = '';
 		if (!empty($usersAreNotExist)) {
-			$usersAreNotExist = array_map(fn ($username) => "  - $username\n", $usersAreNotExist);
-			$message .= "Following users do not exist:\n" . implode('', $usersAreNotExist);
-
-			return $message;
+			$message .= "Following users do not exist:\n" . $this->listItems($usersAreNotExist);
+		}
+		if (!empty($emailsShared)) {
+			$message .= "Following email addresses are linked to multiple users:\n" . $this->listItems($emailsShared);
 		}
 
-		return null;
+		return $message === '' ? null : $message;
+	}
+
+	/**
+	 * @param string[] $items
+	 */
+	private function listItems(array $items): string {
+		return implode('', array_map(fn ($item) => "  - $item\n", $items));
 	}
 
 	private function getWorkspacesWithCharacterSpecials(array $dataResponse): ?string {

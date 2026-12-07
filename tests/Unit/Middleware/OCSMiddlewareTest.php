@@ -48,7 +48,25 @@ class OCSMiddlewareTest extends TestCase {
 		$response = $this->middleware->afterException($this->createMock(OCSController::class), 'edit', $exception);
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		$this->assertSame(['message' => $exception->getMessage()], $response->getData());
+		$this->assertSame(['message' => 'Internal server error'], $response->getData());
+	}
+
+	/**
+	 * A server error may carry internal details in its message, such as a
+	 * query or an absolute path: they are logged, never sent to the caller.
+	 */
+	public function testHidesTheMessageOfAServerError(): void {
+		$exception = new \Exception('SQLSTATE[23505]: duplicate key in /var/www/html/lib/private/DB/Connection.php', Http::STATUS_SERVICE_UNAVAILABLE);
+
+		$this->logger
+			->expects($this->once())
+			->method('error')
+			->with($exception->getMessage(), ['exception' => $exception]);
+
+		$response = $this->middleware->afterException($this->createMock(OCSController::class), 'create', $exception);
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['message' => 'Internal server error'], $response->getData());
 	}
 
 	public function testRethrowsForOtherControllers(): void {

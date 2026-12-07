@@ -18,7 +18,6 @@
  *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
  */
 
 import { deleteBlankSpacename } from './spaceService.js'
@@ -45,38 +44,6 @@ export function getAll() {
 		})
 		.catch(error => {
 			throw new BadGetError('Error to get all spaces', error.reason)
-		})
-	return data
-}
-
-/**
- *
- * @param {object} space it's an object relative to space
- * @return {Promise}
- */
-export function formatGroups(space) {
-	const data = axios.post(generateUrl('/apps/workspace/api/workspace/formatGroups'), { workspace: space })
-		.then(resp => {
-			return resp
-		})
-		.catch(error => {
-			console.error('Error POST to format space\'s groups', error)
-		})
-	return data
-}
-
-/**
- *
- * @param {object} space it's an object relative to space
- * @return {Promise}
- */
-export function formatUsers(space) {
-	const data = axios.post(generateUrl('/apps/workspace/api/workspace/formatUsers'), { workspace: space })
-		.then(resp => {
-			return resp
-		})
-		.catch(error => {
-			console.error('Error POST to format space\'s users', error)
 		})
 	return data
 }

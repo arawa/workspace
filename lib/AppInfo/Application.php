@@ -25,20 +25,25 @@ namespace OCA\Workspace\AppInfo;
 
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Group\GroupBackend;
+use OCA\Workspace\Listener\RestrictAppToManagerGroupsListener;
 use OCA\Workspace\Middleware\DuplicateSpacenameMiddleware;
 use OCA\Workspace\Middleware\GeneralManagerAccessMiddleware;
 use OCA\Workspace\Middleware\IsGeneralManagerMiddleware;
 use OCA\Workspace\Middleware\IsSpaceAdminMiddleware;
 use OCA\Workspace\Middleware\NotificationMiddleware;
 use OCA\Workspace\Middleware\OCSMiddleware;
+use OCA\Workspace\Middleware\RequireConnectedGroupInSpaceMiddleware;
 use OCA\Workspace\Middleware\RequireExistingGroupMiddleware;
 use OCA\Workspace\Middleware\RequireExistingSpaceMiddleware;
 use OCA\Workspace\Middleware\RequireExistingUsersMiddleware;
+use OCA\Workspace\Middleware\RequireGroupInSpaceMiddleware;
 use OCA\Workspace\Middleware\SpaceIdNumberMiddleware;
 use OCA\Workspace\Middleware\SpacenameForbiddenCharactersMiddleware;
 use OCA\Workspace\Middleware\WorkspaceManagerAccessMiddleware;
+use OCA\Workspace\Middleware\WorkspaceMemberAccessMiddleware;
 use OCA\Workspace\Service\SpaceService;
 use OCA\Workspace\Service\UserService;
+use OCP\App\Events\AppEnableEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -75,18 +80,28 @@ class Application extends App implements IBootstrap {
 
 		$context->registerMiddleware(OCSMiddleware::class);
 		$context->registerMiddleware(SpaceIdNumberMiddleware::class);
-		$context->registerMiddleware(RequireExistingSpaceMiddleware::class);
-		$context->registerMiddleware(RequireExistingUsersMiddleware::class);
-		$context->registerMiddleware(RequireExistingGroupMiddleware::class);
 		$context->registerMiddleware(IsSpaceAdminMiddleware::class);
 		$context->registerMiddleware(IsGeneralManagerMiddleware::class);
 		$context->registerMiddleware(GeneralManagerAccessMiddleware::class);
 		$context->registerMiddleware(WorkspaceManagerAccessMiddleware::class); // Be careful, this middleware impacts all the routes of the app
+		$context->registerMiddleware(WorkspaceMemberAccessMiddleware::class);
 		$context->registerMiddleware(NotificationMiddleware::class);
+		// After the access checks: only a manager of the workspace learns which
+		// groups belong or are attached to it.
+		$context->registerMiddleware(RequireGroupInSpaceMiddleware::class);
+		$context->registerMiddleware(RequireConnectedGroupInSpaceMiddleware::class);
 		$context->registerMiddleware(DuplicateSpacenameMiddleware::class);
 		$context->registerMiddleware(SpacenameForbiddenCharactersMiddleware::class);
+		// After the access checks: a user who may not see a workspace gets the
+		// same answer whether it exists or not, never a "was not found" that
+		// tells it does not.
+		$context->registerMiddleware(RequireExistingSpaceMiddleware::class);
+		$context->registerMiddleware(RequireExistingUsersMiddleware::class);
+		$context->registerMiddleware(RequireExistingGroupMiddleware::class);
 
 		$context->registerCapability(Capabilities::class);
+
+		$context->registerEventListener(AppEnableEvent::class, RestrictAppToManagerGroupsListener::class);
 
 		$container = $this->getContainer();
 
