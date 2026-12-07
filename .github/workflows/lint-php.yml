@@ -1,0 +1,28 @@
+name: PHP Lint
+
+on:
+  push:
+    branches: [ main, stable* ]
+  pull_request:
+    branches: [ main, stable* ]
+
+permissions:
+  contents: read
+
+jobs:
+  cs-check:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout workspace
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+    - name: Set up php 8.3
+      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+      with:
+        php-version: '8.3'
+        tools: composer:v2
+    - name: Validate composer.json and composer.lock
+      run: composer validate --strict
+    - name: Install dependencies
+      run: composer install --prefer-dist --no-progress
+    - name: Check coding standards
+      run: composer run-script cs:check
