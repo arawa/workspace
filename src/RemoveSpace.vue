@@ -37,6 +37,7 @@
 				</NcButton>
 				<NcButton
 					type="error"
+					:disabled="deleting"
 					@click="handleDelete()">
 					{{ t('workspace', 'Delete workspace') }}
 				</NcButton>
@@ -57,6 +58,7 @@ export default {
 	},
 	props: {
 		spaceName: { type: String, default: '' },
+		deleting: { type: Boolean, default: false },
 	},
 	data() {
 		return {
