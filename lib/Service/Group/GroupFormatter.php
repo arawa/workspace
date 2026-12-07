@@ -26,6 +26,7 @@ namespace OCA\Workspace\Service\Group;
 
 use OCA\Workspace\Service\Slugger;
 use OCP\IGroup;
+use OCP\Server;
 
 /**
  * @psalm-type FormattedGroupSummary = array{
@@ -44,7 +45,7 @@ use OCP\IGroup;
  */
 class GroupFormatter {
 	/**
-	 * Loads every member of non-workspace groups to count them: prefer
+	 * Lists every member id of non-workspace groups to count them: prefer
 	 * formatGroupsWithoutUsersCount() when the count is not displayed.
 	 *
 	 * @param IGroup[] $groups
@@ -111,8 +112,6 @@ class GroupFormatter {
 			return (int)$group->count();
 		}
 
-		$users = array_filter($group->getUsers(), fn ($user) => $user->isEnabled());
-
-		return count($users);
+		return Server::get(GroupUsersCounter::class)->countEnabledUsers($group);
 	}
 }
