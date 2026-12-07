@@ -21,7 +21,7 @@
 -->
 <template>
 	<NcModal class="remove-modal"
-		label-id="remove-space-title"
+		labelId="remove-space-title"
 		size="small"
 		@close="close()">
 		<div class="modal__content">

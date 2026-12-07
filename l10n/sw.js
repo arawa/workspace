@@ -29,8 +29,6 @@ OC.L10N.register(
     "Group name" : "Jina la kundi",
     "Delete group" : "Futa kikundi",
     "Remove added group" : "Ondoa kikundi kilichoongezwa",
-    "Warning, after removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another Added Group<br>- users manually added from the Workspace <b>{spacename}</b>" : "Warning, after removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another Added Group<br>- users manually added from the Workspace <b>{spacename}</b>",
-    "Please note that after deleting the {groupname} group, its users will retain access to the {spacename} workspace" : "Please note that after deleting the {groupname} group, its users will retain access to the {spacename} workspace",
     "Error" : "Hitilafu",
     "New workspace" : "New workspace",
     "All workspaces" : "All workspaces",
@@ -53,6 +51,8 @@ OC.L10N.register(
     "Error 403" : "Hitilafu 403",
     "You aren't allowed to access into this application !" : "Huruhusiwi kufikia katika programu hii !",
     "return to home" : "kurudi nyumbani",
+    "Warning, after removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another Added Group<br>- users manually added from the Workspace <b>{spacename}</b>" : "Warning, after removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another Added Group<br>- users manually added from the Workspace <b>{spacename}</b>",
+    "Please note that after deleting the {groupname} group, its users will retain access to the {spacename} workspace" : "Please note that after deleting the {groupname} group, its users will retain access to the {spacename} workspace",
     "Search workspaces..." : "Search workspaces...",
     "Loading..." : "Inapakia...",
     "Access denied" : "Ufikiaji umekataliwa"

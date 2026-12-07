@@ -23,13 +23,12 @@
 	<div class="select-users-wrapper">
 		<NcAppSidebar
 			name="select users"
-			class="my-sidebar"
-			@update:active="toggleImportTab">
+			class="my-sidebar">
 			<NcAppSidebarTab id="search"
 				:name="titleSearch"
 				:order="1">
 				<MultiSelectUsers class="input-select-users"
-					:all-selected-users="allSelectedUsers"
+					:allSelectedUsers="allSelectedUsers"
 					@change="addUserToBatch" />
 				<template #icon>
 					<span />
@@ -39,32 +38,38 @@
 				:name="titleImport"
 				:order="2">
 				<div class="buttons-import-groups">
-					<ButtonUploadLocalFile :all-selected-users="allSelectedUsers"
+					<ButtonUploadLocalFile :allSelectedUsers="allSelectedUsers"
+						:disabled="isImporting"
+						@loading="isImporting = $event"
 						@push="pushUsersFromButton" />
-					<ButtonUploadShareFiles :all-selected-users="allSelectedUsers"
+					<ButtonUploadShareFiles :allSelectedUsers="allSelectedUsers"
+						:disabled="isImporting"
+						@loading="isImporting = $event"
 						@push="pushUsersFromButton" />
+					<NcPopover>
+						<template #trigger>
+							<NcButton variant="tertiary"
+								class="button-csv-structure"
+								:aria-label="titleCsvStructure"
+								:title="titleCsvStructure">
+								<template #icon>
+									<InformationOutline :size="20" />
+								</template>
+							</NcButton>
+						</template>
+						<div class="popover">
+							<p>{{ t('workspace', 'Your CSV file must follow this structure:') }}</p>
+							<br>
+							<NcRichText :use-markdown="true"
+								:text="csvTemplateMarkdown" />
+						</div>
+					</NcPopover>
 				</div>
 				<template #icon>
 					<span />
 				</template>
 			</NcAppSidebarTab>
 		</NcAppSidebar>
-		<div class="information-import">
-			<NcPopover>
-				<template #trigger="{attr}">
-					<InformationOutline v-bind="attr"
-						class="information-image"
-						:class="onImportTab"
-						:size="17" />
-				</template>
-				<div class="popover">
-					<p>{{ informCsvStructureMessage }}</p>
-					<br>
-					<NcRichText :use-markdown="true"
-						:text="csvTemplateMarkdown" />
-				</div>
-			</NcPopover>
-		</div>
 		<div class="select-users-list">
 			<div v-if="allSelectedUsers.length === 0"
 				class="select-users-list-empty">
@@ -91,6 +96,7 @@
 		</NcNoteCard>
 		<div class="buttons-groups">
 			<NcButton
+				:disabled="isImporting || allSelectedUsers.length === 0"
 				@click="addUsersToWorkspaceOrGroup()">
 				{{ t('workspace', 'Add these users') }}
 			</NcButton>
@@ -131,7 +137,7 @@ export default {
 	data() {
 		return {
 			allSelectedUsers: [], // All selected users from all searches
-			importTab: false,
+			isImporting: false, // True while a CSV import is running
 		}
 	},
 	computed: {
@@ -144,8 +150,8 @@ export default {
 		titleSearch() {
 			return t('workspace', 'Search users')
 		},
-		informCsvStructureMessage() {
-			return t('workspace', 'Your CSV file must follow this structure:')
+		titleCsvStructure() {
+			return t('workspace', 'CSV file structure')
 		},
 		csvTemplateMarkdown() {
 			return `> **user, role**
@@ -154,14 +160,6 @@ export default {
 				radjiv.velasquez,u
 				christine.dupont@nextcloud.fr,wm
 				jdoe@nextcloud.com,user`
-		},
-		onImportTab() {
-			let cssClass = 'onImportTab'
-
-			if (this.importTab) {
-				cssClass = ''
-			}
-			return cssClass
 		},
 		// Returns true when at least 1 selected user is not yet member of the workspace
 		addingUsersToWorkspace() {
@@ -368,13 +366,6 @@ export default {
 				}
 			})
 		},
-		toggleImportTab(active) {
-			if (active === 'import') {
-				this.importTab = true
-			} else {
-				this.importTab = false
-			}
-		},
 		pushUsersFromButton(element) {
 			this.allSelectedUsers = element
 		},
@@ -385,17 +376,23 @@ export default {
 <style lang="scss" scoped>
 
 section.app-sidebar__tab--active {
+	// Lift NcAppSidebarTab's height cap: a tab whose buttons wrap must grow instead of overflowing onto the tabs
 	min-height: auto !important;
+	max-height: none;
 	display: flex !important;
 	flex-direction: column !important;
-	height: 13% !important;
 	justify-content: center !important;
 	align-items: center !important;
 	overflow: visible !important;
 }
 
+// Drop the import tab's side padding so its 3 buttons fit on one line in the normal-size dialog
+section#tab-import {
+	padding-inline: 0;
+}
+
 .select-users-wrapper :deep(.app-sidebar-tabs) {
-	margin-top: -10px !important;
+	margin-top: calc(var(--default-grid-baseline) * -2) !important;
 	flex: 1 1 120px !important;
 }
 
@@ -429,20 +426,20 @@ section.app-sidebar__tab--active {
 .select-users-wrapper :deep(.app-sidebar-tabs__content) {
 	min-height: 60px !important;
 	height: auto !important;
-	padding-top: 20px;
+	padding-top: calc(var(--default-grid-baseline) * 5);
 }
 
 // FIXME: Obivously we should at some point not randomly reuse the sidebar component
 // since this is not oficially supported
 .modal-container .app-sidebar {
-	$modal-padding: 14px;
+	$modal-padding: calc(var(--default-grid-baseline) * 3);
 	border: 0;
-	min-width: calc(100% - #{$modal-padding * 2});
+	min-width: calc(100% - 2 * #{$modal-padding});
 	position: relative;
 	top: 0;
 	inset-inline: 0;
-	max-width: calc(100% - #{$modal-padding * 2});
-	padding: 0 14px;
+	max-width: calc(100% - 2 * #{$modal-padding});
+	padding: 0 $modal-padding;
 	height: auto; // retirer le mode auto
 	overflow: initial;
 	user-select: text;
@@ -463,14 +460,14 @@ section.app-sidebar__tab--active {
 
 .select-users-list {
 	flex-grow: 1;
-	margin: 25px 0;
+	margin: calc(var(--default-grid-baseline) * 6) 0;
 	border-style: solid;
 	border-width: 1px;
 	border-color: transparent;
 	width: 82%;
 	overflow: scroll;
 	height: 330px;
-	padding: 8px;
+	padding: calc(var(--default-grid-baseline) * 2);
 }
 
 .select-users-list-empty {
@@ -488,7 +485,7 @@ section.app-sidebar__tab--active {
 
 .user-entry {
 	justify-content: space-between;
-	padding-inline-start: 5px;
+	padding-inline-start: var(--default-grid-baseline);
 }
 
 .user-entry {
@@ -498,40 +495,37 @@ section.app-sidebar__tab--active {
 }
 
 .user-not-member {
-	background-color: rgba(var(--color-error-rgb), 0.5);
+	background-color: var(--color-error);
 }
 
 .buttons-import-groups {
 	display: flex;
-	width: 560px;
-	justify-content: space-around;
-	margin-top: 15px;
+	flex-wrap: wrap;
+	gap: calc(var(--default-grid-baseline) * 2);
+	justify-content: center;
+	margin-top: calc(var(--default-grid-baseline) * 4);
+}
+
+// NcButton has no info variant: color a tertiary one like NcNoteCard's info type.
+// The parent class outranks NcButton's own tertiary hover rule.
+.buttons-import-groups .button-csv-structure.button-vue {
+	background-color: var(--color-info);
+	color: var(--color-info-text);
+
+	&:hover:not(:disabled) {
+		background-color: var(--color-info-hover);
+	}
 }
 
 .input-select-users {
 	display: flex;
 	justify-content: center;
 	width: 100%;
-	margin-top: 15px;
-}
-
-.information-import {
-	position: absolute;
-	top: 56px;
-	inset-inline-end: 66px;
-	z-index: 9999;
-}
-
-.information-image {
-	cursor: pointer;
+	margin-top: calc(var(--default-grid-baseline) * 4);
 }
 
 .popover {
-	padding: 15px;
-}
-
-.onImportTab {
-	color: grey;
+	padding: calc(var(--default-grid-baseline) * 4);
 }
 
 .note-card {
@@ -539,7 +533,7 @@ section.app-sidebar__tab--active {
 }
 
 .buttons-groups {
-	margin: 25px 0 25px 0;
+	margin: calc(var(--default-grid-baseline) * 6) 0;
 }
 
 </style>

@@ -72,6 +72,10 @@ export default defineConfig({
 			// Enabling Workspace also creates the GeneralManager group.
 			await configureNextcloud(['groupfolders', 'workspace'])
 
+			// The first enable limits Workspace to the manager groups, which keeps the members out of
+			// the app: this opens it to everybody
+			await runOcc(['config:app:set', 'workspace', 'enabled', '--value', 'yes'])
+
 			// configureNextcloud() forces English for every user. Without it, users still default to
 			// English, but a General Manager set to French sees the app in French
 			await runOcc(['config:system:delete', 'force_language'])

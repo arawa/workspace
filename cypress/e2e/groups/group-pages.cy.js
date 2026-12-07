@@ -48,7 +48,6 @@ import {
 const labels = {
 	en: {
 		actions: 'Actions',
-		viewProfile: 'View profile',
 		addUsers: 'Add users',
 		renameGroup: 'Rename group',
 		deleteGroup: 'Delete group',
@@ -57,7 +56,6 @@ const labels = {
 	},
 	fr: {
 		actions: 'Actions',
-		viewProfile: 'Voir le profil',
 		addUsers: 'Ajouter des utilisateurs',
 		renameGroup: 'Renommer le groupe',
 		deleteGroup: 'Supprimer le groupe',
@@ -112,10 +110,9 @@ before(() => {
 })
 
 // Checks the users the table lists, whatever their order, which navigation/workspace-page.cy.js checks:
-// the row of a Workspace Manager has the light primary color, and each row has an actions menu.
-// The row of the user who logs in may only offer to view their profile: @nextcloud/vue then
-// shows that single action as a button, without a menu
-const shouldListUsers = (label, self, managers, members) => {
+// the row of a Workspace Manager has the light primary color, and each row has an actions menu,
+// even the row of the user who logs in, whose only action may be to view their profile
+const shouldListUsers = (label, managers, members) => {
 	userNames().should(($names) => {
 		expect([...$names].map((name) => name.textContent.trim()))
 			.to.have.members([...managers, ...members].map((user) => user.userId))
@@ -127,7 +124,7 @@ const shouldListUsers = (label, self, managers, members) => {
 				.should('have.css', 'background-color', background)
 				.find('.user-actions button')
 				.should('be.visible')
-				.and('have.attr', 'aria-label', user === self ? label.viewProfile : label.actions)
+				.and('have.attr', 'aria-label', label.actions)
 		}
 	})
 }
@@ -177,7 +174,7 @@ for (const [language, label] of Object.entries(labels)) {
 
 					// Its users can only be added: neither renamed nor deleted, the group has no "···"
 					groupButton(label.actions).should('not.exist')
-					shouldListUsers(label, user(), [manager, otherManager], [])
+					shouldListUsers(label, [manager, otherManager], [])
 					shouldOpenAddUsers(label)
 				})
 
@@ -186,7 +183,7 @@ for (const [language, label] of Object.entries(labels)) {
 
 					// The members of an added group are members of the workspace too
 					groupButton(label.actions).should('not.exist')
-					shouldListUsers(label, user(), [manager, otherManager], [member, guest])
+					shouldListUsers(label, [manager, otherManager], [member, guest])
 					shouldOpenAddUsers(label)
 				})
 
@@ -194,8 +191,7 @@ for (const [language, label] of Object.entries(labels)) {
 					openGroup(subgroup)
 
 					shouldOfferGroupActions(label, [label.renameGroup, label.deleteGroup])
-					// The user who logs in may also be removed from a subgroup: their row has a menu
-					shouldListUsers(label, null, [manager, otherManager], [member])
+					shouldListUsers(label, [manager, otherManager], [member])
 					shouldOpenAddUsers(label)
 				})
 
@@ -205,7 +201,7 @@ for (const [language, label] of Object.entries(labels)) {
 					// Its members are managed outside the workspace: no "+" to add some
 					groupButton(label.addUsers).should('not.exist')
 					shouldOfferGroupActions(label, [label.removeAddedGroup])
-					shouldListUsers(label, null, [otherManager], [guest])
+					shouldListUsers(label, [otherManager], [guest])
 				})
 			})
 		}

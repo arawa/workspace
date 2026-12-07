@@ -4,6 +4,55 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 4.5.1 - 2026-11-30
+
+### Security
+
+This release fixes 14 security vulnerabilities. We strongly recommend updating as soon as possible.
+
+**High severity**
+
+- Two OCS API endpoints that manage workspace groups now check that the user is allowed to use them ([GHSA-38v9-xj3r-9pv9](https://github.com/arawa/workspace/security/advisories/GHSA-38v9-xj3r-9pv9))
+- Workspace Managers can no longer act on groups outside their own workspace ([GHSA-vhcm-9m7g-4vxm](https://github.com/arawa/workspace/security/advisories/GHSA-vhcm-9m7g-4vxm))
+- Workspace Managers can no longer change user roles in other workspaces ([GHSA-5ffw-m684-fgf7](https://github.com/arawa/workspace/security/advisories/GHSA-5ffw-m684-fgf7))
+
+**Medium severity**
+
+- Workspace Managers can no longer change the members of, or delete, a Nextcloud group attached to their workspace when its name starts with "G-" ([GHSA-grfg-h99m-ccvx](https://github.com/arawa/workspace/security/advisories/GHSA-grfg-h99m-ccvx))
+- Workspace Managers can no longer read the members, e-mail addresses and groups of other workspaces ([GHSA-hh7j-gf2p-8vqj](https://github.com/arawa/workspace/security/advisories/GHSA-hh7j-gf2p-8vqj)), see also [#1723](https://github.com/arawa/workspace/pull/1723)
+- Only the users allowed to create workspaces can create them ([GHSA-2g2p-ccw8-9c36](https://github.com/arawa/workspace/security/advisories/GHSA-2g2p-ccw8-9c36))
+- Error notifications no longer interpret their text as HTML ([GHSA-w852-qf39-qm5g](https://github.com/arawa/workspace/security/advisories/GHSA-w852-qf39-qm5g))
+
+**Low severity**
+
+- Workspace Managers can no longer tell which Nextcloud groups exist ([GHSA-4vmr-x4c6-32mg](https://github.com/arawa/workspace/security/advisories/GHSA-4vmr-x4c6-32mg))
+- Wildcard characters in workspace names no longer leak which names exist or block valid names ([GHSA-2h36-5wq7-3mp6](https://github.com/arawa/workspace/security/advisories/GHSA-2h36-5wq7-3mp6))
+- A new workspace no longer adopts existing groups that carry its group ids, members included ([GHSA-4jv9-rxhh-mccf](https://github.com/arawa/workspace/security/advisories/GHSA-4jv9-rxhh-mccf))
+- Vulnerable third-party JavaScript packages are updated ([GHSA-83x6-wx52-hhm9](https://github.com/arawa/workspace/security/advisories/GHSA-83x6-wx52-hhm9))
+- Error responses no longer disclose server paths and stack traces ([GHSA-pjgm-969f-h4q5](https://github.com/arawa/workspace/security/advisories/GHSA-pjgm-969f-h4q5))
+- Workspace colors are now validated before they are stored ([GHSA-vpw2-fpg5-62h4](https://github.com/arawa/workspace/security/advisories/GHSA-vpw2-fpg5-62h4))
+- The OCS API no longer tells whether a workspace exists, and a removed manager no longer keeps manager access ([GHSA-w6f9-9h56-rcq3](https://github.com/arawa/workspace/security/advisories/GHSA-w6f9-9h56-rcq3))
+
+### Fixed
+
+- Fix removing the Workspace Manager role from users imported via CSV by @zak39 in [#1710](https://github.com/arawa/workspace/pull/1710)
+- Fix errors when a workspace's team folder has been deleted by @zak39 in [#1722](https://github.com/arawa/workspace/pull/1722)
+- Fix error notifications showing an unreadable technical message by @zak39 in [#1716](https://github.com/arawa/workspace/pull/1716)
+- Stop PHP warnings in the logs when a user without access opens Workspace by @zak39 in [#1728](https://github.com/arawa/workspace/pull/1728)
+- Show a clear error when Workspace is enabled before Team folders by @zak39 in [#1725](https://github.com/arawa/workspace/pull/1725)
+- Show a clear message when the Team folders app is disabled by @zak39 in [#1762](https://github.com/arawa/workspace/pull/1762)
+- Fix renaming a workspace by @zak39 in [#1776](https://github.com/arawa/workspace/pull/1776)
+- Fix the quota option of the workspace creation command, and report API errors properly by @zak39 in [#1777](https://github.com/arawa/workspace/pull/1777)
+
+### Changed
+
+- Replace the plain text link on the access-denied page with a proper button by @zak39 in [#1714](https://github.com/arawa/workspace/pull/1714)
+- Keep translations up to date on the 4.5 release line by @zak39 in [#1757](https://github.com/arawa/workspace/pull/1757)
+
+### Misc
+
+- Fix broken automated tests on the 4.5 branch by @zak39 in [#1708](https://github.com/arawa/workspace/pull/1708)
+
 ## 4.5.0 - 2026-09-16
 
 ### Changed
@@ -123,6 +172,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add sponsoring section by @zak39 in [#1476](https://github.com/arawa/workspace/pull/1476)
 - Update OpenAPI for OCS API Viewer (Swagger) by @zak39 in [#1571](https://github.com/arawa/workspace/pull/1571)
 - Update CHANGELOG for v4.3.0 by @zak39 in [#1586](https://github.com/arawa/workspace/pull/1586)
+
+## 4.2.1 - 2026-11-30
+
+### Security
+
+This release fixes 13 security vulnerabilities. We strongly recommend updating as soon as possible.
+
+**High severity**
+
+- Two OCS API endpoints that manage workspace groups now check that the user is allowed to use them ([GHSA-38v9-xj3r-9pv9](https://github.com/arawa/workspace/security/advisories/GHSA-38v9-xj3r-9pv9))
+- Workspace Managers can no longer act on groups outside their own workspace ([GHSA-vhcm-9m7g-4vxm](https://github.com/arawa/workspace/security/advisories/GHSA-vhcm-9m7g-4vxm))
+- Workspace Managers can no longer change user roles in other workspaces ([GHSA-5ffw-m684-fgf7](https://github.com/arawa/workspace/security/advisories/GHSA-5ffw-m684-fgf7))
+
+**Medium severity**
+
+- Workspace Managers can no longer change the members of, or delete, a Nextcloud group attached to their workspace when its name starts with "G-" ([GHSA-grfg-h99m-ccvx](https://github.com/arawa/workspace/security/advisories/GHSA-grfg-h99m-ccvx))
+- Workspace Managers can no longer read the members, e-mail addresses and groups of other workspaces ([GHSA-hh7j-gf2p-8vqj](https://github.com/arawa/workspace/security/advisories/GHSA-hh7j-gf2p-8vqj))
+- Error notifications no longer interpret their text as HTML ([GHSA-w852-qf39-qm5g](https://github.com/arawa/workspace/security/advisories/GHSA-w852-qf39-qm5g))
+
+**Low severity**
+
+- Workspace Managers can no longer tell which Nextcloud groups exist ([GHSA-4vmr-x4c6-32mg](https://github.com/arawa/workspace/security/advisories/GHSA-4vmr-x4c6-32mg))
+- Wildcard characters in workspace names no longer leak which names exist or block valid names ([GHSA-2h36-5wq7-3mp6](https://github.com/arawa/workspace/security/advisories/GHSA-2h36-5wq7-3mp6))
+- A new workspace no longer adopts existing groups that carry its group ids, members included ([GHSA-4jv9-rxhh-mccf](https://github.com/arawa/workspace/security/advisories/GHSA-4jv9-rxhh-mccf))
+- Vulnerable third-party JavaScript packages are updated ([GHSA-83x6-wx52-hhm9](https://github.com/arawa/workspace/security/advisories/GHSA-83x6-wx52-hhm9))
+- Error responses no longer disclose server paths and stack traces ([GHSA-pjgm-969f-h4q5](https://github.com/arawa/workspace/security/advisories/GHSA-pjgm-969f-h4q5))
+- Workspace colors are now validated before they are stored ([GHSA-vpw2-fpg5-62h4](https://github.com/arawa/workspace/security/advisories/GHSA-vpw2-fpg5-62h4))
+- The OCS API no longer tells whether a workspace exists, and a removed manager no longer keeps manager access ([GHSA-w6f9-9h56-rcq3](https://github.com/arawa/workspace/security/advisories/GHSA-w6f9-9h56-rcq3))
 
 ## [4.2.0] - 2026-02-05
 
@@ -352,6 +429,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Features
 
 - You can now use existing user groups (LDAP/AD or local) with Workspaces by @smarinier @zak39 in ([#905](https://github.com/arawa/workspace/pull/905))
+- Import users in a workspace group from a CSV file by @acdmft in ([#872](https://github.com/arawa/workspace/pull/872))
 
 ### Fixes and Improvements
 
@@ -360,6 +438,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Correctly remove user from WorkspacesManagers group when demoting by @zak39 in ([#980](https://github.com/arawa/workspace/pull/980))
 - Hide modal window menu when there is an error message by @acdmft in ([#839](https://github.com/arawa/workspace/pull/839))
 - Ensure groups is an array before try to access them by @solracsf in ([#849](https://github.com/arawa/workspace/pull/849))
+- Repair the migration to the new group names of the 3.0.0 and 3.0.1 releases by @zak39 in ([#843](https://github.com/arawa/workspace/pull/843))
+- Fix the namespaces of the Exception classes by @smarinier in ([#863](https://github.com/arawa/workspace/pull/863))
+- Prevent duplicate users_oidc when searching users by their display name by @zak39 in ([#892](https://github.com/arawa/workspace/pull/892))
+- Make the distinction between the page#index routes by @zak39 in ([#906](https://github.com/arawa/workspace/pull/906))
+- Don't remove a user from a subgroup by @zak39 in ([#907](https://github.com/arawa/workspace/pull/907))
+- Replace the CSS spinner by the Nextcloud spinner by @acdmft in ([#887](https://github.com/arawa/workspace/pull/887))
+- Split the workspace list into SpaceItem and GroupItem components by @zak39 in ([#880](https://github.com/arawa/workspace/pull/880))
 - Fixing a bug that prevented the creation of Workspaces and Workspaces groups when being logged for too long by @zak39 in ([#1066](https://github.com/arawa/workspace/pull/1066), [#1080](https://github.com/arawa/workspace/pull/1080) , [#1081](https://github.com/arawa/workspace/pull/1081), [#1082](https://github.com/arawa/workspace/pull/1082))
 - And many others: see here
 
@@ -471,7 +556,7 @@ Thanks to [zak#39](https://github.com/zak39), [smarinier](https://github.com/sma
 
 ## [3.0.5] - 2024-03-04
 
-## Changed
+### Changed
 
 - Workspace release 3.0.5 and making it available for nc28 ( [#919](https://github.com/arawa/workspace/pull/919) )
 
@@ -493,17 +578,18 @@ Thanks to [zak#39](https://github.com/zak39), [smarinier](https://github.com/sma
 
 ### Fixed
 
-- Backport/update to 3.0.0/stable3.0 ( [#868] https://github.com/arawa/workspace/pull/868 )
+- Backport/update to 3.0.0/stable3.0 ( [#868](https://github.com/arawa/workspace/pull/868) )
 - Fix/remove space issue/stable3.0 ( [#840](https://github.com/arawa/workspace/pull/840))
-- Hotfix/ingore guest virtual group upgrade300/stable3.0 # ( [#848](https://github.com/arawa/workspace/pull/848) )
+- Hotfix/ingore guest virtual group upgrade300/stable3.0 ( [#848](https://github.com/arawa/workspace/pull/848) )
 - Backport/ignore virtual groups/stable3.0 ( [#867](https://github.com/arawa/workspace/pull/867) )
 - Backport/rename workspace for 3.x.x/stable3.0 ( [#866](https://github.com/arawa/workspace/pull/866) )
+- Get SPACE-GE and SPACE-U groups only ( [#858](https://github.com/arawa/workspace/pull/858) )
 
-# [3.0.1] - 2023-05-26
+## [3.0.1] - 2023-05-26
 
 ### Fixed
 
--  Hotfix/update change groupsname/834/stable3.0 ( [#835](https://github.com/arawa/workspace/pull/835) )
+- Hotfix/update change groupsname/834/stable3.0 ( [#835](https://github.com/arawa/workspace/pull/835) )
 - Fix workspace removal issue ( [#838](https://github.com/arawa/workspace/pull/838))
 - fix(php): Move the V300 constant ( [#841](https://github.com/arawa/workspace/pull/841) )
 - Ignore guest virtual group ( [#847](https://github.com/arawa/workspace/pull/847) )

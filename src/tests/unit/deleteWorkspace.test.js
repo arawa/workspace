@@ -12,7 +12,7 @@ import showNotificationError from '../../services/Notifications/NotificationErro
 
 vi.mock('../../services/spaceService.js', () => ({
 	getUsers: vi.fn(),
-	addGroupToWorkspace: vi.fn(),
+	getManagers: vi.fn(),
 	removeWorkspace: vi.fn(),
 }))
 vi.mock('../../services/Notifications/NotificationError.js', () => ({ default: vi.fn() }))

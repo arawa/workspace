@@ -28,6 +28,7 @@ import {
 	createSpaceManager,
 	createSpaceMember,
 	groupButton,
+	menuButtons,
 	openGroupPage,
 	searchAccountsGroups,
 	serverPath,
@@ -51,24 +52,27 @@ const labels = {
 	en: {
 		actions: 'Actions',
 		workspaceGroups: 'Workspace groups',
+		addUsers: 'Add users',
 		createGroup: 'Create a workspace group',
 		groupName: 'Group name',
 		renameGroup: 'Rename group',
 		deleteGroup: 'Delete group',
 		cancel: 'Cancel',
 		confirm: 'Confirm',
-		deleteWarning: (group, space) => `Please note that after deleting the ${group} group, its users will retain access to the ${space} workspace`,
+		deleteWarning: (group, space) => `Warning! After deletion of the ${group} group, its users will retain access to the ${space} workspace`,
 	},
 	fr: {
 		actions: 'Actions',
 		workspaceGroups: 'Groupes workspace',
+		addUsers: 'Ajouter des utilisateurs',
 		createGroup: 'Créer un groupe workspace',
 		groupName: 'Nom du groupe',
 		renameGroup: 'Renommer le groupe',
 		deleteGroup: 'Supprimer le groupe',
 		cancel: 'Annuler',
 		confirm: 'Confirmer',
-		deleteWarning: (group, space) => `Veuillez noter qu'après la suppression du groupe ${group}, ses utilisateurs conserveront l'accès au workspace ${space}`,
+		// cy.contains() reads the non-breaking space Transifex puts before the "!" as a plain space
+		deleteWarning: (group, space) => `Avertissement ! Après la suppression du groupe ${group}, ses utilisateurs conserveront l'accès au workspace ${space}`,
 	},
 }
 
@@ -140,9 +144,24 @@ for (const [language, label] of Object.entries(labels)) {
 					openSpace()
 					cy.intercept(CREATE_GROUP).as('createGroup')
 
-					spaceAction(label.actions).click()
+					// NcActions marks its first action active once it is fully open, and moves the focus back to it
+					// when no action is active: clicking before that takes the focus off the field
+					const openMenu = () => {
+						spaceAction(label.actions).click()
+						cy.get('.action-item__popper li.active').should('exist')
+					}
+
+					// Closing the menu without submitting gives the button back
+					openMenu()
 					clickMenuButton(label.createGroup)
-					cy.findByPlaceholderText(label.groupName).type(`${CREATED_FROM_PAGE}{enter}`)
+					cy.findByPlaceholderText(label.groupName).should('have.focus').type('{esc}')
+					openMenu()
+					clickMenuButton(label.createGroup)
+
+					// The field gets the focus and keeps it when the mouse moves to another action
+					cy.findByPlaceholderText(label.groupName).should('have.focus')
+					menuButtons().contains(label.addUsers).trigger('mouseover').trigger('mousemove')
+					cy.findByPlaceholderText(label.groupName).should('have.focus').type(`${CREATED_FROM_PAGE}{enter}`)
 
 					shouldOpenNewGroup(CREATED_FROM_PAGE)
 				})
@@ -166,10 +185,10 @@ for (const [language, label] of Object.entries(labels)) {
 					visitGroupPage(user(), space, group)
 					cy.intercept(RENAME_GROUP).as('renameGroup')
 
-					// The field of the new name opens empty
+					// The field of the new name opens empty and focused
 					groupButton(label.actions).click()
 					clickMenuButton(label.renameGroup)
-					cy.findByPlaceholderText(label.groupName).should('have.value', '').type(`${NEW_NAME}{enter}`)
+					cy.findByPlaceholderText(label.groupName).should('have.value', '').and('have.focus').type(`${NEW_NAME}{enter}`)
 					cy.wait('@renameGroup').its('response.statusCode').should('equal', 200)
 
 					// Opened again from the workspace page, so the navigation and the page show the name

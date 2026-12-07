@@ -33,14 +33,14 @@ define('OC_CONSOLE', 1);
 require_once __DIR__ . '/../../../lib/base.php';
 
 use OC\SystemConfig;
+// GroupFolders
 use OCA\GroupFolders\Folder\FolderManager;
-use OCA\Workspace\Db\SpaceMapper;
-use OCA\Workspace\Group\Admin\AdminGroup;
 // workspace
-use OCA\Workspace\Group\User\UserGroup;
+use OCA\Workspace\Db\SpaceMapper;
+use OCA\Workspace\Service\Group\UserGroup;
+use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
-// GroupFolders
 use OCP\IGroupManager;
 
 function exceptionHandler($exception) {
@@ -58,7 +58,7 @@ trait InactiveGroupfolders {
 		$pathes = array_map(fn ($node) => $node->getPath(), $folders);
 
 		$groupfolders = $this->folderManager->getAllFolders();
-		$folderIds = array_values(array_map(fn ($groupfolder) => $groupfolder['id'], $groupfolders));
+		$folderIds = array_values(array_map(fn ($groupfolder) => $groupfolder->id, $groupfolders));
 
 		$regex = '/.*[0-9]+/';
 		$folders = array_filter($pathes, fn ($path) => preg_match($regex, $path));
@@ -88,7 +88,8 @@ class WorkSpaceChecker {
 		private IRootFolder $rootFolder,
 	) {
 		$this->spaces = $spaceMapper->findAll();
-		$this->groupFolders = $folderManager->getAllFolders();
+		// Groupfolders returns FolderDefinitionWithMappings objects; the checks below read arrays.
+		$this->groupFolders = array_map(fn ($folder) => $folder->toArray(), $folderManager->getAllFolders());
 		$this->loadGroupFoldersGroups();
 		$this->loadGroups();
 	}
@@ -155,9 +156,9 @@ class WorkSpaceChecker {
 				if (!isset($this->groups[$gid])) {
 					echo '** Group ' . $gid . ' not found for groupfolder ' . $groupFolder['id'] . ' (' . $groupFolder['mount_point'] . ')' . PHP_EOL;
 				}
-				if (str_starts_with($gid, UserGroup::GID_PREFIX)) {
+				if (UserGroup::isWorkspaceUserGroupId($gid)) {
 					$hasUGroup = true;
-				} elseif (str_starts_with($gid, AdminGroup::GID_PREFIX)) {
+				} elseif (WorkspaceManagerGroup::isWorkspaceAdminGroupId($gid)) {
 					$hasGEGroup = true;
 				}
 			}
