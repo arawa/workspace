@@ -30,7 +30,6 @@ use OCA\Workspace\Controller\ConnectedGroupController;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Folder\RootFolder;
-use OCA\Workspace\Group\Admin\AdminGroup;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\Group\ConnectableGroupChecker;
@@ -75,7 +74,6 @@ class ConnectedGroupControllerTest extends TestCase {
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(RootFolder::class),
 			$this->groupManager,
-			$this->createMock(AdminGroup::class),
 			$this->createMock(AdminUserGroup::class),
 			$this->spaceMapper,
 			$this->spaceManager,
