@@ -71,9 +71,10 @@ class SpaceMapper extends QBMapper {
 	 * @param int|null $limit to limit the number of workspaces returned
 	 * @param string|null $name to filter the workspaces by name
 	 * @param string|null $uid to return only the workspaces this user manages (member of SPACE-GE-<id>)
+	 * @param int[]|null $ids to return the workspaces with these ids
 	 * @return Space[]
 	 */
-	public function findAll(?int $offset = null, ?int $limit = null, ?string $name = null, ?string $uid = null): array {
+	public function findAll(?int $offset = null, ?int $limit = null, ?string $name = null, ?string $uid = null, ?array $ids = null): array {
 		$offset = $offset ? $offset * $limit : $offset;
 
 		$qb = $this->db->getQueryBuilder();
@@ -111,6 +112,14 @@ class SpaceMapper extends QBMapper {
 				->setParameter('uid', $uid)
 			;
 
+		}
+
+		if ($ids !== null) {
+			$parameters = $qb->createNamedParameter($ids, $qb::PARAM_INT_ARRAY);
+			$qb
+				->orWhere(
+					$qb->expr()->in('ws.space_id', $parameters)
+				);
 		}
 
 		if ($name !== null) {
