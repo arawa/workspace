@@ -136,9 +136,9 @@
                         "type": "string"
                     },
                     "groups": {
-                        "type": "array",
-                        "items": {
-                            "type": "object"
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/GroupInfo"
                         }
                     },
                     "quota": {
@@ -155,7 +155,23 @@
                     "manage": {
                         "type": "array",
                         "items": {
-                            "type": "object"
+                            "type": "object",
+                            "required": [
+                                "type",
+                                "id",
+                                "displayname"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string"
+                                },
+                                "displayname": {
+                                    "type": "string"
+                                }
+                            }
                         }
                     },
                     "groupfolder_id": {
@@ -173,10 +189,203 @@
                         "format": "int64"
                     },
                     "added_groups": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/GroupInfo"
+                        }
+                    }
+                }
+            },
+            "SpaceCreated": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "id",
+                    "id_space",
+                    "folder_id",
+                    "color",
+                    "groups",
+                    "added_groups",
+                    "quota",
+                    "size",
+                    "acl",
+                    "manage",
+                    "usersCount"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "id_space": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "folder_id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "color": {
+                        "type": "string"
+                    },
+                    "groups": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/GroupInfo"
+                        }
+                    },
+                    "added_groups": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/GroupInfo"
+                        }
+                    },
+                    "quota": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "acl": {
+                        "type": "boolean"
+                    },
+                    "manage": {
                         "type": "array",
                         "items": {
-                            "type": "object"
+                            "type": "object",
+                            "required": [
+                                "type",
+                                "id",
+                                "displayname"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string"
+                                },
+                                "displayname": {
+                                    "type": "string"
+                                }
+                            }
                         }
+                    },
+                    "usersCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "SpaceDetails": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "color",
+                    "groupfolderId",
+                    "isOpen",
+                    "name",
+                    "quota",
+                    "size",
+                    "managers",
+                    "users",
+                    "usersCount",
+                    "currentUserIsSimpleUser",
+                    "groups",
+                    "added_groups"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "color": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "groupfolderId": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "isOpen": {
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "quota": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "size": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
+                    },
+                    "managers": {
+                        "type": "array",
+                        "nullable": true,
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "users": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/UserDefinition"
+                        }
+                    },
+                    "usersCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "currentUserIsSimpleUser": {
+                        "type": "boolean"
+                    },
+                    "groups": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/GroupInfo"
+                        }
+                    },
+                    "added_groups": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "$ref": "#/components/schemas/GroupInfo"
+                        }
+                    }
+                }
+            },
+            "SpaceEdit": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "color",
+                    "quota"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "color": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "quota": {
+                        "type": "integer",
+                        "format": "int64",
+                        "nullable": true
                     }
                 }
             },
@@ -311,7 +520,10 @@
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
                                                 "data": {
-                                                    "$ref": "#/components/schemas/Space"
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Space"
+                                                    }
                                                 }
                                             }
                                         }
@@ -417,7 +629,7 @@
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
                                                 "data": {
-                                                    "$ref": "#/components/schemas/Space"
+                                                    "$ref": "#/components/schemas/SpaceCreated"
                                                 }
                                             }
                                         }
@@ -576,7 +788,7 @@
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
                                                 "data": {
-                                                    "$ref": "#/components/schemas/Space"
+                                                    "$ref": "#/components/schemas/SpaceDetails"
                                                 }
                                             }
                                         }
@@ -712,7 +924,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Workspace returned",
+                        "description": "Edited fields returned, null for the fields left unchanged",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -732,7 +944,7 @@
                                                     "$ref": "#/components/schemas/OCSMeta"
                                                 },
                                                 "data": {
-                                                    "$ref": "#/components/schemas/Space"
+                                                    "$ref": "#/components/schemas/SpaceEdit"
                                                 }
                                             }
                                         }

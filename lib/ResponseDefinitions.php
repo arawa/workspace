@@ -36,16 +36,53 @@ namespace OCA\Workspace;
  * @psalm-type WorkspaceSpace = array{
  *		id: int,
  * 		mount_point: string,
- * 		groups: list<array{}>,
+ * 		groups: array<string, WorkspaceGroupInfo>,
  * 		quota: int,
  * 		size: int,
  * 		acl: bool,
- * 		manage: list<array{}>,
+ * 		manage: list<array{type: string, id: string, displayname: string}>,
  * 		groupfolder_id: int,
  * 		name: string,
  * 		color_code: string,
  * 		usersCount: int,
- * 		added_groups: list<array{}>
+ * 		added_groups: array<string, WorkspaceGroupInfo>
+ * }
+ *
+ * @psalm-type WorkspaceSpaceDetails = array{
+ *		id: ?int,
+ *		color: ?string,
+ *		groupfolderId: ?int,
+ *		isOpen: bool,
+ *		name: ?string,
+ *		quota: ?int,
+ *		size: ?int,
+ *		managers: ?list<string>,
+ *		users: array<string, WorkspaceUserDefinition>,
+ *		usersCount: int,
+ *		currentUserIsSimpleUser: bool,
+ *		groups: array<string, WorkspaceGroupInfo>,
+ *		added_groups: array<string, WorkspaceGroupInfo>
+ * }
+ *
+ * @psalm-type WorkspaceSpaceCreated = array{
+ *		name: string,
+ *		id: int,
+ *		id_space: int,
+ *		folder_id: int,
+ *		color: string,
+ *		groups: array<string, WorkspaceGroupInfo>,
+ *		added_groups: array<string, WorkspaceGroupInfo>,
+ *		quota: int,
+ *		size: ?int,
+ *		acl: bool,
+ *		manage: list<array{type: string, id: string, displayname: string}>,
+ *		usersCount: int
+ * }
+ *
+ * @psalm-type WorkspaceSpaceEdit = array{
+ *		name: ?string,
+ *		color: ?string,
+ *		quota: ?int
  * }
  *
  * @psalm-type WorkspaceGroupInfo = array{

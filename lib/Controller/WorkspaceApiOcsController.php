@@ -58,6 +58,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-import-type WorkspaceSpace from ResponseDefinitions
+ * @psalm-import-type WorkspaceSpaceDetails from ResponseDefinitions
+ * @psalm-import-type WorkspaceSpaceCreated from ResponseDefinitions
+ * @psalm-import-type WorkspaceSpaceEdit from ResponseDefinitions
  * @psalm-import-type WorkspaceFindGroups from ResponseDefinitions
  * @psalm-import-type WorkspaceConfirmationMessage from ResponseDefinitions
  * @psalm-import-type WorkspaceUsersList from ResponseDefinitions
@@ -87,7 +90,7 @@ class WorkspaceApiOcsController extends OCSController {
 	 * @param string|null $name Optional filter to return workspaces by name
 	 * @param int|null $offset Optional page number for pagination
 	 * @param int|null $limit Optional limit of workspaces per page
-	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpace, array{}>
+	 * @return DataResponse<Http::STATUS_OK, list<WorkspaceSpace>, array{}>
 	 *
 	 * 200: Successfully retrieved workspaces
 	 */
@@ -113,7 +116,7 @@ class WorkspaceApiOcsController extends OCSController {
 	 * Returns a workspace by its ID
 	 *
 	 * @param int $id Represents the ID of a workspace
-	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpace, array{}>
+	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpaceDetails, array{}>
 	 * @throws OCSNotFoundException when no workspace is associated with the given space ID
 	 * @throws OCSException for all unknown errors
 	 *
@@ -154,11 +157,11 @@ class WorkspaceApiOcsController extends OCSController {
 	 * @param string|null $name Optional - Workspace name.
 	 * @param string|null $color Optional - Workspace color, a `#` followed by 6 hexadecimal digits (example: #f91616). Shorter or longer codes are refused.
 	 * @param int|null $quota Optional - Workspace quota in bytes; e.g., 5368709120 for 5GB, or -3 for unlimited.
-	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpace, array{}>
+	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpaceEdit, array{}>
 	 * @throws OCSNotFoundException when no groupfolder is associated with the given space ID
 	 * @throws OCSException for all unknown errors
 	 *
-	 * 200: Workspace returned
+	 * 200: Edited fields returned, null for the fields left unchanged
 	 * 404: Workspace not found
 	 *
 	 */
@@ -240,7 +243,7 @@ class WorkspaceApiOcsController extends OCSController {
 	 * Create a new workspace
 	 *
 	 * @param string $name Workspace name
-	 * @return DataResponse<Http::STATUS_CREATED, WorkspaceSpace, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, null, array{}>|DataResponse<Http::STATUS_CONFLICT, null, array{}>
+	 * @return DataResponse<Http::STATUS_CREATED, WorkspaceSpaceCreated, array{}>|DataResponse<Http::STATUS_BAD_REQUEST, null, array{}>|DataResponse<Http::STATUS_CONFLICT, null, array{}>
 	 * @throws OCSException for all unknown errors
 	 *
 	 * 201: Workspace created successfully
