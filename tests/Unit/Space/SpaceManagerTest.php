@@ -30,6 +30,7 @@ use Mockery;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
+use OCA\Workspace\Exceptions\GroupFolderFunctionException;
 use OCA\Workspace\Exceptions\InvalidParamException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Exceptions\SpacenameExistException;
@@ -1035,9 +1036,9 @@ class SpaceManagerTest extends TestCase {
 		$folderDefinition = $this->createMock('OCA\GroupFolders\Folder\FolderWithMappingsAndCache');
 
 		$this->folderHelper
-			->expects($this->any())
-			->method('getFolder')
-			->willReturnOnConsecutiveCalls($folderDefinition)
+			->expects($this->once())
+			->method('getAllFoldersWithSize')
+			->willReturn([1 => $folderDefinition])
 		;
 
 		$folderDefinition
@@ -1177,6 +1178,58 @@ class SpaceManagerTest extends TestCase {
 		;
 
 		$this->assertEquals($expected, $actual);
+	}
+
+	public function testFindAllLogsAndKeepsTheWorkspaceWhenItsGroupfolderIsMissing(): void {
+		$workspace = [
+			'id' => 1,
+			'groupfolder_id' => 1,
+			'name' => 'Espace01',
+			'color_code' => '#46221f',
+		];
+
+		$this->workspaceService->method('getAll')->willReturn([$workspace]);
+		$this->folderHelper->method('getAllFoldersWithSize')->willReturn([]);
+
+		$this->logger
+			->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('Espace01'))
+		;
+
+		$actual = $this->spaceManager->findAll();
+
+		$this->assertEquals([array_merge($workspace, ['groups' => [], 'added_groups' => (object)[]])], $actual);
+	}
+
+	public function testFindAllFetchesTheGroupfoldersInOneCall(): void {
+		$this->workspaceService->method('getAll')->willReturn([
+			['id' => 1, 'groupfolder_id' => 1, 'name' => 'Espace01', 'color_code' => '#46221f'],
+			['id' => 2, 'groupfolder_id' => 2, 'name' => 'Espace02', 'color_code' => '#46221f'],
+		]);
+
+		$this->folderHelper
+			->expects($this->once())
+			->method('getAllFoldersWithSize')
+			->willReturn([])
+		;
+		$this->folderHelper->expects($this->never())->method('getFolder');
+
+		$this->spaceManager->findAll();
+	}
+
+	public function testFindAllLetTheGroupfolderFailureThrough(): void {
+		$this->workspaceService->method('getAll')->willReturn([
+			['id' => 1, 'groupfolder_id' => 1, 'name' => 'Espace01', 'color_code' => '#46221f'],
+		]);
+		$this->folderHelper
+			->method('getAllFoldersWithSize')
+			->willThrowException(new GroupFolderFunctionException('boom'))
+		;
+
+		$this->expectException(GroupFolderFunctionException::class);
+
+		$this->spaceManager->findAll();
 	}
 
 	public function testFindAddedGroupIdsKeepsOnlyTheAttachedNextcloudGroups(): void {

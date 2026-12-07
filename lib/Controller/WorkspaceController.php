@@ -174,11 +174,12 @@ class WorkspaceController extends Controller {
 		}
 
 		$spaces = [];
+
+		// Same batching as SpaceManager::findAll() (see there for why).
+		$foldersById = $this->folderHelper->getAllFoldersWithSize();
+
 		foreach ($workspaces as $workspace) {
-			$folderInfo = $this->folderHelper->getFolder(
-				$workspace['groupfolder_id'],
-				$this->rootFolder->getRootFolderStorageId()
-			);
+			$folderInfo = $foldersById[$workspace['groupfolder_id']] ?? null;
 
 			if ($folderInfo === null) {
 				$this->logger->warning("The groupfolder associated with {$workspace['name']} does not seem to exist.");
