@@ -32,6 +32,7 @@ use OCA\Workspace\Exceptions\Notifications\UserDoesntExistException;
 use OCA\Workspace\Files\Csv\CheckMimeType;
 use OCA\Workspace\Files\Csv\ImportUsers\HeaderValidator;
 use OCA\Workspace\Files\Csv\ImportUsers\Parser;
+use OCA\Workspace\Files\Csv\ImportUsers\UsersMerger;
 use OCA\Workspace\Files\Csv\ImportUsers\Values;
 use OCA\Workspace\Files\Csv\ImportUsers\ValuesValidator;
 use OCA\Workspace\Files\Csv\SeparatorDetector;
@@ -71,6 +72,7 @@ class FileCSVController extends Controller {
 		private IRootFolder $rootFolder,
 		private ValuesValidator $valuesValidator,
 		private CsvImportErrorService $csvImportError,
+		private UsersMerger $usersMerger,
 	) {
 		parent::__construct($appName, $request);
 		$this->currentUser = $userSession->getUser();
@@ -140,7 +142,7 @@ class FileCSVController extends Controller {
 
 			$usersBadRole = array_filter(
 				$names,
-				fn ($user) => !in_array($user->role, Values::ROLES)
+				fn ($user) => !in_array(strtolower($user->role), Values::ROLES)
 			);
 
 			$message = 'Only the following values are allowed: <b>%1$s</b><br><br>'
@@ -165,10 +167,10 @@ class FileCSVController extends Controller {
 			);
 		}
 
-		return array_map(
-			fn ($user) => $this->userFormatter->formatUser($users[$user->uid], $space, $user->role),
-			$names
-		);
+		return array_values(array_map(
+			fn ($entry) => $this->userFormatter->formatUser($entry['user'], $space, $entry['role']),
+			$this->usersMerger->merge($names, $users)
+		));
 	}
 
 	/**

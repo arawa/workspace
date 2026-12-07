@@ -12,7 +12,7 @@ class ValuesValidator {
 		$csvReader = new CsvReader($file);
 		$index = HeaderExtractor::getHeaderName($csvReader->headers, Header::ROLE);
 		foreach ($csvReader->read() as $data) {
-			$role = strtolower($data[$index]);
+			$role = strtolower(Values::clean($data[$index]));
 
 			if (!in_array($role, Values::ROLES)) {
 				return false;
