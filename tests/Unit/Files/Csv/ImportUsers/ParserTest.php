@@ -33,7 +33,11 @@ class ParserTest extends TestCase {
 		$this->assertTrue((new ValuesValidator())->validateRoles(new FileUploader($this->path)));
 	}
 
-	public function testCleanKeepsANonUtf8ValueReadable(): void {
-		$this->assertSame("Lef\xe8vre", Values::clean("Lef\xe8vre "));
+	public function testCleanConvertsAWindows1252Value(): void {
+		$this->assertSame('Lefèvre', Values::clean("Lef\xe8vre\xa0"));
+	}
+
+	public function testCleanKeepsCharactersInsideTheValue(): void {
+		$this->assertSame("ali\tce", Values::clean("\u{200B} ali\tce\t"));
 	}
 }
