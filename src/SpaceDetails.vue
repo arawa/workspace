@@ -21,7 +21,7 @@
 -->
 
 <template>
-	<div v-if="!$store.state.loadingUsersWaiting">
+	<div v-if="!$store.state.loadingUsersWaiting && space">
 		<div class="header">
 			<div class="space-name">
 				<div class="space-color-picker color-dot"
@@ -126,6 +126,7 @@
 			@close="toggleShowConnectedGroups" />
 		<RemoveSpace v-if="showDelWorkspaceModal"
 			:spaceName="title"
+			:deleting="deleting"
 			@close="toggleShowDelWorkspaceModal"
 			@handle-cancel="toggleShowDelWorkspaceModal"
 			@handle-delete="deleteSpace" />
@@ -145,7 +146,6 @@ import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 import SelectConnectedGroups from './SelectConnectedGroups.vue'
 import RemoveSpace from './RemoveSpace.vue'
 import UserTable from './UserTable.vue'
-import { removeWorkspace } from './services/spaceService.js'
 import AddUsersTabs from './AddUsersTabs.vue'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
@@ -182,6 +182,7 @@ export default {
 			createGroup: false, // true to display 'Create Group' ActionInput
 			showSelectUsersModal: false, // true to display user selection Modal windows
 			showDelWorkspaceModal: false,
+			deleting: false,
 			showSelectConnectedGroups: false,
 			showEditWorkspaceModal: false,
 			isESR: false,
@@ -220,6 +221,10 @@ export default {
 	},
 	beforeUpdate() {
 		this.space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
+		// The space leaves the store a moment before the route changes
+		if (!this.space) {
+			return
+		}
 		if (Object.keys(this.space.users).length === 0) {
 			this.$store.dispatch('loadUsers', { space: this.space })
 		} else {
@@ -234,20 +239,15 @@ export default {
 	},
 	methods: {
 		// Deletes a space
-		deleteSpace() {
+		async deleteSpace() {
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-			removeWorkspace(space.id)
-				.then(resp => {
-					if (resp.http.statuscode === 200) {
-						this.$store.dispatch('removeSpace', {
-							space,
-						})
-						this.$store.dispatch('decrementCountWorkspaces')
-						this.$store.dispatch('decrementCountTotalWorkspaces')
-						this.$store.dispatch('decrementCountTotalWorkspacesByQuery')
-						this.$router.push({ name: 'space.table' })
-					}
-				})
+			this.deleting = true
+			const deleted = await this.$store.dispatch('deleteWorkspace', { space })
+			this.deleting = false
+			this.showDelWorkspaceModal = false
+			if (deleted) {
+				this.$router.push({ name: 'space.table' })
+			}
 		},
 		onNewGroup(e) {
 			// Hides ActionInput
