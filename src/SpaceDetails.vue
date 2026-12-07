@@ -115,6 +115,7 @@
 			@close="toggleShowConnectedGroups" />
 		<RemoveSpace v-if="showDelWorkspaceModal"
 			:space-name="title"
+			:deleting="deleting"
 			@close="toggleShowDelWorkspaceModal"
 			@handle-cancel="toggleShowDelWorkspaceModal"
 			@handle-delete="deleteSpace" />
@@ -172,6 +173,7 @@ export default {
 			createGroup: false, // true to display 'Create Group' ActionInput
 			showSelectUsersModal: false, // true to display user selection Modal windows
 			showDelWorkspaceModal: false,
+			deleting: false,
 			showSelectConnectedGroups: false,
 			showEditWorkspaceModal: false,
 			isESR: false,
@@ -230,8 +232,11 @@ export default {
 		// Deletes a space
 		async deleteSpace() {
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
+			this.deleting = true
+			const deleted = await this.$store.dispatch('deleteWorkspace', { space })
+			this.deleting = false
 			this.showDelWorkspaceModal = false
-			if (await this.$store.dispatch('deleteWorkspace', { space })) {
+			if (deleted) {
 				this.$router.push({ name: 'space.table' })
 			}
 		},

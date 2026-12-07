@@ -83,9 +83,8 @@
 							</VueLazyComponent>
 						</td>
 						<td v-if="$root.$data.isUserGeneralAdmin"
-							class="workspace-td"
-							@click.stop>
-							<NcActions>
+							class="workspace-td">
+							<NcActions @click.stop>
 								<NcActionButton
 									:close-after-click="true"
 									@click="editedSpace = space">
@@ -122,6 +121,7 @@
 			@close="editedSpace = null" />
 		<RemoveSpace v-if="deletedSpace"
 			:space-name="deletedSpace.name"
+			:deleting="deleting"
 			@close="deletedSpace = null"
 			@handle-cancel="deletedSpace = null"
 			@handle-delete="deleteSpace" />
@@ -165,6 +165,7 @@ export default {
 			mdiPencil,
 			editedSpace: null,
 			deletedSpace: null,
+			deleting: false,
 		}
 	},
 	computed: {
@@ -184,9 +185,10 @@ export default {
 	},
 	methods: {
 		async deleteSpace() {
-			const space = this.deletedSpace
+			this.deleting = true
+			await this.$store.dispatch('deleteWorkspace', { space: this.deletedSpace })
+			this.deleting = false
 			this.deletedSpace = null
-			await this.$store.dispatch('deleteWorkspace', { space })
 		},
 		getQuota(quota) {
 			return this.$store.getters.convertQuotaForFrontend(quota)
