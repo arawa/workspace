@@ -78,7 +78,7 @@
     "ramda": "^0.32.0",
     "vue": "^3.5.29",
     "vue-material-design-icons": "^5.2.0",
-    "vue-router": "^5.3.1",
+    "vue-router": "^5.6.1",
     "vuex": "^4.1.0"
   },
   "optionalDependencies": {
