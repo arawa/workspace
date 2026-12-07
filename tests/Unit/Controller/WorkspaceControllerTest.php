@@ -155,19 +155,25 @@ class WorkspaceControllerTest extends TestCase {
 	 * the workspace name so the response content can be checked.
 	 */
 	private function mockExistingGroupfolders(): void {
-		$this->folderHelper
-			->expects($this->any())
-			->method('getFolder')
-			->willReturnCallback(function (int $folderId, int $rootStorageId) {
-				$folderDefinition = $this->createMock('OCA\GroupFolders\Folder\FolderWithMappingsAndCache');
-				$folderDefinition
-					->expects($this->any())
-					->method('toArray')
-					->willReturn($this->groupfolder($folderId))
-				;
+		$folders = [];
+		foreach ([1, 2, 3] as $id) {
+			$folderDefinition = $this->createMock('OCA\GroupFolders\Folder\FolderWithMappingsAndCache');
+			$folderDefinition
+				->expects($this->any())
+				->method('toArray')
+				->willReturn($this->groupfolder($id))
+			;
+			$folders[$id] = $folderDefinition;
+		}
 
-				return $folderDefinition;
-			})
+		$this->folderHelper
+			->expects($this->once())
+			->method('getAllFoldersWithSize')
+			->willReturn($folders)
+		;
+		$this->folderHelper
+			->expects($this->never())
+			->method('getFolder')
 		;
 
 		$this->workspaceFormatter
@@ -346,9 +352,9 @@ class WorkspaceControllerTest extends TestCase {
 		;
 
 		$this->folderHelper
-			->expects($this->exactly(2))
-			->method('getFolder')
-			->willReturnCallback(fn (int $folderId, int $rootStorageId) => $folderId === 1 ? null : $folderDefinition)
+			->expects($this->once())
+			->method('getAllFoldersWithSize')
+			->willReturn([2 => $folderDefinition])
 		;
 
 		$this->logger
@@ -393,9 +399,8 @@ class WorkspaceControllerTest extends TestCase {
 
 		$this->folderHelper
 			->expects($this->once())
-			->method('getFolder')
-			->with(1, self::ROOT_STORAGE_ID)
-			->willThrowException(new GroupFolderFunctionException('Cannot use the getFolder function from FolderManager.'))
+			->method('getAllFoldersWithSize')
+			->willThrowException(new GroupFolderFunctionException('Cannot use the getAllFoldersWithSize function from FolderManager.'))
 		;
 
 		$this->workspaceFormatter
@@ -404,7 +409,7 @@ class WorkspaceControllerTest extends TestCase {
 		;
 
 		$this->expectException(GroupFolderFunctionException::class);
-		$this->expectExceptionMessage('Cannot use the getFolder function from FolderManager.');
+		$this->expectExceptionMessage('Cannot use the getAllFoldersWithSize function from FolderManager.');
 
 		$this->controller->findAll();
 	}
