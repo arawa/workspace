@@ -9,6 +9,7 @@ OC.L10N.register(
     "Settings" : "Astellungen",
     "Add" : "Dobäisetzen",
     "Quota" : "Quota",
+    "Actions" : "Aktiounen",
     "Users" : "Benotzer",
     "Role" : "Roll",
     "Groups" : "Gruppen",

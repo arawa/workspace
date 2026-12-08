@@ -62,6 +62,7 @@ OC.L10N.register(
     "Workspace name" : "Darbo erdvės pavadinimas",
     "Quota" : "Kvota",
     "Workspace Managers" : "Darbo erdvių vadovai",
+    "Actions" : "Veiksmai",
     "{totalAccount} workspaces" : "{totalAccount} darbo erdvės",
     "No workspaces found" : "Darbo erdvių nerasta",
     "You have not yet created any workspace" : "Jūs dar nesukūrėte jokios darbo erdvės",

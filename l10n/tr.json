@@ -62,6 +62,7 @@
     "Workspace name" : "Çalışma alanı adı",
     "Quota" : "Kota",
     "Workspace Managers" : "Çalışma alanı yöneticileri",
+    "Actions" : "İşlemler",
     "{totalAccount} workspaces" : "{totalAccount} çalışma alanı",
     "No workspaces found" : "Herhangi bir çalışma alanı bulunamadı",
     "You have not yet created any workspace" : "Henüz bir çalışma alanı oluşturmamışsınız",

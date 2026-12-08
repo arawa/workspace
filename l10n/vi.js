@@ -15,6 +15,7 @@ OC.L10N.register(
     "Add" : "Thêm",
     "No users" : "Không có người dùng",
     "Quota" : "Hạn ngạch",
+    "Actions" : "Hành động",
     "Users" : "Người dùng",
     "Role" : "Vai trò",
     "Groups" : "Nhóm",

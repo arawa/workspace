@@ -63,6 +63,7 @@ OC.L10N.register(
     "Workspace name" : "Munkaterület neve",
     "Quota" : "Kvóta",
     "Workspace Managers" : "Munkaterület-kezelők",
+    "Actions" : "Műveletek",
     "{totalAccount} workspaces" : "{totalAccount} munkaterület",
     "No workspaces found" : "Nem találhatók munkaterületek",
     "You have not yet created any workspace" : "Még nem hozott létre egyetlen munkaterületet sem",

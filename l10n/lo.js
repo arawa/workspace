@@ -41,6 +41,7 @@ OC.L10N.register(
     "Added groups" : "ກຸ່ມທີ່ເພີ່ມເຂົ້າມາ",
     "Workspace name" : "ຊື່ພື້ນທີ່ວຽກ",
     "Quota" : "ໂຄຕ້າ",
+    "Actions" : "ການດຳເນີນການ",
     "You have not yet created any workspace" : "ທ່ານຍັງບໍ່ໄດ້ສ້າງພື້ນທີ່ວຽກໃດໆ",
     "WM" : "WM",
     "remove users from selection" : "ເອົາຜູ້ໃຊ້ອອກຈາກລາຍການທີ່ເລືອກ",

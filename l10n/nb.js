@@ -18,6 +18,7 @@ OC.L10N.register(
     "Add" : "Legg til",
     "No users" : "Ingen brukere",
     "Quota" : "Kvote",
+    "Actions" : "Handlinger",
     "Users" : "Brukere",
     "Role" : "Rolle",
     "Groups" : "Grupper",

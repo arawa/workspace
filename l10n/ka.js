@@ -16,6 +16,7 @@ OC.L10N.register(
     "Add" : "დამატება",
     "No users" : "No users",
     "Quota" : "Quota",
+    "Actions" : "Actions",
     "Users" : "Users",
     "Role" : "Role",
     "Groups" : "Groups",

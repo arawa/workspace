@@ -57,6 +57,7 @@
     "Workspace name" : "Nombre del espacio de trabajo",
     "Quota" : "Cuota",
     "Workspace Managers" : "Administradores del espacio de trabajo",
+    "Actions" : "Acciones",
     "{totalAccount} workspaces" : "{totalAccount} en los espacios de trabajo",
     "No workspaces found" : "No hay espacios de trabajo encontrados",
     "You have not yet created any workspace" : "Aún no has creado ningún espacio de trabajo",

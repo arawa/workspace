@@ -14,6 +14,7 @@ OC.L10N.register(
     "Network error" : "Errore de rete",
     "Add" : "Agiunghe",
     "Quota" : "Cuota",
+    "Actions" : "Atziones",
     "Users" : "Utentes",
     "Groups" : "Grupos",
     "View profile" : "Ammustra su profilu",

@@ -9,6 +9,7 @@ OC.L10N.register(
     "Error" : "ข้อผิดพลาด",
     "Settings" : "การตั้งค่า",
     "Quota" : "โควต้า",
+    "Actions" : "การกระทำ",
     "Users" : "ผู้ใช้",
     "Groups" : "กลุ่ม",
     "Appearance" : "ลักษณะที่ปรากฏ",
