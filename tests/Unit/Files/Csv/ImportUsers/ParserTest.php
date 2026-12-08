@@ -49,6 +49,15 @@ class ParserTest extends TestCase {
 		$this->assertSame('wm', $rows[1]->role);
 	}
 
+	public function testReadsALineLongerThan1000Bytes(): void {
+		file_put_contents($this->path, "user,role\nalice,u," . str_repeat('comment,', 200) . "\n");
+
+		$rows = (new Parser())->parser(new FileUploader($this->path));
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('alice', $rows[0]->uid);
+	}
+
 	public function testAcceptsRowsShorterThanTheHeader(): void {
 		file_put_contents($this->path, "user,role,comment\nalice,u\n");
 
