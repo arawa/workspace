@@ -17,7 +17,7 @@ class CsvReader {
 		$handle = $file->open();
 		$headers = fgetcsv($handle, LineLength::UNLIMITED, Separator::COMMA);
 		$this->headers = array_map(function ($header) {
-			return preg_replace('/[\x00-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', '', trim($header));
+			return strtolower(preg_replace('/[\x00-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', '', trim($header)));
 		}, $headers);
 		$file->close();
 	}
