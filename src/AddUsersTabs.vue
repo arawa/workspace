@@ -79,7 +79,7 @@
 			</div>
 			<div v-else>
 				<UserCard v-for="user in allSelectedUsers"
-					:key="user.name"
+					:key="user.uid"
 					class="user-entry"
 					:class="$store.getters.isMember($route.params.space, user) || !$route.params.slug ? '' : 'user-not-member'"
 					:user="user"
@@ -346,13 +346,13 @@ export default {
 		// Removes a user from the batch
 		removeUserFromBatch(user) {
 			this.allSelectedUsers = this.allSelectedUsers.filter((u) => {
-				return u.name !== user.name
+				return u.uid !== user.uid
 			})
 		},
 		// Changes the role of a user
 		toggleUserRole(user) {
 			this.allSelectedUsers = this.allSelectedUsers.map(u => {
-				if (u.name === user.name) {
+				if (u.uid === user.uid) {
 					u.role = u.role === 'user' ? 'wm' : 'user'
 					return u
 				} else {
