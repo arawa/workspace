@@ -9,6 +9,7 @@ OC.L10N.register(
     "Network error" : "Netverks feil",
     "Add" : "Legg til",
     "Quota" : "Kvote",
+    "Actions" : "Handlingar",
     "Users" : "Brukarare",
     "Role" : "Rolle",
     "Groups" : "Grupper",

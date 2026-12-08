@@ -18,6 +18,7 @@ OC.L10N.register(
     "Add" : "追加",
     "No users" : "No users",
     "Quota" : "クオータ",
+    "Actions" : "アクション",
     "Users" : "ユーザ",
     "Role" : "ロール",
     "Groups" : "グループ",

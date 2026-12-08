@@ -9,6 +9,7 @@ OC.L10N.register(
     "Settings" : "პარამეტრები",
     "Network error" : "ქსელის შეცდომა",
     "Quota" : "ქვოტა",
+    "Actions" : "მოქმედებები",
     "Users" : "მომხმარებლები",
     "Groups" : "ჯგუფები",
     "Save" : "შენახვა",

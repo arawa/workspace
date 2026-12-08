@@ -17,6 +17,7 @@ OC.L10N.register(
     "Add" : "Додади",
     "No users" : "Нема корисници",
     "Quota" : "Квота",
+    "Actions" : "Акции",
     "Users" : "Корисници",
     "Role" : "Улога",
     "Groups" : "Групи",

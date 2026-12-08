@@ -67,6 +67,7 @@ OC.L10N.register(
     "Workspace name" : "Имя рабочего пространства",
     "Quota" : "Квота",
     "Workspace Managers" : "Менеджеры рабочего пространства",
+    "Actions" : "Действия",
     "{totalAccount} workspaces" : "Рабочих пространств: {totalAccount}",
     "No workspaces found" : "Рабочие пространства не найдены",
     "You have not yet created any workspace" : "Вы ещё не создали ни одного рабочего пространства",

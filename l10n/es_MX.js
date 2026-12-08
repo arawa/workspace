@@ -14,6 +14,7 @@ OC.L10N.register(
     "Add" : "Añadir",
     "No users" : "Sin usuarios",
     "Quota" : "Cuota",
+    "Actions" : "Acciones",
     "Users" : " Usuarios",
     "Role" : "Cargo",
     "Groups" : "Grupos",

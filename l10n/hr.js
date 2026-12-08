@@ -17,6 +17,7 @@ OC.L10N.register(
     "Network error" : "Pogreška mreže",
     "Add" : "Dodaj",
     "Quota" : "Kvota",
+    "Actions" : "Radnje",
     "Users" : "Korisnici",
     "Role" : "Uloga",
     "Groups" : "Grupe",

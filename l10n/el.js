@@ -60,6 +60,7 @@ OC.L10N.register(
     "Workspace name" : "Όνομα χώρου εργασίας",
     "Quota" : "Χωρητικότητα",
     "Workspace Managers" : "Διαχειριστές χώρου εργασίας",
+    "Actions" : "Ενέργειες",
     "{totalAccount} workspaces" : "{totalAccount} χώροι εργασίας",
     "No workspaces found" : "Δεν βρέθηκαν χώροι εργασίας",
     "You have not yet created any workspace" : "Δεν έχετε δημιουργήσει ακόμη κανέναν χώρο εργασίας",

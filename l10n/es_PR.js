@@ -10,6 +10,7 @@ OC.L10N.register(
     "Network error" : "Error en la red",
     "Add" : "Guardar",
     "Quota" : "Cuota",
+    "Actions" : "Acciones",
     "Users" : "Usuarios",
     "Groups" : "Grupos",
     "Save" : "Guardar",

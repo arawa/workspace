@@ -54,6 +54,7 @@ OC.L10N.register(
     "Workspace name" : "خىزمەت بوشلۇقى نامى",
     "Quota" : "چەك",
     "Workspace Managers" : "خىزمەت بوشلۇقى باشقۇرغۇچىلار",
+    "Actions" : "ھەرىكەتلەر",
     "{totalAccount} workspaces" : "{totalAccount} خىزمەت بوشلۇقى",
     "You have not yet created any workspace" : "سىز تېخى ھېچقانداق خىزمەت بوشلۇقى قۇرمىدىڭىز",
     "Set user as Workspace Manager" : "ئىشلەتكۈچىنى خىزمەت بوشلۇقى باشلىقى قىل",

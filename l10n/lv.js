@@ -17,6 +17,7 @@ OC.L10N.register(
     "Network error" : "Datu tīkla kļūda",
     "Add" : "Pievienot",
     "Quota" : "Kvota",
+    "Actions" : "Darbības",
     "Users" : "Lietotāji",
     "Role" : "Loma",
     "Groups" : "Grupas",

@@ -10,6 +10,7 @@ OC.L10N.register(
     "Network error" : "Error ne rrjet",
     "Add" : "Shto ",
     "Quota" : "Kuota",
+    "Actions" : "Veprimet",
     "Users" : "Përdoruesit",
     "Groups" : "Grupet",
     "Appearance" : "Pamja",

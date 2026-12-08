@@ -8,6 +8,7 @@ OC.L10N.register(
     "Error" : "Error",
     "Settings" : "Configurationes",
     "Quota" : "Quota",
+    "Actions" : "Actiones",
     "Users" : "Usatores",
     "Groups" : "Gruppos",
     "Save" : "Salveguardar"

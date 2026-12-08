@@ -18,6 +18,7 @@ OC.L10N.register(
     "Add" : "Dodaj",
     "No users" : "Ni uporabnikov",
     "Quota" : "Količinska omejitev",
+    "Actions" : "Dejanja",
     "Role" : "Vloga",
     "Groups" : "Skupine",
     "View profile" : "Pokaži profil",

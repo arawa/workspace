@@ -49,6 +49,7 @@ OC.L10N.register(
     "Added groups" : "Grupos agregados",
     "Workspace name" : "Nombre del espacio de trabajo",
     "Quota" : "Cuota",
+    "Actions" : "Acciones",
     "You have not yet created any workspace" : "Aún no has creado ningún espacio de trabajo",
     "Set user as Workspace Manager" : "Establecer usuario como Administrador del espacio",
     "WM" : "WM",

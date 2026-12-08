@@ -36,6 +36,7 @@ OC.L10N.register(
     "Network error" : "Hitilafu ya mtandao",
     "Add" : "Ongeza",
     "Quota" : "Kiasi",
+    "Actions" : "Matendo",
     "Users" : "Watumiaji",
     "Role" : "Role",
     "Groups" : "Makundi",
