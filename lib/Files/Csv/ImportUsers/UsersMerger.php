@@ -3,6 +3,7 @@
 namespace OCA\Workspace\Files\Csv\ImportUsers;
 
 use OCA\Workspace\Exceptions\Notifications\InvalidCsvFormatException;
+use OCA\Workspace\Roles;
 use OCA\Workspace\Users\Formatter\UserImportedFormatter;
 use OCP\IL10N;
 use OCP\IUser;
@@ -36,7 +37,7 @@ class UsersMerger {
 
 			if (!isset($merged[$uid])) {
 				$merged[$uid] = ['user' => $user, 'role' => $role];
-			} elseif (($merged[$uid]['role'] === 'wm') !== ($role === 'wm')) {
+			} elseif (($merged[$uid]['role'] === Roles::Admin) !== ($role === Roles::Admin)) {
 				$conflicts[$uid] = $uid;
 			}
 		}

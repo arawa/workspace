@@ -34,7 +34,6 @@ use OCA\Workspace\Files\Csv\ImportUsers\HeaderValidator;
 use OCA\Workspace\Files\Csv\ImportUsers\Parser;
 use OCA\Workspace\Files\Csv\ImportUsers\UsersMerger;
 use OCA\Workspace\Files\Csv\ImportUsers\Values;
-use OCA\Workspace\Files\Csv\ImportUsers\ValuesValidator;
 use OCA\Workspace\Files\Csv\SeparatorDetector;
 use OCA\Workspace\Files\Csv\StructureValidator;
 use OCA\Workspace\Files\FileInterface;
@@ -70,7 +69,6 @@ class FileCSVController extends Controller {
 		private SpaceManager $spaceManager,
 		private IL10N $translate,
 		private IRootFolder $rootFolder,
-		private ValuesValidator $valuesValidator,
 		private CsvImportErrorService $csvImportError,
 		private UsersMerger $usersMerger,
 	) {
@@ -138,13 +136,12 @@ class FileCSVController extends Controller {
 			);
 		}
 
-		if (!$this->valuesValidator->validateRoles($file)) {
+		$usersBadRole = array_filter(
+			$names,
+			fn ($user) => !in_array(strtolower($user->role), Values::ROLES)
+		);
 
-			$usersBadRole = array_filter(
-				$names,
-				fn ($user) => !in_array(strtolower($user->role), Values::ROLES)
-			);
-
+		if ($usersBadRole !== []) {
 			$message = 'Only the following values are allowed: <b>%1$s</b><br><br>'
 			. '- "wm": to define the user as a workspace manager.<br>'
 			. '- "u" or "user": to define the user as a simple user.<br><br>'

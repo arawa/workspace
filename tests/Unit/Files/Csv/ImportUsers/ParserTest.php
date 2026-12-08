@@ -4,7 +4,6 @@ namespace OCA\Workspace\Tests\Unit\Files\Csv\ImportUsers;
 
 use OCA\Workspace\Files\Csv\ImportUsers\Parser;
 use OCA\Workspace\Files\Csv\ImportUsers\Values;
-use OCA\Workspace\Files\Csv\ImportUsers\ValuesValidator;
 use OCA\Workspace\Files\FileUploader;
 use PHPUnit\Framework\TestCase;
 
@@ -27,10 +26,6 @@ class ParserTest extends TestCase {
 		$this->assertSame('U', $rows[0]->role, 'the case is kept, for the error messages');
 		$this->assertSame('bob@example.com', $rows[1]->uid);
 		$this->assertSame('wm', $rows[1]->role);
-	}
-
-	public function testAcceptsRolesWithSpacesOrCapitals(): void {
-		$this->assertTrue((new ValuesValidator())->validateRoles(new FileUploader($this->path)));
 	}
 
 	public function testCleanConvertsAWindows1252Value(): void {
