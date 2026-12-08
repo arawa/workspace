@@ -60,6 +60,6 @@ abstract class CsvAbstract {
 	 * @param resource $stream
 	 */
 	protected function next($stream): array|false {
-		return fgetcsv($stream, 1000, ',');
+		return fgetcsv($stream, null, ',');
 	}
 }
