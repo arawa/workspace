@@ -60,7 +60,7 @@
     "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
     "sass": "^1.108.2",
-    "vite": "^7.3.7",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {
