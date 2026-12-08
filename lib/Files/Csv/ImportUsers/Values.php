@@ -30,6 +30,7 @@ class Values {
 	 */
 	public static function clean(string $value): string {
 		// Excel saves CSV files in Windows-1252 by default.
+		// shortcut: the encoding is guessed per value, so a Windows-1252 value whose bytes form valid UTF-8 ("Ã©") is read as UTF-8; detect it once per file in CsvReader if mixed readings show up.
 		if (!mb_check_encoding($value, 'UTF-8')) {
 			$value = mb_convert_encoding($value, 'UTF-8', 'Windows-1252');
 		}

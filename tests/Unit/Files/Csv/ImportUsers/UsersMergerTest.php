@@ -31,7 +31,7 @@ class UsersMergerTest extends TestCase {
 		);
 
 		$this->assertSame(['alice', '8f2a1c3e-uuid'], array_keys($merged));
-		$this->assertSame('u', $merged['alice']['role']);
+		$this->assertSame('user', $merged['alice']['role'], '"u" is sent as "user", the only user role the front end knows');
 		$this->assertSame('wm', $merged['8f2a1c3e-uuid']['role']);
 	}
 
