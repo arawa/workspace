@@ -15,7 +15,7 @@ class CsvReader {
 		private BasicStreamInterface $file,
 	) {
 		$handle = $file->open();
-		$headers = fgetcsv($handle, null, Separator::COMMA);
+		$headers = fgetcsv($handle, LineLength::UNLIMITED, Separator::COMMA);
 		$this->headers = array_map(function ($header) {
 			return preg_replace('/[\x00-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', '', trim($header));
 		}, $headers);
@@ -39,11 +39,11 @@ class CsvReader {
 
 	public function read(): \Generator {
 		$handle = $this->file->open();
-		fgetcsv($handle, null, Separator::COMMA);
+		fgetcsv($handle, LineLength::UNLIMITED, Separator::COMMA);
 		$nbHeaders = count($this->headers);
 
 		try {
-			while (($data = fgetcsv($handle, null, Separator::COMMA)) !== false) {
+			while (($data = fgetcsv($handle, LineLength::UNLIMITED, Separator::COMMA)) !== false) {
 				if (self::isBlank($data)) {
 					continue;
 				}
