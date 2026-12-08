@@ -18,7 +18,7 @@ class HeaderValidatorTest extends TestCase {
 	}
 
 	public function testAcceptsHeadersWithCapitalsAndSpaces(): void {
-		file_put_contents($this->path, "\u{FEFF}User ,ROLE\u{200B}\nalice,u\n");
+		file_put_contents($this->path, "\u{FEFF} User \u{200B},ROLE\u{00A0}\nalice,u\n");
 
 		$this->assertTrue((new HeaderValidator())->validate(new FileUploader($this->path)));
 	}
