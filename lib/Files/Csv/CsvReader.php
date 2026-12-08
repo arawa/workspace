@@ -21,12 +21,24 @@ class CsvReader {
 		$file->close();
 	}
 
+	/**
+	 * A blank row is an empty line ([null]), spaces only, or only commas (",,")
+	 * as spreadsheets export trailing rows.
+	 */
+	public static function isBlank(array $row): bool {
+		return trim(implode('', $row)) === '';
+	}
+
 	public function read(): \Generator {
 		$handle = $this->file->open();
 		fgetcsv($handle, 1000, Separator::COMMA);
 
 		try {
 			while (($data = fgetcsv($handle, 1000, Separator::COMMA)) !== false) {
+				if (self::isBlank($data)) {
+					continue;
+				}
+
 				yield array_combine($this->headers, $data);
 			}
 		} catch (\Exception $reason) {
