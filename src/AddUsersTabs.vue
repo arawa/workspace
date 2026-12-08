@@ -79,7 +79,7 @@
 			</div>
 			<div v-else>
 				<UserCard v-for="user in allSelectedUsers"
-					:key="user.name"
+					:key="user.uid"
 					class="user-entry"
 					:class="$store.getters.isMember($route.params.space, user) || !$route.params.slug ? '' : 'user-not-member'"
 					:user="user"
