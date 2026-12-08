@@ -27,7 +27,14 @@ class CsvReader {
 	 * only, or only commas (",,") as spreadsheets export trailing rows.
 	 */
 	public static function isBlank(array $row): bool {
-		return Values::clean(implode('', $row)) === '';
+		// Each cell is cleaned alone: its encoding is guessed per value.
+		foreach ($row as $cell) {
+			if (Values::clean((string)$cell) !== '') {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	public function read(): \Generator {
