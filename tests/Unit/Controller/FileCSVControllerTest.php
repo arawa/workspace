@@ -81,7 +81,7 @@ class FileCSVControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(
-			[['uid' => 'alice', 'role' => 'u'], ['uid' => 'bob', 'role' => 'wm']],
+			[['uid' => 'alice', 'role' => 'user'], ['uid' => 'bob', 'role' => 'wm']],
 			$response->getData()
 		);
 	}
