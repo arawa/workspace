@@ -37,6 +37,27 @@ class ParserTest extends TestCase {
 		$this->assertSame('alice', $rows[0]->uid);
 	}
 
+	public function testIgnoresExtraFields(): void {
+		file_put_contents($this->path, "user,role\nalice,u,\nbob,wm,extra,more\n");
+
+		$rows = (new Parser())->parser(new FileUploader($this->path));
+
+		$this->assertCount(2, $rows);
+		$this->assertSame('alice', $rows[0]->uid);
+		$this->assertSame('u', $rows[0]->role);
+		$this->assertSame('bob', $rows[1]->uid);
+		$this->assertSame('wm', $rows[1]->role);
+	}
+
+	public function testAcceptsRowsShorterThanTheHeader(): void {
+		file_put_contents($this->path, "user,role,comment\nalice,u\n");
+
+		$rows = (new Parser())->parser(new FileUploader($this->path));
+
+		$this->assertSame('alice', $rows[0]->uid);
+		$this->assertSame('u', $rows[0]->role);
+	}
+
 	public function testCleanConvertsAWindows1252Value(): void {
 		$this->assertSame('Lefèvre', Values::clean("Lef\xe8vre\xa0"));
 	}
