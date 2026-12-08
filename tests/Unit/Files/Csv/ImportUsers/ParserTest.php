@@ -29,7 +29,7 @@ class ParserTest extends TestCase {
 	}
 
 	public function testIgnoresEmptyLines(): void {
-		file_put_contents($this->path, "user,role\r\n\r\nalice,u\r\n \t\r\n,\r\n,,\r\n\u{00A0},\u{200B}\r\n");
+		file_put_contents($this->path, "user,role\r\n\r\nalice,u\r\n \t\r\n,\r\n,,\r\n\u{00A0},\u{200B}\r\n\xC2\xA0,\xA0\r\n");
 
 		$rows = (new Parser())->parser(new FileUploader($this->path));
 

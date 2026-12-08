@@ -24,7 +24,7 @@ class StructureValidatorTest extends TestCase {
 	}
 
 	public function testIgnoresBlankRows(): void {
-		file_put_contents($this->path, "user,role\r\nalice,u\r\n \t\r\n,\r\n,,\r\n\u{00A0},\u{200B}\r\n");
+		file_put_contents($this->path, "user,role\r\nalice,u\r\n \t\r\n,\r\n,,\r\n\u{00A0},\u{200B}\r\n\xC2\xA0,\xA0\r\n");
 
 		$this->assertTrue(StructureValidator::checkCommaAllLines(new FileUploader($this->path)));
 	}
