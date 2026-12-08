@@ -15,7 +15,7 @@ class CsvReader {
 		private BasicStreamInterface $file,
 	) {
 		$handle = $file->open();
-		$headers = fgetcsv($handle, 1000, Separator::COMMA);
+		$headers = fgetcsv($handle, LineLength::UNLIMITED, Separator::COMMA);
 		$this->headers = array_map(function ($header) {
 			return preg_replace('/[\x00-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', '', trim($header));
 		}, $headers);
@@ -39,14 +39,17 @@ class CsvReader {
 
 	public function read(): \Generator {
 		$handle = $this->file->open();
-		fgetcsv($handle, 1000, Separator::COMMA);
+		fgetcsv($handle, LineLength::UNLIMITED, Separator::COMMA);
+		$nbHeaders = count($this->headers);
 
 		try {
-			while (($data = fgetcsv($handle, 1000, Separator::COMMA)) !== false) {
+			while (($data = fgetcsv($handle, LineLength::UNLIMITED, Separator::COMMA)) !== false) {
 				if (self::isBlank($data)) {
 					continue;
 				}
 
+				// array_combine() throws a ValueError when a row has more or fewer fields than the header (e.g. a trailing comma).
+				$data = array_pad(array_slice($data, 0, $nbHeaders), $nbHeaders, '');
 				yield array_combine($this->headers, $data);
 			}
 		} catch (\Exception $reason) {
