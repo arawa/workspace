@@ -6,6 +6,7 @@ OC.L10N.register(
     "Settings" : "அமைப்புகள்",
     "Add" : "சேர்க்க",
     "Quota" : "பங்கு",
+    "Actions" : "செயல்கள்",
     "Users" : "பயனாளர்",
     "Groups" : "குழுக்கள்",
     "Save" : "சேமிக்க "

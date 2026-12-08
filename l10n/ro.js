@@ -64,6 +64,7 @@ OC.L10N.register(
     "Workspace name" : "Numele spațiului de lucru",
     "Quota" : "Cotă",
     "Workspace Managers" : "Managerii spațiului de lucru",
+    "Actions" : "Acțiuni",
     "{totalAccount} workspaces" : "{totalAccount} spații de lucru",
     "No workspaces found" : "Nu s-au găsit spații de lucru",
     "You have not yet created any workspace" : "Nu ai creat încă niciun spațiu de lucru",

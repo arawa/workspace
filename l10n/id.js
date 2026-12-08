@@ -59,6 +59,7 @@ OC.L10N.register(
     "Workspace name" : "Nama ruang kerja",
     "Quota" : "Kuota",
     "Workspace Managers" : "Manajer Ruang Kerja",
+    "Actions" : "Tindakan",
     "{totalAccount} workspaces" : "{totalAccount} ruang kerja",
     "No workspaces found" : "Tidak ada ruang kerja ditemukan",
     "You have not yet created any workspace" : "Anda belum membuat ruang kerja apa pun",

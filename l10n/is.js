@@ -16,6 +16,7 @@ OC.L10N.register(
     "Add" : "Bæta við",
     "No users" : "Engir notendur",
     "Quota" : "Kvóti",
+    "Actions" : "Aðgerðir",
     "Users" : "Notendur",
     "Role" : "Hlutverk",
     "Groups" : "Hópar",

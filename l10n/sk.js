@@ -67,6 +67,7 @@ OC.L10N.register(
     "Workspace name" : "Názov pracovného priestoru",
     "Quota" : "Kvóta",
     "Workspace Managers" : "Správcovia pracovného priestoru",
+    "Actions" : "Akcie",
     "{totalAccount} workspaces" : "{totalAccount} pracoviská",
     "No workspaces found" : "Nenašli sa žiadne pracovné priestory",
     "You have not yet created any workspace" : "Ešte ste nevytvorili žiadny pracovný priestor.",

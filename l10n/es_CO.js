@@ -8,6 +8,7 @@ OC.L10N.register(
     "Settings" : "Configuraciones ",
     "Network error" : "Error en la red",
     "Add" : "Guardar",
+    "Actions" : "Acciones",
     "Users" : "Usuarios",
     "Groups" : "Grupos",
     "Save" : "Guardar",

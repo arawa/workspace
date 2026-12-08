@@ -9,6 +9,7 @@ OC.L10N.register(
     "Error" : "Eraro",
     "Settings" : "Agordoj",
     "Quota" : "Kvoto",
+    "Actions" : "Agoj",
     "Users" : "Uzantoj",
     "Groups" : "Grupoj",
     "View profile" : "Vidi profilon",

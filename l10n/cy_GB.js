@@ -6,6 +6,7 @@ OC.L10N.register(
     "Confirm" : "Cadarnhau",
     "Error" : "Gwall",
     "Settings" : "Gosodiadau",
+    "Actions" : "Gweithredoedd",
     "Users" : "Defnyddwyr",
     "Groups" : "Grwpiau",
     "Save" : "Cadw"
