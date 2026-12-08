@@ -28,6 +28,15 @@ class ParserTest extends TestCase {
 		$this->assertSame('wm', $rows[1]->role);
 	}
 
+	public function testIgnoresEmptyLines(): void {
+		file_put_contents($this->path, "user,role\r\n\r\nalice,u\r\n \t\r\n,\r\n,,\r\n");
+
+		$rows = (new Parser())->parser(new FileUploader($this->path));
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('alice', $rows[0]->uid);
+	}
+
 	public function testCleanConvertsAWindows1252Value(): void {
 		$this->assertSame('Lefèvre', Values::clean("Lef\xe8vre\xa0"));
 	}
