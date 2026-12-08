@@ -76,6 +76,14 @@ class ParserTest extends TestCase {
 		$this->assertSame('u', $rows[0]->role);
 	}
 
+	public function testReadsAWindows1252ColumnName(): void {
+		file_put_contents($this->path, "user,role,Pr\xE9nom\nalice,u,Alice\n");
+
+		$rows = (new Parser())->parser(new FileUploader($this->path));
+
+		$this->assertSame('alice', $rows[0]->uid);
+	}
+
 	public function testCleanConvertsAWindows1252Value(): void {
 		$this->assertSame('Lefèvre', Values::clean("Lef\xe8vre\xa0"));
 	}
