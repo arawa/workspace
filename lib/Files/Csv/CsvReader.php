@@ -40,6 +40,7 @@ class CsvReader {
 	public function read(): \Generator {
 		$handle = $this->file->open();
 		fgetcsv($handle, 1000, Separator::COMMA);
+		$nbHeaders = count($this->headers);
 
 		try {
 			while (($data = fgetcsv($handle, 1000, Separator::COMMA)) !== false) {
@@ -47,6 +48,8 @@ class CsvReader {
 					continue;
 				}
 
+				// array_combine() throws a ValueError when a row has more or fewer fields than the header (e.g. a trailing comma).
+				$data = array_pad(array_slice($data, 0, $nbHeaders), $nbHeaders, '');
 				yield array_combine($this->headers, $data);
 			}
 		} catch (\Exception $reason) {
