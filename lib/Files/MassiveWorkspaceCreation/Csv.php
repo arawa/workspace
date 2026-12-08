@@ -25,6 +25,7 @@
 namespace OCA\Workspace\Files\MassiveWorkspaceCreation;
 
 use OCA\Workspace\Files\Connection\Terminal;
+use OCA\Workspace\Files\Csv\CsvReader;
 use OCA\Workspace\Files\CsvAbstract;
 use OCA\Workspace\Files\CsvInterface;
 
@@ -58,6 +59,10 @@ class Csv extends CsvAbstract implements CsvInterface {
 		$data = [];
 
 		while (($dataCsv = $this->next($stream)) !== false) {
+			if (CsvReader::isBlank($dataCsv)) {
+				continue;
+			}
+
 			$userUid = $dataCsv[$userIndex];
 
 			if (empty($dataCsv[$userIndex])) {

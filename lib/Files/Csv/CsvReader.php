@@ -3,6 +3,7 @@
 namespace OCA\Workspace\Files\Csv;
 
 use OCA\Workspace\Files\BasicStreamInterface;
+use OCA\Workspace\Files\Csv\ImportUsers\Values;
 
 /**
  * Use CscReader to read without consuming too much memory.
@@ -22,11 +23,11 @@ class CsvReader {
 	}
 
 	/**
-	 * A blank row is an empty line ([null]), spaces only, or only commas (",,")
-	 * as spreadsheets export trailing rows.
+	 * A blank row is an empty line ([null]), spaces or invisible characters
+	 * only, or only commas (",,") as spreadsheets export trailing rows.
 	 */
 	public static function isBlank(array $row): bool {
-		return trim(implode('', $row)) === '';
+		return Values::clean(implode('', $row)) === '';
 	}
 
 	public function read(): \Generator {
