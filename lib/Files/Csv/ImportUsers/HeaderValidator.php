@@ -4,12 +4,13 @@ namespace OCA\Workspace\Files\Csv\ImportUsers;
 
 use OCA\Workspace\Files\BasicStreamInterface;
 use OCA\Workspace\Files\Csv\CsvValidatorInterface;
+use OCA\Workspace\Files\Csv\LineLength;
 
 class HeaderValidator implements CsvValidatorInterface {
 	public function validate(BasicStreamInterface $file): bool {
 		$res = false;
 		if (($handle = $file->open()) !== false) {
-			$tableHeader = fgetcsv($handle, null, ',');
+			$tableHeader = fgetcsv($handle, LineLength::UNLIMITED, ',');
 			$tableHeader = array_map('strtolower', $tableHeader);
 
 			$nameIndex = HeaderExtractor::getIndex(Header::DISPLAY_NAME, $tableHeader);
