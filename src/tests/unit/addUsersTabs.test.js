@@ -132,4 +132,26 @@ describe('AddUsersTabs component tests', () => {
 		expect(count).toEqual(1)
 	},
 	)
+
+	it('toggleUserRole test: only the targeted user changes role when two users share a display name', () => {
+		wrappedSelectUsers.vm.allSelectedUsers = [
+			{ uid: 'jsmith1', name: 'John Smith', role: 'user' },
+			{ uid: 'jsmith2', name: 'John Smith', role: 'user' },
+		]
+
+		wrappedSelectUsers.vm.toggleUserRole({ uid: 'jsmith1', name: 'John Smith' })
+
+		expect(wrappedSelectUsers.vm.allSelectedUsers.map(u => u.role)).toEqual(['wm', 'user'])
+	})
+
+	it('removeUserFromBatch test: only the targeted user is removed when two users share a display name', () => {
+		wrappedSelectUsers.vm.allSelectedUsers = [
+			{ uid: 'jsmith1', name: 'John Smith', role: 'user' },
+			{ uid: 'jsmith2', name: 'John Smith', role: 'user' },
+		]
+
+		wrappedSelectUsers.vm.removeUserFromBatch({ uid: 'jsmith1', name: 'John Smith' })
+
+		expect(wrappedSelectUsers.vm.allSelectedUsers.map(u => u.uid)).toEqual(['jsmith2'])
+	})
 })
