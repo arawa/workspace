@@ -7,7 +7,6 @@ use OCA\Workspace\Files\Csv\CheckMimeType;
 use OCA\Workspace\Files\Csv\ImportUsers\HeaderValidator;
 use OCA\Workspace\Files\Csv\ImportUsers\Parser;
 use OCA\Workspace\Files\Csv\ImportUsers\UsersMerger;
-use OCA\Workspace\Files\Csv\ImportUsers\ValuesValidator;
 use OCA\Workspace\Service\Csv\CsvImportErrorService;
 use OCA\Workspace\Space\SpaceManager;
 use OCA\Workspace\User\UserFinder;
@@ -66,7 +65,6 @@ class FileCSVControllerTest extends TestCase {
 			$spaceManager,
 			$translate,
 			$this->createMock(IRootFolder::class),
-			new ValuesValidator(),
 			new CsvImportErrorService($translate, $this->createMock(LoggerInterface::class)),
 			new UsersMerger($translate),
 		);
@@ -77,7 +75,7 @@ class FileCSVControllerTest extends TestCase {
 	}
 
 	public function testReturnsAListWithOneEntryPerUser(): void {
-		file_put_contents($this->path, "user,role\nalice,u\nalice@example.com,user\nbob,WM\n");
+		file_put_contents($this->path, "user,role\nalice,u\nalice@example.com,user\nbob, WM \n");
 
 		$response = $this->controller->import(1);
 
