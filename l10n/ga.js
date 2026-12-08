@@ -67,6 +67,7 @@ OC.L10N.register(
     "Workspace name" : "Ainm an spáis oibre",
     "Quota" : "Cuóta",
     "Workspace Managers" : "Bainisteoirí Spás Oibre",
+    "Actions" : "Gníomhartha",
     "{totalAccount} workspaces" : "spásanna oibre {totalAccount}",
     "No workspaces found" : "Níor aimsíodh aon spásanna oibre",
     "You have not yet created any workspace" : "Níl aon spás oibre cruthaithe agat fós",

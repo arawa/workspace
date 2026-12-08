@@ -64,6 +64,7 @@ OC.L10N.register(
     "Workspace name" : "Töötoa nimi",
     "Quota" : "Kvoot",
     "Workspace Managers" : "Töötubade haldurid",
+    "Actions" : "Tegevused",
     "{totalAccount} workspaces" : "{totalAccount} töötuba",
     "No workspaces found" : "Ühtegi töötuba ei leidu",
     "You have not yet created any workspace" : "Sa pole veel ühtegi töötuba lisanud",

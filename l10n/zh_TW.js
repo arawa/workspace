@@ -67,6 +67,7 @@ OC.L10N.register(
     "Workspace name" : "工作空間名稱",
     "Quota" : "容量限額",
     "Workspace Managers" : "工作空間管理員",
+    "Actions" : "動作",
     "{totalAccount} workspaces" : "{totalAccount} 個工作空間",
     "No workspaces found" : "找不到工作空間",
     "You have not yet created any workspace" : "您尚未建立任何工作空間",

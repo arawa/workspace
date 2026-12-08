@@ -67,6 +67,7 @@ OC.L10N.register(
     "Workspace name" : "Arbejdsområdets navn",
     "Quota" : "Kvote",
     "Workspace Managers" : "Arbejdsområdeansvarlige",
+    "Actions" : "Handlinger",
     "{totalAccount} workspaces" : "{totalAccount} arbejdsområder",
     "No workspaces found" : "Ingen arbejdsområder fundet",
     "You have not yet created any workspace" : "Du har endnu ikke oprettet noget arbejdsområde",

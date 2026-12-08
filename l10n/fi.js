@@ -42,6 +42,7 @@ OC.L10N.register(
     "No users" : "Ei käyttäjiä",
     "Workspace name" : "Työtilan nimi",
     "Quota" : "Kiintiö",
+    "Actions" : "Toiminnot",
     "You have not yet created any workspace" : "Et ole luonut yhtäkään työtilaa",
     "Users" : "Käyttäjät",
     "Role" : "Rooli",

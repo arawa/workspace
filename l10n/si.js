@@ -8,6 +8,7 @@ OC.L10N.register(
     "Settings" : "සැකසුම්",
     "Network error" : "ජාලයේ දෝෂයකි",
     "Add" : "එකතු කරන්න",
+    "Actions" : "ක්‍රියාමාර්ග",
     "Users" : "පරිශීලකයින්",
     "Groups" : "සමූහ",
     "Save" : "Save"

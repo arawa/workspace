@@ -67,6 +67,7 @@ OC.L10N.register(
     "Workspace name" : "Arbeitsbereichsname",
     "Quota" : "Kontingent",
     "Workspace Managers" : "Arbeitsbereichsverwalter",
+    "Actions" : "Aktionen",
     "{totalAccount} workspaces" : "{totalAccount} Arbeitsbereiche",
     "No workspaces found" : "Keine Arbeitsbereiche gefunden",
     "You have not yet created any workspace" : "Du hast bislang keinen Arbeitsbereich erstellt",

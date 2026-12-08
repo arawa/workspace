@@ -17,6 +17,7 @@ OC.L10N.register(
     "Add" : "추가",
     "No users" : "사용자 없음",
     "Quota" : "할당량",
+    "Actions" : "동작",
     "Users" : "사용자",
     "Groups" : "그룹",
     "View profile" : "프로필 보기",

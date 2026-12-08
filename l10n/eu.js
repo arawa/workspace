@@ -18,6 +18,7 @@ OC.L10N.register(
     "Add" : "Gehitu",
     "No users" : "Erabiltzailerik ez",
     "Quota" : "Kuota",
+    "Actions" : "Ekintzak",
     "Users" : "Erabiltzaileak",
     "Role" : "Zeregina",
     "Groups" : "Taldeak",

@@ -11,6 +11,7 @@ OC.L10N.register(
     "Network error" : "Error en la red",
     "Add" : "Agregar",
     "Quota" : "Cuota",
+    "Actions" : "Acciones",
     "Users" : "Usuarios",
     "Role" : "Rol",
     "Groups" : "Grupos",

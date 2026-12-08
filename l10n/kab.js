@@ -10,6 +10,7 @@ OC.L10N.register(
     "Error" : "Tuccḍa",
     "Settings" : "Iɣewwaren",
     "Add" : "Rnu",
+    "Actions" : "Tigawin",
     "Users" : "Iseqdacen",
     "Role" : "Tamlilt",
     "Groups" : "Igrawen",

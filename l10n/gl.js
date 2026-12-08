@@ -60,6 +60,7 @@ OC.L10N.register(
     "Workspace name" : "Nome do espazo de traballo",
     "Quota" : "Cota",
     "Workspace Managers" : "Xestores do espazo de traballo",
+    "Actions" : "Accións",
     "{totalAccount} workspaces" : "{totalAccount} espazos de traballo",
     "No workspaces found" : "Non se atopou ningún espazo de traballo",
     "You have not yet created any workspace" : "Vde. aínda non creou ningún espazo de traballo",

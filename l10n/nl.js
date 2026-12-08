@@ -20,6 +20,7 @@ OC.L10N.register(
     "Delete space" : "Verwijder spatie",
     "No users" : "Geen gebruikers",
     "Quota" : "Quotum",
+    "Actions" : "Acties",
     "Users" : "Gebruikers",
     "Role" : "Rol",
     "Groups" : "Groepen",
