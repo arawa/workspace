@@ -32,12 +32,13 @@ class UsersMerger {
 		foreach ($rows as $row) {
 			$user = $usersByValue[$row->uid];
 			$uid = $user->getUID();
-			$role = strtolower($row->role);
+			// The roles are already checked: anything but "wm" is "u" or "user". The front end only knows "user".
+			$role = strtolower($row->role) === Roles::Admin ? Roles::Admin : Roles::User;
 			$valuesInFile[$uid][$row->uid] = $row->uid;
 
 			if (!isset($merged[$uid])) {
 				$merged[$uid] = ['user' => $user, 'role' => $role];
-			} elseif (($merged[$uid]['role'] === Roles::Admin) !== ($role === Roles::Admin)) {
+			} elseif ($merged[$uid]['role'] !== $role) {
 				$conflicts[$uid] = $uid;
 			}
 		}
