@@ -4,6 +4,7 @@ OC.L10N.register(
     "Unknown error" : "Onbekende fout",
     "Add users" : "Gebruikers toevoegen",
     "Search users" : "Gebruikers zoeken",
+    "CSV file structure" : "Structuur van CSV-bestand",
     "No users selected" : "Geen gebruikers geselecteerd",
     "Cancel" : "Annuleren",
     "Confirm" : "Bevestigen",
@@ -30,6 +31,7 @@ OC.L10N.register(
     "Appearance" : "Uiterlijk",
     "Save" : "Opslaan",
     "Loading …" : "Aan het laden...",
+    "Unable to delete the workspace. Please try again or contact your administrator." : "Kan de werkruimte niet verwijderen. Probeer het opnieuw of neem contact op met je beheerder.",
     "Loading..." : "Laden....",
     "Access denied" : "Toegang geweigerd"
 },

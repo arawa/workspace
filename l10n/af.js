@@ -8,6 +8,7 @@ OC.L10N.register(
     "Settings" : "Instellings",
     "Network error" : "Netwerkfout",
     "Add" : "Voeg toe",
+    "Actions" : "Aksies",
     "Users" : "Gebruikers",
     "Groups" : "Groepe",
     "Save" : "Stoor"
