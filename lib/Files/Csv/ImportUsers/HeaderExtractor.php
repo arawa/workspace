@@ -5,11 +5,8 @@ namespace OCA\Workspace\Files\Csv\ImportUsers;
 use OCA\Workspace\Files\Csv\CsvHeaderExtractorInterface;
 
 class HeaderExtractor implements CsvHeaderExtractorInterface {
+	/** @param array $needles headers as CsvReader gives them: already cleaned and lowercased. */
 	public static function getIndex(array $haystack, array $needles): int|bool {
-		$index = null;
-		$needles = array_map(function ($needle) {
-			return preg_replace('/[\x00-\x1F\x7F\x{200B}-\x{200D}\x{FEFF}]/u', '', trim($needle));
-		}, $needles);
 		foreach ($haystack as $key => $value) {
 			$index = array_search($value, $needles);
 			if ($index !== false) {

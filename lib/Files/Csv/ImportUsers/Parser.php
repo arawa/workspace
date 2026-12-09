@@ -21,7 +21,7 @@ class Parser implements CsvParserInterface {
 		$role = HeaderExtractor::getHeaderName($csvReader->headers, Header::ROLE);
 
 		foreach ($csvReader->read() as $data) {
-			$users[] = new UserImportedFormatter($data[$uid], $data[$role]);
+			$users[] = new UserImportedFormatter(Values::clean($data[$uid]), Values::clean($data[$role]));
 		}
 
 		return $users;

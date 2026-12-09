@@ -2,18 +2,18 @@
 
 namespace OCA\Workspace\Service\Validator;
 
+use OCA\Workspace\Exceptions\InvalidParamException;
+
 class ColorValidator {
-	public function __construct() {
-	}
-
-	public function isHexadecimal(string $hexa): bool {
-		$hexa = str_replace('#', '', $hexa);
-		return ctype_xdigit($hexa);
-	}
-
+	/**
+	 * The color is stored as it is and sent to every client of the app and
+	 * of the API: only a 6-digit hexadecimal color code is accepted.
+	 *
+	 * @throws InvalidParamException
+	 */
 	public function validate(string $color): void {
-		if (!$this->isHexadecimal($color)) {
-			throw new \Exception('Color code must be hexadecimal.');
+		if (preg_match('/^#[0-9a-fA-F]{6}\z/', $color) !== 1) {
+			throw new InvalidParamException('Color code must be a 6-digit hexadecimal color, such as #1a2b3c.');
 		}
 	}
 }

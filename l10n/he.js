@@ -13,6 +13,7 @@ OC.L10N.register(
     "Network error" : "שגיאת רשת",
     "Add" : "הוספה",
     "Quota" : "מכיסה",
+    "Actions" : "פעולות",
     "Users" : "משתמשים",
     "Role" : "תפקיד",
     "Groups" : "קבוצות",

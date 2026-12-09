@@ -21,7 +21,7 @@
 -->
 <template>
 	<NcModal class="remove-modal"
-		label-id="remove-space-title"
+		labelId="remove-space-title"
 		size="small"
 		@close="close()">
 		<div class="modal__content">
@@ -36,6 +36,7 @@
 				</NcButton>
 				<NcButton
 					variant="error"
+					:disabled="deleting"
 					@click="handleDelete()">
 					{{ t('workspace', 'Delete workspace') }}
 				</NcButton>
@@ -56,6 +57,7 @@ export default {
 	},
 	props: {
 		spaceName: { type: String, default: '' },
+		deleting: { type: Boolean, default: false },
 	},
 	data() {
 		return {

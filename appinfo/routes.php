@@ -54,16 +54,6 @@ return [
 			'verb' => 'GET'
 		],
 		[
-			'name' => 'workspace#addGroupsInfo',
-			'url' => '/api/workspace/formatGroups',
-			'verb' => 'POST'
-		],
-		[
-			'name' => 'workspace#addUsersInfo',
-			'url' => '/api/workspace/formatUsers',
-			'verb' => 'POST'
-		],
-		[
 			'name' => 'workspace#updateQuota',
 			'url' => '/spaces/{spaceId}/quota',
 			'verb' => 'POST'
@@ -87,16 +77,6 @@ return [
 		// 	'url' => '/spaces/{spaceId}/transfer-users',
 		// 	'verb' => 'POST'
 		// ],
-		[
-			'name' => 'space#find',
-			'url' => '/workspaces/{id}',
-			'verb' => 'GET'
-		],
-		[
-			'name' => 'space#findAll',
-			'url' => '/workspaces',
-			'verb' => 'GET'
-		],
 		[
 			'name' => 'connectedGroup#addGroup',
 			'url' => '/spaces/{spaceId}/connected-groups',
@@ -130,11 +110,6 @@ return [
 		[
 			'name' => 'group#create',
 			'url' => '/api/group',
-			'verb' => 'POST',
-		],
-		[
-			'name' => 'group#attachGroupToSpace',
-			'url' => '/spaces/{spaceId}/group-attach',
 			'verb' => 'POST',
 		],
 		[

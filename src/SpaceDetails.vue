@@ -21,7 +21,7 @@
 -->
 
 <template>
-	<div v-if="!$store.state.loadingUsersWaiting">
+	<div v-if="!$store.state.loadingUsersWaiting && space">
 		<div class="header">
 			<div class="space-name">
 				<div class="space-color-picker color-dot"
@@ -47,14 +47,16 @@
 			</div>
 			<div class="space-actions">
 				<NcActions v-if="showActionButtons()"
-					ref="ncAction" default-icon="icon-add">
+					ref="ncAction"
+					defaultIcon="icon-add"
+					@closed="createGroup = false">
 					<NcActionButton icon="icon-user"
-						:close-after-click="true"
+						:closeAfterClick="true"
 						@click="toggleShowSelectUsersModal">
 						{{ t('workspace', 'Add users') }}
 					</NcActionButton>
 					<NcActionButton v-show="!createGroup"
-						@click="toggleCreateGroup">
+						@click="openCreateGroupInput">
 						<template #icon>
 							<NcIconSvgWrapper name="icon-group" :path="mdiAccountMultiple" />
 						</template>
@@ -62,8 +64,8 @@
 					</NcActionButton>
 					<NcActionInput v-show="createGroup"
 						ref="createGroupInput"
-						:close-after-click="true"
-						:show-trailing-button="true"
+						:closeAfterClick="true"
+						:showTrailingButton="true"
 						@submit="onNewGroup">
 						<template #icon>
 							<NcIconSvgWrapper name="icon-group" :path="mdiAccountMultiple" />
@@ -71,7 +73,7 @@
 						{{ t('workspace', 'Group name') }}
 					</NcActionInput>
 					<NcActionButton v-if="$root.$data.addedGroupDisabled === false"
-						:close-after-click="true"
+						:closeAfterClick="true"
 						@click="toggleShowConnectedGroups">
 						<template #icon>
 							<NcIconSvgWrapper v-if="isDarkTheme"
@@ -93,7 +95,7 @@
 				</NcActions>
 				<NcActions v-if="$root.$data.isUserGeneralAdmin">
 					<NcActionButton icon="icon-delete"
-						:close-after-click="true"
+						:closeAfterClick="true"
 						@click="toggleShowDelWorkspaceModal">
 						{{ t('workspace', 'Delete space') }}
 					</NcActionButton>
@@ -111,8 +113,7 @@
 			</template>
 		</NcEmptyContent>
 		<UserTable v-else
-			:key="'user-' + $route.params.space"
-			:space-name="$route.params.space" />
+			:key="'user-' + $route.params.space" />
 		<NcDialog v-if="showSelectUsersModal"
 			:name="t('workspace', 'Add users')"
 			size="normal"
@@ -124,7 +125,8 @@
 			:space="space"
 			@close="toggleShowConnectedGroups" />
 		<RemoveSpace v-if="showDelWorkspaceModal"
-			:space-name="title"
+			:spaceName="title"
+			:deleting="deleting"
 			@close="toggleShowDelWorkspaceModal"
 			@handle-cancel="toggleShowDelWorkspaceModal"
 			@handle-delete="deleteSpace" />
@@ -144,7 +146,6 @@ import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 import SelectConnectedGroups from './SelectConnectedGroups.vue'
 import RemoveSpace from './RemoveSpace.vue'
 import UserTable from './UserTable.vue'
-import { removeWorkspace } from './services/spaceService.js'
 import AddUsersTabs from './AddUsersTabs.vue'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
@@ -179,9 +180,9 @@ export default {
 	data() {
 		return {
 			createGroup: false, // true to display 'Create Group' ActionInput
-			renameSpace: false, // true to display 'Rename space' ActionInput
 			showSelectUsersModal: false, // true to display user selection Modal windows
 			showDelWorkspaceModal: false,
+			deleting: false,
 			showSelectConnectedGroups: false,
 			showEditWorkspaceModal: false,
 			isESR: false,
@@ -220,6 +221,10 @@ export default {
 	},
 	beforeUpdate() {
 		this.space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
+		// The space leaves the store a moment before the route changes
+		if (!this.space) {
+			return
+		}
 		if (Object.keys(this.space.users).length === 0) {
 			this.$store.dispatch('loadUsers', { space: this.space })
 		} else {
@@ -234,24 +239,19 @@ export default {
 	},
 	methods: {
 		// Deletes a space
-		deleteSpace() {
+		async deleteSpace() {
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-			removeWorkspace(space.id)
-				.then(resp => {
-					if (resp.http.statuscode === 200) {
-						this.$store.dispatch('removeSpace', {
-							space,
-						})
-						this.$store.dispatch('decrementCountWorkspaces')
-						this.$store.dispatch('decrementCountTotalWorkspaces')
-						this.$store.dispatch('decrementCountTotalWorkspacesByQuery')
-						this.$router.push({ name: 'space.table' })
-					}
-				})
+			this.deleting = true
+			const deleted = await this.$store.dispatch('deleteWorkspace', { space })
+			this.deleting = false
+			this.showDelWorkspaceModal = false
+			if (deleted) {
+				this.$router.push({ name: 'space.table' })
+			}
 		},
 		onNewGroup(e) {
 			// Hides ActionInput
-			this.toggleCreateGroup()
+			this.createGroup = false
 			// Hide popup menu
 			this.$refs.ncAction.opened = false
 
@@ -265,17 +265,11 @@ export default {
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
 			this.$store.dispatch('createGroup', { space, gid })
 		},
-		toggleCreateGroup() {
-			this.createGroup = !this.createGroup
-			if (this.createGroup === true) {
-				this.$refs.createGroupInput.$el.focus()
-			}
-		},
-		toggleRenameSpace() {
-			this.renameSpace = !this.renameSpace
-			if (this.renameSpace === true) {
-				this.$refs.renameSpaceInput.$el.focus()
-			}
+		async openCreateGroupInput() {
+			this.createGroup = true
+			// The input is hidden by v-show until the next render, and $el is its <li> wrapper
+			await this.$nextTick()
+			this.$refs.createGroupInput.$el.querySelector('input').focus()
 		},
 		toggleShowSelectUsersModal() {
 			this.showSelectUsersModal = !this.showSelectUsersModal
@@ -301,7 +295,7 @@ export default {
 			}
 
 			return this.$store.getters.isSpaceAdmin(user, space) || this.$root.$data.isUserGeneralAdmin === true
-		}
+		},
 	},
 }
 </script>
@@ -325,21 +319,21 @@ export default {
 }
 
 .quota-bubble {
-	margin-inline-start: 20px !important;
+	margin-inline-start: calc(var(--default-grid-baseline) * 5) !important;
 	min-width: 100px;
 	max-width: 100px;
 	font-size: var(--default-font-size) !important;
 	line-height: 32px !important;
-	padding: 0 12px !important;
+	padding: 0 calc(var(--default-grid-baseline) * 3) !important;
 }
 
 .quota-bubble-esr {
-	margin-inline-start: 20px !important;
+	margin-inline-start: calc(var(--default-grid-baseline) * 5) !important;
 	min-width: 100px;
 	max-width: 100% !important;
 	font-size: var(--default-font-size) !important;
 	line-height: 32px !important;
-	padding: 0 12px !important;
+	padding: 0 calc(var(--default-grid-baseline) * 3) !important;
 }
 
 .space-name {
@@ -357,7 +351,4 @@ export default {
 	min-height: 12rem !important;
 }
 
-.popover-content {
-	padding: 8px;
-}
 </style>

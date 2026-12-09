@@ -14,6 +14,7 @@ OC.L10N.register(
     "Settings" : "Paramètres",
     "Add" : "Apondre",
     "Quota" : "Quota",
+    "Actions" : "Accions",
     "Users" : "Utilizaires",
     "Role" : "Ròtle",
     "View profile" : "Veire perfil",

@@ -25,13 +25,15 @@
 namespace OCA\Workspace\Controller;
 
 use OCA\Workspace\Attribute\GeneralManagerRequired;
-use OCA\Workspace\Attribute\RequireExistingGroup;
 use OCA\Workspace\Attribute\RequireExistingSpace;
 use OCA\Workspace\Attribute\RequireExistingUsers;
+use OCA\Workspace\Attribute\RequireGroupInSpace;
 use OCA\Workspace\Attribute\SpaceIdNumber;
 use OCA\Workspace\Attribute\WorkspaceManagerRequired;
 use OCA\Workspace\Db\SpaceMapper;
+use OCA\Workspace\Exceptions\GroupException;
 use OCA\Workspace\Exceptions\NotFoundException;
+use OCA\Workspace\Service\Formatter\Ocs\WorkspaceOcsFormatter;
 use OCA\Workspace\Service\Group\GroupsWorkspace;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
@@ -47,7 +49,6 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSException;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\AppFramework\OCSController;
 use OCP\IGroupManager;
@@ -58,6 +59,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-import-type WorkspaceSpace from ResponseDefinitions
+ * @psalm-import-type WorkspaceSpaceEdit from ResponseDefinitions
  * @psalm-import-type WorkspaceFindGroups from ResponseDefinitions
  * @psalm-import-type WorkspaceConfirmationMessage from ResponseDefinitions
  * @psalm-import-type WorkspaceUsersList from ResponseDefinitions
@@ -76,6 +78,7 @@ class WorkspaceApiOcsController extends OCSController {
 		private IUserSession $userSession,
 		private SpaceMapper $spaceMapper,
 		private UserService $userService,
+		private WorkspaceOcsFormatter $workspaceOcsFormatter,
 		public $appName,
 	) {
 		parent::__construct($appName, $request);
@@ -131,7 +134,7 @@ class WorkspaceApiOcsController extends OCSController {
 	)]
 	public function find(int $id): DataResponse {
 		try {
-			$space = $this->spaceManager->get($id);
+			$loaded = $this->spaceManager->load($id);
 		} catch (\Exception $e) {
 			if ($e instanceof NotFoundException) {
 				throw new OCSNotFoundException($e->getMessage());
@@ -140,9 +143,11 @@ class WorkspaceApiOcsController extends OCSController {
 			throw new OCSException($e->getMessage());
 		}
 
-		if (empty($space)) {
+		if (is_null($loaded)) {
 			throw new OCSNotFoundException('No workspace found with id ' . $id);
 		}
+
+		$space = $this->workspaceOcsFormatter->format($loaded['workspace'], $loaded['folderInfo']);
 
 		return new DataResponse($space, Http::STATUS_OK);
 	}
@@ -152,13 +157,13 @@ class WorkspaceApiOcsController extends OCSController {
 	 *
 	 * @param int $id Represents the ID of a workspace
 	 * @param string|null $name Optional - Workspace name.
-	 * @param string|null $color Optional - Workspace color in hexadecimal format (example: #f91616).
+	 * @param string|null $color Optional - Workspace color, a `#` followed by 6 hexadecimal digits (example: #f91616). Shorter or longer codes are refused.
 	 * @param int|null $quota Optional - Workspace quota in bytes; e.g., 5368709120 for 5GB, or -3 for unlimited.
-	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpace, array{}>
+	 * @return DataResponse<Http::STATUS_OK, WorkspaceSpaceEdit, array{}>
 	 * @throws OCSNotFoundException when no groupfolder is associated with the given space ID
 	 * @throws OCSException for all unknown errors
 	 *
-	 * 200: Workspace returned
+	 * 200: Edited fields returned, null for the fields left unchanged
 	 * 404: Workspace not found
 	 *
 	 */
@@ -174,7 +179,8 @@ class WorkspaceApiOcsController extends OCSController {
 	)]
 	public function edit(int $id, ?string $name = null, ?string $color = null, ?int $quota = null): DataResponse {
 		$toSet = array_merge(WorkspaceEditParams::DEFAULT, [
-			'name' => $name,
+			// Trimmed here, as rename() trims: the group names get the same name.
+			'name' => $name !== null ? trim($name) : null,
 			'color' => $color,
 			'quota' => $quota
 		]);
@@ -251,8 +257,11 @@ class WorkspaceApiOcsController extends OCSController {
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'POST', url: '/api/v1/spaces')]
 	public function create(string $name): DataResponse {
-		$space = $this->spaceManager->create($name);
+		$created = $this->spaceManager->create($name);
 		$this->logger->info("Workspace {$name} has been created");
+
+		$loaded = $this->spaceManager->load($created['id']);
+		$space = $this->workspaceOcsFormatter->format($loaded['workspace'], $loaded['folderInfo']);
 
 		return new DataResponse($space, Http::STATUS_CREATED);
 	}
@@ -496,7 +505,7 @@ class WorkspaceApiOcsController extends OCSController {
 	#[OpenAPI(tags: ['workspace-users'])]
 	#[SpaceIdNumber]
 	#[RequireExistingSpace]
-	#[RequireExistingGroup]
+	#[RequireGroupInSpace]
 	#[NoAdminRequired]
 	#[WorkspaceManagerRequired]
 	#[ApiRoute(
@@ -509,19 +518,13 @@ class WorkspaceApiOcsController extends OCSController {
 	)]
 	public function removeUsersFromGroup(int $id, string $gid, array $uids): DataResponse {
 		$users = [];
+		// Only reached if the group was deleted after RequireGroupInSpace let it through.
 		$group = $this->groupManager->get($gid);
 		if ($group === null) {
 			throw new OCSNotFoundException("Group with gid {$gid} does not exist.");
 		}
 
 		$space = $this->spaceManager->get($id);
-
-		$gids = array_keys($space['groups']);
-		$spacename = $space['name'];
-
-		if (!in_array($gid, $gids, true)) {
-			throw new OCSException("Group {$gid} does not belongs to the {$spacename} workspace.");
-		}
 
 		$usersNotFound = [];
 		foreach ($uids as $uid) {
@@ -541,19 +544,15 @@ class WorkspaceApiOcsController extends OCSController {
 
 		$users = array_map(fn ($uid) => $this->userManager->get($uid), $uids);
 
-		switch ($gid) {
-			case GroupsWorkspace::isWorkspaceUserGroupId($gid):
-				$this->spaceManager->removeUsersFromUserGroup($space, $group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group):
-				$this->spaceManager->removeUsersFromSubGroup($group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceAdminGroupId($gid):
-				$this->spaceManager->removeUsersFromWorkspaceManagerGroup($group, $users);
-				break;
-			default:
-				throw new OCSBadRequestException("gid {$gid} doesn't comes from a workspace");
-		}
+		// The manager group is checked before the subgroups: isWorkspaceGroup()
+		// is also true for it, and only its branch removes the users from
+		// WorkspacesManagers.
+		match (true) {
+			GroupsWorkspace::isWorkspaceUserGroupId($gid) => $this->spaceManager->removeUsersFromUserGroup($space, $group, $users),
+			GroupsWorkspace::isWorkspaceAdminGroupId($gid) => $this->spaceManager->removeUsersFromWorkspaceManagerGroup($group, $users),
+			GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group) => $this->spaceManager->removeUsersFromSubGroup($group, $users),
+			default => throw new OCSBadRequestException("gid {$gid} doesn't comes from a workspace"),
+		};
 
 		// to remove
 		$uids = implode(', ', $uids);
@@ -578,10 +577,10 @@ class WorkspaceApiOcsController extends OCSController {
 	#[OpenAPI(tags: ['workspace-users'])]
 	#[SpaceIdNumber]
 	#[RequireExistingSpace]
-	#[RequireExistingGroup]
+	#[RequireGroupInSpace]
 	#[RequireExistingUsers]
 	#[NoAdminRequired]
-	#[WorkspaceManagerGroup]
+	#[WorkspaceManagerRequired]
 	#[ApiRoute(
 		verb: 'POST',
 		url: '/api/v1/spaces/{id}/groups/{gid}/users',
@@ -596,13 +595,9 @@ class WorkspaceApiOcsController extends OCSController {
 		if ($workspace === null) {
 			throw new OCSNotFoundException("Workspace with id {$id} does not exists.");
 		}
-		$gids = array_keys($workspace['groups']);
 		$spacename = $workspace['name'];
 
-		if (!in_array($gid, $gids, true)) {
-			throw new OCSForbiddenException("Group {$gid} does not belongs to the {$spacename} workspace.");
-		}
-
+		// Only reached if the group was deleted after RequireGroupInSpace let it through.
 		$group = $this->groupManager->get($gid);
 		if ($group === null) {
 			throw new OCSNotFoundException("Group with gid {$gid} does not exists.");
@@ -613,19 +608,12 @@ class WorkspaceApiOcsController extends OCSController {
 			$users[] = $user;
 		}
 
-		switch ($gid) {
-			case GroupsWorkspace::isWorkspaceUserGroupId($gid):
-				$this->spaceManager->addUsersToGroup($group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceAdminGroupId($gid):
-				$this->spaceManager->addUsersToWorkspaceManagerGroup($workspace, $group, $users);
-				break;
-			case GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group):
-				$this->spaceManager->addUsersToSubGroup($workspace, $group, $users);
-				break;
-			default:
-				throw new OCSBadRequestException("Group with gid {$gid} doesn't comes from a workspace");
-		}
+		match (true) {
+			GroupsWorkspace::isWorkspaceUserGroupId($gid) => $this->spaceManager->addUsersToGroup($group, $users),
+			GroupsWorkspace::isWorkspaceAdminGroupId($gid) => $this->spaceManager->addUsersToWorkspaceManagerGroup($workspace, $group, $users),
+			GroupsWorkspace::isWorkspaceSubGroup($gid) || GroupsWorkspace::isWorkspaceGroup($group) => $this->spaceManager->addUsersToSubGroup($workspace, $group, $users),
+			default => throw new OCSBadRequestException("Group with gid {$gid} doesn't comes from a workspace"),
+		};
 
 		$displayname = $group->getDisplayName();
 		$count = count($uids);
@@ -642,6 +630,7 @@ class WorkspaceApiOcsController extends OCSController {
 	 * @param int $id Id of the workspace
 	 * @param string $gid id of the subgroup to delete
 	 * @return DataResponse<Http::STATUS_NO_CONTENT, array{}, array{}>|DataResponse<Http::STATUS_NOT_FOUND, null, array{}>
+	 * @throws OCSBadRequestException if the group cannot be removed (a protected group)
 	 *
 	 * 204: Subgroup deleted successfully
 	 * 404: Workspace not found
@@ -649,21 +638,26 @@ class WorkspaceApiOcsController extends OCSController {
 	#[OpenAPI(tags: ['workspace-groups'])]
 	#[SpaceIdNumber]
 	#[RequireExistingSpace]
-	#[RequireExistingGroup]
+	#[RequireGroupInSpace]
 	#[NoAdminRequired]
-	#[WorkspaceManagerGroup]
+	#[WorkspaceManagerRequired]
 	#[ApiRoute(
 		verb: 'DELETE',
 		url: '/api/v1/spaces/{id}/groups/{gid}',
 		requirements: ['id' => '\d+']
 	)]
 	public function removeGroup(int $id, string $gid): Response {
+		// Only reached if the group was deleted after RequireGroupInSpace let it through.
 		$group = $this->groupManager->get($gid);
+		if ($group === null) {
+			throw new OCSNotFoundException("Group with gid {$gid} does not exist.");
+		}
 
 		try {
 			$this->groupsWorkspaceService->removeGroup($group);
-		} catch (\Exception $e) {
-			throw new OCSException($e->getMessage(), $e->getCode());
+		} catch (GroupException $e) {
+			// A protected or missing group: the message is meant for the caller.
+			throw new OCSBadRequestException($e->getMessage());
 		}
 
 		$this->logger->info("Group {$gid} has been removed from workspace {$id}");

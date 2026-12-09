@@ -8,6 +8,7 @@ OC.L10N.register(
     "Error" : "Səhv",
     "Settings" : "Quraşdırmalar",
     "Quota" : "Norma",
+    "Actions" : "İşlər",
     "Users" : "İstifadəçilər",
     "Groups" : "Qruplar",
     "Save" : "Saxla"

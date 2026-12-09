@@ -18,7 +18,6 @@
  *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
  */
 
 import { getLocale } from '@nextcloud/l10n'
@@ -165,6 +164,12 @@ export default {
 	},
 	INCREMENT_COUNT_TOTAL_WORKSPACES_BY_QUERY(state) {
 		state.countTotalWorkspacesByQuery++
+	},
+	DECREMENT_COUNT_TOTAL_WORKSPACES_BY_QUERY(state) {
+		if (state.countTotalWorkspacesByQuery === 0) {
+			return
+		}
+		state.countTotalWorkspacesByQuery--
 	},
 	DECREMENT_COUNT_TOTAL_WORKSPACES(state) {
 		if (state.countTotalWorkspaces === 0) {

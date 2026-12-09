@@ -25,7 +25,8 @@
 		<div class="header" />
 		<div v-if="Object.keys($store.state.spaces).length"
 			class="table-container">
-			<table class="table-spaces">
+			<table class="table-spaces"
+				:class="{ 'with-actions': $root.$data.isUserGeneralAdmin }">
 				<thead>
 					<tr class="">
 						<th class="workspace-th" />
@@ -37,6 +38,9 @@
 						</th>
 						<th class="workspace-th workspace-managers-th">
 							{{ t('workspace', 'Workspace Managers') }}
+						</th>
+						<th v-if="$root.$data.isUserGeneralAdmin" class="workspace-th">
+							{{ t('workspace', 'Actions') }}
 						</th>
 					</tr>
 				</thead>
@@ -57,14 +61,14 @@
 						<td class="workspace-td">
 							<lazy-component :key="space.id + '-avatars'"
 								class="admin-avatars"
-								@show="initAdmins(space.id, space.name)">
+								@show="initAdmins(space.id)">
 								<div class="container-avatars">
 									<NcAvatar v-for="user in getFirstTenWorkspaceManagerUsers(space.name)"
 										:key="user.uid"
 										:style="{ marginRight: 2 + 'px' }"
-										:display-name="user.name"
-										:disable-menu="true"
-										:show-user-status="false"
+										:displayName="user.name"
+										:disableMenu="true"
+										:showUserStatus="false"
 										:user="user.uid" />
 									<div v-if="workspaceManagers(space).length > 10"
 										class="bubble-more-users">
@@ -72,6 +76,27 @@
 									</div>
 								</div>
 							</lazy-component>
+						</td>
+						<td v-if="$root.$data.isUserGeneralAdmin"
+							class="workspace-td">
+							<NcActions @click.stop>
+								<NcActionButton
+									:close-after-click="true"
+									@click="editedSpace = space">
+									<template #icon>
+										<NcIconSvgWrapper :path="mdiPencil" />
+									</template>
+									{{ t('workspace', 'Edit the workspace') }}
+								</NcActionButton>
+								<NcActionButton
+									:close-after-click="true"
+									@click="deletedSpace = space">
+									<template #icon>
+										<NcIconSvgWrapper :path="mdiDelete" />
+									</template>
+									{{ t('workspace', 'Delete space') }}
+								</NcActionButton>
+							</NcActions>
 						</td>
 					</tr>
 				</tbody>
@@ -86,6 +111,15 @@
 				</div>
 			</div>
 		</div>
+		<EditWorkspace v-if="editedSpace"
+			:space="editedSpace"
+			@close="editedSpace = null" />
+		<RemoveSpace v-if="deletedSpace"
+			:space-name="deletedSpace.name"
+			:deleting="deleting"
+			@close="deletedSpace = null"
+			@handle-cancel="deletedSpace = null"
+			@handle-delete="deleteSpace" />
 		<WorkspaceContentEmpty v-if="noWorkspaceForSearch"
 			:message="t('workspace', 'No workspaces found')" />
 		<WorkspaceContentEmpty v-else-if="hasNoWorkspaces"
@@ -94,19 +128,41 @@
 </template>
 
 <script>
+import NcActionButton from '@nextcloud/vue/components/NcActionButton'
+import NcActions from '@nextcloud/vue/components/NcActions'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
+import { mdiDelete, mdiPencil } from '@mdi/js'
+import EditWorkspace from './components/Modals/EditWorkspace.vue'
+import RemoveSpace from './RemoveSpace.vue'
 import PageLoader from './components/PageLoader.vue'
 import { WorkspacesLoader } from './mixins/WorkspacesLoader.mixin.js'
 import WorkspaceContentEmpty from './components/Content/Empty/WorkspaceContentEmpty.vue'
 
+const MANAGERS_BATCH_DELAY = 250
+
 export default {
 	name: 'SpaceTable',
 	components: {
+		EditWorkspace,
+		NcActionButton,
+		NcActions,
 		NcAvatar,
+		NcIconSvgWrapper,
 		PageLoader,
+		RemoveSpace,
 		WorkspaceContentEmpty,
 	},
 	mixins: [WorkspacesLoader],
+	data() {
+		return {
+			mdiDelete,
+			mdiPencil,
+			editedSpace: null,
+			deletedSpace: null,
+			deleting: false,
+		}
+	},
 	computed: {
 		noWorkspaceForSearch() {
 			return this.$store.state.countTotalWorkspaces === 0
@@ -126,12 +182,27 @@ export default {
 			this.$nextTick(() => this.$Lazyload.lazyLoadHandler())
 		},
 	},
+	created() {
+		this.pendingWorkspaceIds = new Set()
+		// Ids queued or awaiting an answer: a refresh of the lazy loading must not ask for them again
+		this.requestedWorkspaceIds = new Set()
+		this.flushTimer = null
+	},
+	beforeUnmount() {
+		clearTimeout(this.flushTimer)
+	},
 	beforeMount() {
 		if (this.$store.getters.countWorkspaces < this.$store.getters.countTotalWorkspacesByQuery) {
 			this.showNextPage()
 		}
 	},
 	methods: {
+		async deleteSpace() {
+			this.deleting = true
+			await this.$store.dispatch('deleteWorkspace', { space: this.deletedSpace })
+			this.deleting = false
+			this.deletedSpace = null
+		},
 		getQuota(quota) {
 			return this.$store.getters.convertQuotaForFrontend(quota)
 		},
@@ -151,14 +222,23 @@ export default {
 				},
 			})
 		},
-		initAdmins(id, name) {
+		initAdmins(id) {
 			const space = this.$store.getters.getSpaceById(id)
-			if (space !== null) {
-				if (space.managers !== null || Object.keys(space.users).length > 0) {
-					return
-				}
-				this.$store.dispatch('loadAdmins', { space })
+			if (!space || space.managers !== null || Object.keys(space.users).length > 0 || this.requestedWorkspaceIds.has(id)) {
+				return
 			}
+			this.requestedWorkspaceIds.add(id)
+			this.pendingWorkspaceIds.add(id)
+			// The window opens at the first row shown and does not restart: the rows
+			// shown together share one request, and none waits more than MANAGERS_BATCH_DELAY
+			this.flushTimer ??= setTimeout(() => this.loadPendingManagers(), MANAGERS_BATCH_DELAY)
+		},
+		loadPendingManagers() {
+			this.flushTimer = null
+			const workspaceIds = [...this.pendingWorkspaceIds]
+			this.pendingWorkspaceIds.clear()
+			this.$store.dispatch('loadManagers', { workspaceIds })
+				.finally(() => workspaceIds.forEach((id) => this.requestedWorkspaceIds.delete(id)))
 		},
 		getFirstTenWorkspaceManagerUsers(spacename) {
 			return this.$store.getters.getFirstTenWorkspaceManagerUsers(spacename)
@@ -220,15 +300,23 @@ td, td div {
 	text-align: start;
 }
 
+.with-actions .workspace-managers-th {
+	text-align: end;
+}
+
+.with-actions .admin-avatars {
+	justify-content: flex-end;
+}
+
 .total-workspaces-information {
 	width: 250px;
-	padding: 16px;
+	padding: calc(var(--default-grid-baseline) * 4);
 }
 
 .total-workspaces-information-element {
 	display: flex;
 	justify-content: left;
 	align-items: center;
-	gap: 8px;
+	gap: calc(var(--default-grid-baseline) * 2);
 }
 </style>

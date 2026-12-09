@@ -8,6 +8,7 @@ OC.L10N.register(
     "Settings" : "Sozlamalar",
     "Add" : "Qo'shish",
     "Quota" : "kvota",
+    "Actions" : "Faolliklar",
     "Users" : "Foydalanuvchilar",
     "Groups" : "Groups",
     "View profile" : "View profile",

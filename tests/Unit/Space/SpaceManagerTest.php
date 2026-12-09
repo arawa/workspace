@@ -30,15 +30,15 @@ use Mockery;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exceptions\BadRequestException;
+use OCA\Workspace\Exceptions\GroupFolderFunctionException;
+use OCA\Workspace\Exceptions\InvalidParamException;
 use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Exceptions\SpacenameExistException;
 use OCA\Workspace\Exceptions\WorkspaceNameSpecialCharException;
 use OCA\Workspace\Folder\RootFolder;
 use OCA\Workspace\Group\AddedGroups\AddedGroups;
-use OCA\Workspace\Group\Admin\AdminGroup;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Group\SubGroups\SubGroup;
-use OCA\Workspace\Group\User\UserGroup as UserWorkspaceGroup;
 use OCA\Workspace\Helper\FolderStorageManagerHelper;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use OCA\Workspace\Service\ColorCode;
@@ -51,11 +51,13 @@ use OCA\Workspace\Service\Group\WorkspaceGroupsResolver;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCA\Workspace\Service\User\UserFormatter;
 use OCA\Workspace\Service\UserService;
+use OCA\Workspace\Service\Validator\ColorValidator;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use OCA\Workspace\Service\WorkspaceService;
 use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\Services\IAppConfig;
 use OCP\Files\Cache\ICacheEntry;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -69,7 +71,6 @@ use Psr\Log\LoggerInterface;
 class SpaceManagerTest extends TestCase {
 
 	private MockObject&AddedGroups $addedGroups;
-	private MockObject&AdminGroup $adminGroup;
 	private MockObject&AdminUserGroup $adminUserGroup;
 	private MockObject&ColorCode $colorCode;
 	private MockObject&ConnectedGroupsService $conntectedGroupService;
@@ -84,7 +85,6 @@ class SpaceManagerTest extends TestCase {
 	private MockObject&UserFormatter $userFormatter;
 	private MockObject&UserGroup $userGroup;
 	private MockObject&UserService $userService;
-	private MockObject&UserWorkspaceGroup $userWorkspaceGroup;
 	private MockObject&WorkspaceCheckService $workspaceCheck;
 	private MockObject&WorkspaceManagerGroup $workspaceManagerGroup;
 	private MockObject&WorkspaceService $workspaceService;
@@ -100,7 +100,6 @@ class SpaceManagerTest extends TestCase {
 		parent::setUp();
 
 		$this->addedGroups = $this->createMock(AddedGroups::class);
-		$this->adminGroup = $this->createMock(AdminGroup::class);
 		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
 		$this->colorCode = $this->createMock(ColorCode::class);
 		$this->conntectedGroupService = $this->createMock(ConnectedGroupsService::class);
@@ -115,7 +114,6 @@ class SpaceManagerTest extends TestCase {
 		$this->userGroup = $this->createMock(UserGroup::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->userService = $this->createMock(UserService::class);
-		$this->userWorkspaceGroup = $this->createMock(UserWorkspaceGroup::class);
 		$this->workspaceCheck = $this->createMock(WorkspaceCheckService::class);
 		$this->workspaceManagerGroup = $this->createMock(WorkspaceManagerGroup::class);
 		$this->workspaceService = $this->createMock(WorkspaceService::class);
@@ -131,13 +129,11 @@ class SpaceManagerTest extends TestCase {
 			$this->rootFolder,
 			$this->workspaceCheck,
 			$this->userGroup,
-			$this->adminGroup,
 			$this->adminUserGroup,
 			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
-			$this->userWorkspaceGroup,
 			$this->spaceMapper,
 			$this->conntectedGroupService,
 			$this->logger,
@@ -149,7 +145,8 @@ class SpaceManagerTest extends TestCase {
 			$this->colorCode,
 			$this->userSession,
 			$this->workspaceFormatter,
-			$this->workspaceOcsFormatter
+			$this->workspaceOcsFormatter,
+			new ColorValidator(),
 		);
 	}
 
@@ -250,13 +247,11 @@ class SpaceManagerTest extends TestCase {
 			$this->rootFolder,
 			$this->workspaceCheck,
 			$this->userGroup,
-			$this->adminGroup,
 			$this->adminUserGroup,
 			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
-			$this->userWorkspaceGroup,
 			$this->spaceMapper,
 			$this->conntectedGroupService,
 			$this->logger,
@@ -268,7 +263,8 @@ class SpaceManagerTest extends TestCase {
 			$this->colorCode,
 			$this->userSession,
 			$workspaceFormatter,
-			$this->workspaceOcsFormatter
+			$this->workspaceOcsFormatter,
+			new ColorValidator(),
 		);
 
 		$actual = $spaceManager->get($spaceId);
@@ -613,6 +609,52 @@ class SpaceManagerTest extends TestCase {
 		$this->spaceManager->create('Espace01');
 	}
 
+	/**
+	 * The name is trimmed before the checks: "Espace01 " used to pass the
+	 * duplicate check, then was stored as "Espace01", a second one.
+	 */
+	public function testChecksTheTrimmedNameForDuplicates(): void {
+		$this->expectException(SpacenameExistException::class);
+
+		$this->workspaceCheck
+			->expects($this->once())
+			->method('isExist')
+			->with('Espace01')
+			->willReturn(true)
+		;
+
+		$this->spaceManager->create(" Espace01 \n");
+	}
+
+	public function testRefusesANameMadeOfBlanks(): void {
+		$this->expectException(BadRequestException::class);
+
+		$this->spaceManager->create('   ');
+	}
+
+	public function testRefusesToRemoveUsersWhenTheManagerGroupIsMissing(): void {
+		$this->groupManager->method('get')->with('SPACE-GE-1')->willReturn(null);
+		$group = $this->createMock(IGroup::class);
+		$group->expects($this->never())->method('removeUser');
+
+		$this->expectException(\OCP\AppFramework\OCS\OCSNotFoundException::class);
+
+		$this->spaceManager->removeUsersFromUserGroup(['id' => 1, 'groups' => ['SPACE-U-1' => []]], $group, []);
+	}
+
+	public function testRefusesToRenameToANameMadeOfBlanks(): void {
+		$space = new Space();
+		$space->setSpaceId(1);
+		$space->setGroupfolderId(1);
+		$space->setSpaceName('Espace01');
+		$this->spaceMapper->method('find')->willReturn($space);
+		$this->folderHelper->expects($this->never())->method('renameFolder');
+
+		$this->expectException(BadRequestException::class);
+
+		$this->spaceManager->rename(1, " \t ");
+	}
+
 	private function createSubGroup(
 		int $id,
 		int $groupfolderId,
@@ -681,6 +723,27 @@ class SpaceManagerTest extends TestCase {
 		$actual = $this->createSubgroup($id, $groupfolderId, $spacename, $gid, $groupname);
 
 		$this->assertInstanceOf(IGroup::class, $actual, "The createSubGroup function doesn't return a IGroup instance.");
+	}
+
+	public function testCreateSubgroupDeletesTheGroupItCannotAttach(): void {
+		$space = $this->createMock(Space::class);
+		$space->method('getSpaceName')->willReturn('Espace01');
+		$space->method('getGroupfolderId')->willReturn(42);
+		$this->spaceMapper->method('find')->with(1)->willReturn($space);
+
+		$group = $this->createMock(IGroup::class);
+		$group->method('getGID')->willReturn('SPACE-G-HR-1');
+		$this->subGroup->method('create')->willReturn($group);
+
+		$this->folderHelper
+			->method('addApplicableGroup')
+			->willThrowException(new \RuntimeException('groupfolders failed'))
+		;
+
+		$group->expects($this->once())->method('delete');
+
+		$this->expectException(\RuntimeException::class);
+		$this->spaceManager->createSubgroup(1, 'HR');
 	}
 
 	public function testPreventDuplicateCreateSubgroup(): void {
@@ -977,6 +1040,9 @@ class SpaceManagerTest extends TestCase {
 	}
 
 	public function testFindAll(): void {
+		$rootCacheEntry = $this->createMock(ICacheEntry::class);
+		$rootCacheEntry->method('getSize')->willReturn(0);
+
 		$groupfolder
 			= [
 				'id' => 1,
@@ -986,7 +1052,7 @@ class SpaceManagerTest extends TestCase {
 					'SPACE-U-1' => 31
 				],
 				'quota' => -3,
-				'size' => 0,
+				'root_cache_entry' => $rootCacheEntry,
 				'acl' => true,
 				'manage' => [
 					[
@@ -1020,9 +1086,9 @@ class SpaceManagerTest extends TestCase {
 		$folderDefinition = $this->createMock('OCA\GroupFolders\Folder\FolderWithMappingsAndCache');
 
 		$this->folderHelper
-			->expects($this->any())
-			->method('getFolder')
-			->willReturnOnConsecutiveCalls($folderDefinition)
+			->expects($this->once())
+			->method('getAllFoldersWithSize')
+			->willReturn([1 => $folderDefinition])
 		;
 
 		$folderDefinition
@@ -1122,7 +1188,7 @@ class SpaceManagerTest extends TestCase {
 				[
 					'id' => 1,
 					'mount_point' => 'Espace01',
-					'groups' => [
+					'groups' => (object)[
 						'SPACE-GE-1' => [
 							'gid' => 'SPACE-GE-1',
 							'displayName' => 'WM-Espace01',
@@ -1162,6 +1228,100 @@ class SpaceManagerTest extends TestCase {
 		;
 
 		$this->assertEquals($expected, $actual);
+	}
+
+	public function testFindAllSkipsWorkspaceWithoutGroupfolder(): void {
+		$workspace = [
+			'id' => 1,
+			'groupfolder_id' => 1,
+			'name' => 'Espace01',
+			'color_code' => '#46221f',
+		];
+
+		$this->workspaceService->method('getAll')->willReturn([$workspace]);
+		$this->folderHelper->method('getAllFoldersWithSize')->willReturn([]);
+
+		$this->logger
+			->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('Espace01'))
+		;
+
+		$this->assertSame([], $this->spaceManager->findAll());
+	}
+
+	public function testFindAllFetchesTheGroupfoldersInOneCall(): void {
+		$this->workspaceService->method('getAll')->willReturn([
+			['id' => 1, 'groupfolder_id' => 1, 'name' => 'Espace01', 'color_code' => '#46221f'],
+			['id' => 2, 'groupfolder_id' => 2, 'name' => 'Espace02', 'color_code' => '#46221f'],
+		]);
+
+		$this->folderHelper
+			->expects($this->once())
+			->method('getAllFoldersWithSize')
+			->willReturn([])
+		;
+		$this->folderHelper->expects($this->never())->method('getFolder');
+
+		$this->spaceManager->findAll();
+	}
+
+	public function testFindAllLetTheGroupfolderFailureThrough(): void {
+		$this->workspaceService->method('getAll')->willReturn([
+			['id' => 1, 'groupfolder_id' => 1, 'name' => 'Espace01', 'color_code' => '#46221f'],
+		]);
+		$this->folderHelper
+			->method('getAllFoldersWithSize')
+			->willThrowException(new GroupFolderFunctionException('boom'))
+		;
+
+		$this->expectException(GroupFolderFunctionException::class);
+
+		$this->spaceManager->findAll();
+	}
+
+	public function testFindAddedGroupIdsKeepsOnlyTheAttachedNextcloudGroups(): void {
+		$space = new Space();
+		$space->setSpaceId(1);
+		$space->setGroupfolderId(10);
+
+		$this->spaceMapper->method('find')->with(1)->willReturn($space);
+		$this->rootFolder->method('getRootFolderStorageId')->willReturn(2);
+
+		$folder = $this->createMock('OCA\GroupFolders\Folder\FolderWithMappingsAndCache');
+		$folder
+			->method('toArray')
+			->willReturn([
+				'groups' => [
+					'SPACE-GE-1' => 31,
+					'SPACE-U-1' => 31,
+					'Marketing' => 31,
+					'Compta' => 31,
+					'missing-group' => 31,
+				],
+			])
+		;
+		$this->folderHelper->method('getFolder')->with(10, 2)->willReturn($folder);
+
+		$groups = [];
+		foreach (['SPACE-GE-1' => 'WM-Espace01', 'SPACE-U-1' => 'U-Espace01', 'Marketing' => 'Marketing', 'Compta' => 'G-Compta'] as $gid => $displayName) {
+			$group = $this->createMock(IGroup::class);
+			$group->method('getGID')->willReturn($gid);
+			$group->method('getDisplayName')->willReturn($displayName);
+			// Formatting the groups is what get() does and this lookup avoids.
+			$group->expects($this->never())->method('getUsers');
+			$group->expects($this->never())->method('count');
+			$groups[] = [$gid, $group];
+		}
+		$this->groupManager->method('get')->willReturnMap($groups);
+
+		$this->assertSame(['Marketing'], $this->spaceManager->findAddedGroupIds(1));
+	}
+
+	public function testFindAddedGroupIdsOfAMissingWorkspace(): void {
+		$this->spaceMapper->method('find')->willReturn(null);
+
+		$this->assertSame([], $this->spaceManager->findAddedGroupIds(1));
 	}
 
 	public function testRemoveUsersFromWorkspace(): void {
@@ -1208,15 +1368,25 @@ class SpaceManagerTest extends TestCase {
 			->willReturnOnConsecutiveCalls(false, false)
 		;
 
+		/** @var IGroup&MockObject */
+		$addedGroup = $this->createMock(IGroup::class);
+		$addedGroup
+			->expects($this->never())
+			->method('removeUser')
+		;
+
 		$this->groupManager
 			->expects($this->any())
 			->method('get')
-			->willReturnCallback(function ($gid) use ($userGroup, $managerGroup) {
+			->willReturnCallback(function ($gid) use ($userGroup, $managerGroup, $addedGroup) {
 				if ($gid === 'SPACE-U-1') {
 					return $userGroup;
 				}
 				if ($gid === 'SPACE-GE-1') {
 					return $managerGroup;
+				}
+				if ($gid === 'Compta') {
+					return $addedGroup;
 				}
 			})
 		;
@@ -1257,13 +1427,11 @@ class SpaceManagerTest extends TestCase {
 				$this->rootFolder,
 				$this->workspaceCheck,
 				$this->userGroup,
-				$this->adminGroup,
 				$this->adminUserGroup,
 				$this->addedGroups,
 				$this->folderStorageManagerHelper,
 				$this->subGroup,
 				$this->userManager,
-				$this->userWorkspaceGroup,
 				$this->spaceMapper,
 				$this->conntectedGroupService,
 				$this->logger,
@@ -1275,7 +1443,8 @@ class SpaceManagerTest extends TestCase {
 				$this->colorCode,
 				$this->userSession,
 				$this->workspaceFormatter,
-				$this->workspaceOcsFormatter
+				$this->workspaceOcsFormatter,
+				new ColorValidator(),
 			])
 			->onlyMethods(['get'])
 			->getMock()
@@ -1285,9 +1454,12 @@ class SpaceManagerTest extends TestCase {
 			->method('get')
 			->willReturn([
 				// other data...
+				'id' => $spaceId,
 				'groups' => [
 					'SPACE-U-1' => [],
 					'SPACE-GE-1' => [],
+					// A Nextcloud group, kept as its members are not the workspace's.
+					'Compta' => ['displayName' => 'G-Compta'],
 				]])
 		;
 
@@ -1397,13 +1569,50 @@ class SpaceManagerTest extends TestCase {
 			->with($user)
 		;
 
-		$this->adminGroup
+		$this->adminUserGroup
 			->expects($this->once())
 			->method('addUser')
-			->with($user, $spaceId)
+			->with($user)
 		;
 
 		$this->spaceManager->addUserAsWorkspaceManager($spaceId, $uid);
+	}
+
+	public function testAddUserAsWorkspaceManagerAddsUserToUserGroupWhenNotMember(): void {
+		$user = $this->createMock(IUser::class);
+		$managerGroup = $this->createMock(IGroup::class);
+		$userGroup = $this->createMock(IGroup::class);
+
+		$this->userManager->method('get')->willReturn($user);
+		$this->groupManager->method('get')->willReturn($managerGroup, $userGroup);
+		$userGroup->method('inGroup')->willReturn(false);
+
+		$userGroup
+			->expects($this->once())
+			->method('addUser')
+			->with($user)
+		;
+
+		$this->spaceManager->addUserAsWorkspaceManager(4, 'user01');
+	}
+
+	public function testAddUserAsWorkspaceManagerThrowsWhenUserDoesNotExist(): void {
+		$this->userManager->method('get')->willReturn(null);
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessage("The user user01 doesn't exist.");
+
+		$this->spaceManager->addUserAsWorkspaceManager(4, 'user01');
+	}
+
+	public function testAddUserAsWorkspaceManagerThrowsWhenAGroupIsMissing(): void {
+		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$this->groupManager->method('get')->willReturn($this->createMock(IGroup::class), null);
+
+		$this->expectException(NotFoundException::class);
+		$this->expectExceptionMessage('SPACE-GE-4 and SPACE-U-4 must both exist.');
+
+		$this->spaceManager->addUserAsWorkspaceManager(4, 'user01');
 	}
 
 	public function testRemoveUsersFromSubGroup(): void {
@@ -1524,6 +1733,17 @@ class SpaceManagerTest extends TestCase {
 					],
 					'usersCount' => 0,
 					'slug' => 'SPACE-G-Admin-1'
+				],
+				// A Nextcloud group named like a subgroup: never looked up
+				// below, so its members are left in it.
+				'Compta' => [
+					'gid' => 'Compta',
+					'displayName' => 'G-Compta',
+					'types' => [
+						'Database'
+					],
+					'usersCount' => 0,
+					'slug' => 'Compta'
 				],
 			],
 			'quota' => -3,
@@ -2033,7 +2253,7 @@ class SpaceManagerTest extends TestCase {
 			->with($newSpaceName, $spaceId)
 		;
 
-		$this->spaceManager->rename($spaceId, $newSpaceName);
+		$this->assertSame($newSpaceName, $this->spaceManager->rename($spaceId, ' ' . $newSpaceName . ' '));
 	}
 
 	public function testRenameWorkspaceWithSpecialCharacter(): void {
@@ -2111,6 +2331,100 @@ class SpaceManagerTest extends TestCase {
 	}
 
 	/**
+	 * Sets the display prefixes of the user and manager groups, which
+	 * GroupsWorkspace keeps in static properties.
+	 */
+	private function setDisplayPrefixes(string $userPrefix, string $managerPrefix): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig
+			->method('getAppValue')
+			->willReturnCallback(fn (string $key) => $key === 'DISPLAY_PREFIX_USER_GROUP' ? $userPrefix : $managerPrefix)
+		;
+
+		new UserGroup($this->groupManager, $appConfig);
+	}
+
+	/**
+	 * Workspace 1, named Espace01, as get() returns it.
+	 */
+	private function workspaceToRename(): array {
+		$groups = [
+			'SPACE-U-1' => 'U-Espace01',
+			// A manager group named before 3.0.
+			'SPACE-GE-1' => 'GE-Espace01',
+			'SPACE-G-HR-1' => 'G-HR-Espace01',
+			// A subgroup created before 3.0.
+			'Finance-1' => 'G-Finance-Espace01',
+			// A subgroup renamed by hand.
+			'SPACE-G-Legal-1' => 'G-Legal',
+			// An added group whose name starts with G-.
+			'Compta' => 'G-Compta-Espace01',
+		];
+
+		$formatted = [];
+		foreach ($groups as $gid => $displayName) {
+			$formatted[$gid] = ['gid' => $gid, 'displayName' => $displayName];
+		}
+
+		return ['id' => 1, 'name' => 'Espace01', 'groups' => $formatted];
+	}
+
+	/**
+	 * @return array<string, IGroup&MockObject>
+	 */
+	private function mockGroupsToRename(): array {
+		$groups = [];
+		foreach (array_keys($this->workspaceToRename()['groups']) as $gid) {
+			$groups[$gid] = $this->createMock(IGroup::class);
+		}
+
+		$this->groupManager->method('get')->willReturnCallback(fn (string $gid) => $groups[$gid] ?? null);
+
+		return $groups;
+	}
+
+	public function testRenameOwnGroupsRenamesTheWorkspacesOwnGroups(): void {
+		// Set here: another test may have left other prefixes behind.
+		$this->setDisplayPrefixes('U-', 'WM-');
+		$groups = $this->mockGroupsToRename();
+
+		$expected = [
+			'SPACE-U-1' => 'U-Espace02',
+			'SPACE-GE-1' => 'WM-Espace02',
+			'SPACE-G-HR-1' => 'G-HR-Espace02',
+			'Finance-1' => 'G-Finance-Espace02',
+		];
+		foreach ($expected as $gid => $displayName) {
+			$groups[$gid]->expects($this->once())->method('setDisplayName')->with($displayName);
+		}
+		// Not named after the workspace, or not one of its own groups.
+		$groups['SPACE-G-Legal-1']->expects($this->never())->method('setDisplayName');
+		$groups['Compta']->expects($this->never())->method('setDisplayName');
+
+		$this->assertSame($expected, $this->spaceManager->renameOwnGroups($this->workspaceToRename(), 'Espace02'));
+	}
+
+	public function testRenameOwnGroupsUsesTheConfiguredPrefixes(): void {
+		$groups = $this->mockGroupsToRename();
+
+		$groups['SPACE-U-1']->expects($this->once())->method('setDisplayName')->with('Members-Espace02');
+		$groups['SPACE-GE-1']->expects($this->once())->method('setDisplayName')->with('Admins-Espace02');
+
+		$this->setDisplayPrefixes('Members-', 'Admins-');
+		try {
+			$this->spaceManager->renameOwnGroups($this->workspaceToRename(), 'Espace02');
+		} finally {
+			$this->setDisplayPrefixes('U-', 'WM-');
+		}
+	}
+
+	public function testRenameOwnGroupsSkipsAGroupThatNoLongerExists(): void {
+		$this->groupManager->method('get')->willReturn(null);
+
+		$this->assertSame([], $this->spaceManager->renameOwnGroups($this->workspaceToRename(), 'Espace02'));
+	}
+
+	/**
 	 * get() is not mocked: remove() must read the groupfolder id
 	 * from what WorkspaceFormatter really returns.
 	 */
@@ -2142,6 +2456,7 @@ class SpaceManagerTest extends TestCase {
 				'groups' => [
 					'SPACE-GE-1' => 31,
 					'SPACE-U-1' => 31,
+					'Compta' => 31,
 				],
 				'root_cache_entry' => null,
 			])
@@ -2153,13 +2468,28 @@ class SpaceManagerTest extends TestCase {
 			->willReturn($folder)
 		;
 
+		$manager = $this->createMock(IUser::class);
+		$manager->method('getUID')->willReturn('bob');
+		$this->userService->method('canRemoveWorkspaceManagers')->with($manager)->willReturn(true);
+		$this->adminUserGroup->expects($this->once())->method('removeUser')->with($manager);
+
 		$groups = [];
 		foreach (['SPACE-GE-1', 'SPACE-U-1'] as $gid) {
 			$group = $this->createMock(IGroup::class);
 			$group->method('getGID')->willReturn($gid);
 			$group->expects($this->once())->method('delete');
+			if ($gid === 'SPACE-GE-1') {
+				$group->method('getUsers')->willReturn([$manager]);
+			}
 			$groups[] = [$gid, $group];
 		}
+
+		// A Nextcloud group whose name makes it look like a subgroup.
+		$addedGroup = $this->createMock(IGroup::class);
+		$addedGroup->method('getGID')->willReturn('Compta');
+		$addedGroup->method('getDisplayName')->willReturn('G-Compta');
+		$addedGroup->expects($this->never())->method('delete');
+		$groups[] = ['Compta', $addedGroup];
 
 		$this->groupManager
 			->method('get')
@@ -2189,13 +2519,11 @@ class SpaceManagerTest extends TestCase {
 			$this->rootFolder,
 			$this->workspaceCheck,
 			$this->userGroup,
-			$this->adminGroup,
 			$this->adminUserGroup,
 			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
-			$this->userWorkspaceGroup,
 			$this->spaceMapper,
 			$this->conntectedGroupService,
 			$this->logger,
@@ -2210,9 +2538,33 @@ class SpaceManagerTest extends TestCase {
 				new WorkspaceGroupsResolver($this->groupManager, $this->logger),
 				$this->userService,
 			),
-			$this->workspaceOcsFormatter
+			$this->workspaceOcsFormatter,
+			new ColorValidator(),
 		);
 
 		$spaceManager->remove((string)$spaceId);
+	}
+
+	public function testSetsAValidColor(): void {
+		$space = new Space();
+		$this->spaceMapper
+			->expects($this->once())
+			->method('updateColorCode')
+			->with('#5ca609', 3)
+			->willReturn($space);
+
+		$this->assertSame($space, $this->spaceManager->setColor(3, '#5ca609'));
+	}
+
+	/**
+	 * setColor() is the only place a color is written: an invalid one must
+	 * never reach the database, whichever route or command calls it.
+	 */
+	public function testNeverStoresAnInvalidColor(): void {
+		$this->spaceMapper->expects($this->never())->method('updateColorCode');
+
+		$this->expectException(InvalidParamException::class);
+
+		$this->spaceManager->setColor(3, 'red; background: url(https://example.com/x.png)');
 	}
 }

@@ -24,9 +24,12 @@
 
 namespace OCA\Workspace\Service\Group;
 
+use OCA\Workspace\AppInfo\Application;
 use OCA\Workspace\Db\Space;
 use OCP\AppFramework\Services\IAppConfig;
+use OCP\IAppConfig as IGlobalAppConfig;
 use OCP\IGroup;
+use OCP\Server;
 
 abstract class GroupsWorkspace {
 	private const GID_SPACE_MANAGER = 'GE-';
@@ -41,20 +44,29 @@ abstract class GroupsWorkspace {
 	protected const PREFIX_GID_USERS = self::GID_SPACE . self::GID_SPACE_USERS;
 	protected const PREFIX_GID_SUBGROUPS = self::GID_SPACE . self::GID_SPACE_SUBGROUP;
 
-	protected static string $DISPLAY_PREFIX_MANAGER_GROUP;
-	protected static string $DISPLAY_PREFIX_USER_GROUP;
+	protected static ?string $DISPLAY_PREFIX_MANAGER_GROUP = null;
+	protected static ?string $DISPLAY_PREFIX_USER_GROUP = null;
 
 	public function __construct(IAppConfig $appConfig) {
 		self::$DISPLAY_PREFIX_MANAGER_GROUP = $appConfig->getAppValue('DISPLAY_PREFIX_MANAGER_GROUP', self::DEFAULT_DISPLAY_PREFIX_MANAGER_GROUP);
 		self::$DISPLAY_PREFIX_USER_GROUP = $appConfig->getAppValue('DISPLAY_PREFIX_USER_GROUP', self::DEFAULT_DISPLAY_PREFIX_USER_GROUP);
 	}
 
+	/**
+	 * Since Nextcloud 32 on PHP 8.4, injected services are lazy ghosts: their
+	 * constructor, which sets the prefixes, only runs once the instance is used.
+	 * A static call does not use it, so the prefix is read here when unset.
+	 */
 	public static function getDisplayPrefixManagerGroup(): string {
-		return self::$DISPLAY_PREFIX_MANAGER_GROUP;
+		return self::$DISPLAY_PREFIX_MANAGER_GROUP ??= self::readDisplayPrefix('DISPLAY_PREFIX_MANAGER_GROUP', self::DEFAULT_DISPLAY_PREFIX_MANAGER_GROUP);
 	}
 
 	public static function getDisplayPrefixUserGroup(): string {
-		return self::$DISPLAY_PREFIX_USER_GROUP;
+		return self::$DISPLAY_PREFIX_USER_GROUP ??= self::readDisplayPrefix('DISPLAY_PREFIX_USER_GROUP', self::DEFAULT_DISPLAY_PREFIX_USER_GROUP);
+	}
+
+	private static function readDisplayPrefix(string $key, string $default): string {
+		return Server::get(IGlobalAppConfig::class)->getValueString(Application::APP_ID, $key, $default);
 	}
 
 	public static function isWorkspaceUserGroupId(string $gid): bool {

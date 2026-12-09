@@ -12,6 +12,7 @@ OC.L10N.register(
     "Settings" : "Arventennoù",
     "Network error" : "Fazi network",
     "Quota" : "Quota",
+    "Actions" : "Oberoù",
     "Users" : "Implijer",
     "Groups" : "Strolladoù",
     "View profile" : "Gwelet ar profil",

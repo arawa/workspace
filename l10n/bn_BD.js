@@ -8,6 +8,7 @@ OC.L10N.register(
     "Settings" : "সেটিংস",
     "Add" : "যোগ কর",
     "Quota" : "কোটা",
+    "Actions" : "পদক্ষেপসমূহ",
     "Users" : "ব্যবহারকারী",
     "Groups" : "গোষ্ঠীসমূহ",
     "Save" : "সংরক্ষণ"

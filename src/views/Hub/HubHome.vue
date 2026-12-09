@@ -1,5 +1,5 @@
 <template>
-	<NcAppContent app-name="hub">
+	<NcAppContent>
 		<div v-if="space" class="hub-home">
 			<h1 class="titles-for-space space-title">
 				{{ space.name }}
@@ -8,7 +8,7 @@
 				class="readme-content">
 				<NcRichText class="markdown-content"
 					:text="readmeContent"
-					:use-markdown="true" />
+					:useMarkdown="true" />
 			</div>
 			<div class="container-hub">
 				<HubItem
@@ -21,7 +21,7 @@
 				<HubItem
 					:path="`/workspace/${spaceId}`"
 					:title="t('workspace', 'Users')"
-					:path-icon="mdiAccountMultiple" />
+					:pathIcon="mdiAccountMultiple" />
 			</div>
 		</div>
 	</NcAppContent>
@@ -71,11 +71,13 @@ export default {
 			teamfolderDarkIcon: null,
 		}
 	},
-	created() {
-		this.loadHub()
-	},
-	updated() {
-		this.loadHub()
+	watch: {
+		spaceId: {
+			handler() {
+				this.loadHub()
+			},
+			immediate: true,
+		},
 	},
 	methods: {
 		// Loads the hub of the workspace. One the user is not a member of is missing from the
@@ -123,9 +125,9 @@ export default {
 
 <style>
 .hub-home {
-	margin: 12px auto;
+	margin: calc(var(--default-grid-baseline) * 3) auto;
 	width: 46rem;
-	padding: 8px;
+	padding: calc(var(--default-grid-baseline) * 2);
 }
 
 .space-title {
