@@ -8,6 +8,7 @@ OC.L10N.register(
     "Settings" : "Podešavanje",
     "Add" : "Dodaj",
     "Quota" : "Kvota",
+    "Actions" : "Radnje",
     "Users" : "Korisnici",
     "Groups" : "Grupe",
     "Appearance" : "Izgled",
