@@ -152,6 +152,29 @@ export function isSpaceUsers(group) {
 }
 
 /**
+ * @param {number} spaceId of a workspace
+ * @param {string} gid it's an id (string format) of a group
+ * @return {Promise}
+ * @throws {AddGroupToGroupfolderError}
+ */
+export function addGroupToWorkspace(spaceId, gid) {
+	return axios.post(generateUrl(`/apps/workspace/spaces/${spaceId}/group-attach`), {
+		gid,
+	})
+		.then(resp => {
+			return resp.data
+		})
+		.catch(error => {
+			showNotificationError(
+				t('workspace', 'Error adding group'),
+				t('workspace', 'Impossible to attach the {gid} group to workspace. May be a problem with the connection?', { gid }),
+				5000)
+			console.error('Impossible to attach the group to workspace. May be a problem with the connection?', gid, error)
+			throw new AddGroupToGroupfolderError('Error to add Space Manager group in the groupfolder')
+		})
+}
+
+/**
  * @param {number} spaceId it's the id relative to workspace
  * @return {Promise}
  */
