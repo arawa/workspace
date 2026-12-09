@@ -24,6 +24,7 @@ import axios from '@nextcloud/axios'
 import { PREFIX_MANAGER, PREFIX_USER } from '../constants.js'
 import { generateUrl } from '@nextcloud/router'
 import BadCreateError from '../Errors/BadCreateError.js'
+import AddGroupToGroupfolderError from '../Errors/Groupfolders/AddGroupToGroupfolderError.js'
 import showNotificationError, { showCreatingWorkspaceNotification } from './Notifications/NotificationError.js'
 
 /**
