@@ -14,6 +14,7 @@ OC.L10N.register(
     "Add" : "Amestar",
     "No users" : "Nun hai nengún usuariu…",
     "Quota" : "Cuota",
+    "Actions" : "Aiciones",
     "Users" : "Usuarios",
     "Role" : "Rol",
     "Groups" : "Grupos",

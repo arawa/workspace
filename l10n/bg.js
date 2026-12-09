@@ -16,6 +16,7 @@ OC.L10N.register(
     "Network error" : "Мрежова грешка",
     "Add" : "Добавяне",
     "Quota" : "Квота",
+    "Actions" : "Действия",
     "Role" : "Роля",
     "Groups" : "Групи",
     "View profile" : "Преглед на профил",
