@@ -7,7 +7,7 @@ use OCA\Workspace\Service\Group\WorkspaceGroupsResolver;
 use OCA\Workspace\Service\UserService;
 
 /**
- * Formats a workspace for the Vue front (routes of appinfo/routes.php).
+ * Formats a workspace for the Vue front (its #[FrontpageRoute] routes).
  *
  * Not the shape of the public OCS API: see Ocs\WorkspaceOcsFormatter.
  *

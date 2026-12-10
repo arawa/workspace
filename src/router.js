@@ -34,6 +34,8 @@ const baseRoute = generateUrl('/apps/workspace/')
 const router = createRouter({
 	history: createWebHistory(baseRoute),
 	linkActiveClass: 'active',
+	// A new top-level path must also join the catch-all route of PageController::index,
+	// or reloading its page gets a 404
 	routes: [
 		{
 			path: '/',

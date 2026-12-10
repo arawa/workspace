@@ -45,8 +45,8 @@ const serverUrl = (path) => Cypress.config('baseUrl').replace(/\/index\.php\/?$/
 // The URL of a route of the OCS API of the app
 export const ocsUrl = (path) => serverUrl(`/ocs/v2.php/apps/workspace/api/v1${path}`)
 
-// cy.request() as the given user. The OCS-APIRequest header also lets the routes of
-// appinfo/routes.php skip their CSRF check. Nextcloud picks the session cookie left by a
+// cy.request() as the given user. The OCS-APIRequest header also lets the #[FrontpageRoute]
+// routes skip their CSRF check. Nextcloud picks the session cookie left by a
 // previous request over the Basic auth, so the cookies are cleared first: this also logs
 // out the page of a cy.login(), so call it before cy.login(), never after
 const request = (user, method, url, body, options) => {

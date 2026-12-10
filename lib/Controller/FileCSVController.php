@@ -45,6 +45,7 @@ use OCA\Workspace\User\UserFinder;
 use OCA\Workspace\Users\UserFormatter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\IRootFolder;
@@ -179,6 +180,7 @@ class FileCSVController extends Controller {
 	 * Returns formatted list of existing users of the instance.
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/space/{spaceId}/import-users/local')]
 	public function import(?int $spaceId = null): JSONResponse {
 		try {
 			$space = $this->spaceManager->get($spaceId);
@@ -207,6 +209,7 @@ class FileCSVController extends Controller {
 	 * Returns formatted list of existing users of the instance.
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/space/{spaceId}/import-users/files')]
 	public function getFromFiles(?int $spaceId = null):JSONResponse {
 		try {
 			$params = $this->request->getParams();
