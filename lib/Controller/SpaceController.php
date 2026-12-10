@@ -30,6 +30,8 @@ use OCA\Workspace\Exceptions\InvalidParamException;
 use OCA\Workspace\Service\SpaceService;
 use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
@@ -45,9 +47,10 @@ class SpaceController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/workspaces/{spaceId}/color')]
 	public function updateColorCode(string $colorCode, int $spaceId): DataResponse {
 		try {
 			return new DataResponse($this->spaceManager->setColor($spaceId, $colorCode));

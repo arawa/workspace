@@ -91,9 +91,10 @@ class WorkspaceController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @param string $spaceName
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/spaces')]
 	public function createWorkspace(string $spaceName): JSONResponse {
 		// The rule combines two roles and an app setting, which no annotation
 		// expresses: it is checked here. An earlier `@WorkspaceManagerAccessMiddleware`
@@ -132,11 +133,11 @@ class WorkspaceController extends Controller {
 	 *
 	 * Deletes the workspace, and the corresponding groupfolder and groups
 	 *
-	 * @NoAdminRequired
 	 * @GeneralManagerRequired
 	 * @param int $spaceId
-	 *
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'DELETE', url: '/spaces/{spaceId}')]
 	public function destroy(int $spaceId): JSONResponse {
 		$space = $this->spaceManager->get($spaceId);
 		$groups = [];
@@ -168,10 +169,9 @@ class WorkspaceController extends Controller {
 	 * @param string|null $search filter workspaces by name
 	 * @param int|null $offset is the page (offset) number for pagination.
 	 * @param int|null $limit is the number of workspaces per page.
-	 *
-	 * @NoAdminRequired
-	 *
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/spaces')]
 	public function findAll(?string $search = null, ?int $offset = null, ?int $limit = null): JSONResponse {
 		if ($this->userService->isUserGeneralAdmin()) {
 			$workspaces = $this->workspaceService->getAll($offset, $limit, $search);
@@ -256,10 +256,9 @@ class WorkspaceController extends Controller {
 		]);
 	}
 
-	/**
-	 * @NoAdminRequired
-	 */
+	#[NoAdminRequired]
 	#[WorkspaceMemberRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/spaces/{spaceId}/users')]
 	public function getUsers(int $spaceId): JSONResponse {
 
 		$space = $this->spaceMapper->find($spaceId);
@@ -287,10 +286,9 @@ class WorkspaceController extends Controller {
 		return new JSONResponse($users);
 	}
 
-	/**
-	 * @NoAdminRequired
-	 */
+	#[NoAdminRequired]
 	#[WorkspaceMemberRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/space/{spaceId}/admin-users')]
 	public function getAdmins(int $spaceId): JSONResponse {
 
 		$space = $this->spaceMapper->find($spaceId);
@@ -366,11 +364,12 @@ class WorkspaceController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @GeneralManagerRequired
 	 * @param int $spaceId of workspace
 	 * @param int $quota in bytes
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/spaces/{spaceId}/quota')]
 	public function updateQuota(int $spaceId, int $quota): JSONResponse {
 
 		$space = $this->spaceMapper->find($spaceId);
@@ -398,9 +397,10 @@ class WorkspaceController extends Controller {
 	 * The workspace is read on the server, never from the request: the roles
 	 * and groups of the users found are those of this workspace only.
 	 *
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/autoComplete/{term}/{spaceId}')]
 	public function lookupUsers(string $term, int $spaceId): JSONResponse {
 		$space = $this->spaceManager->get($spaceId);
 		$users = $this->workspaceService->autoComplete($term, $space);
@@ -409,7 +409,8 @@ class WorkspaceController extends Controller {
 
 	#[FrontpageRoute(
 		verb: 'GET',
-		url: '/{spaceId}/folder'
+		url: '/{spaceId}/folder',
+		requirements: ['spaceId' => '\d+']
 	)]
 	#[NoAdminRequired]
 	public function getFolderUrl(int $spaceId): JSONResponse {
@@ -437,13 +438,13 @@ class WorkspaceController extends Controller {
 	 *
 	 * Change a user's role in a workspace
 	 *
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
 	 * @param int $spaceId
 	 * @param string $userId
-	 *
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PATCH', url: '/api/space/{spaceId}/user/{userId}')]
 	public function changeUserRole(int $spaceId, string $userId): JSONResponse {
 		// The workspace is the one of the route, already checked by the middleware.
 		// The request body is not read for it: it is controlled by the client.
@@ -488,12 +489,12 @@ class WorkspaceController extends Controller {
 
 	/**
 	 *
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 * @param int $spaceId
 	 * @param string $newSpaceName
-	 *
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PATCH', url: '/spaces/{spaceId}')]
 	public function renameSpace(int $spaceId,
 		string $newSpaceName): JSONResponse {
 

@@ -26,12 +26,14 @@
 namespace OCA\Workspace\Controller;
 
 use OCA\Workspace\AppInfo\Application;
-use OCA\Workspace\Exceptions\NotFoundException;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
 use OCA\Workspace\Service\UserService;
 use OCA\Workspace\Space\SpaceManager;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Services\IInitialState;
@@ -55,17 +57,20 @@ class PageController extends Controller {
 
 	/**
 	 * Application's main page
-	 *
-	 * @NoAdminRequired
-	 * @NOCSRFRequired
 	 */
-	public function index($path = ''): TemplateResponse {
-		if (strpos($path, 'api/v') === 0) {
-			// avoid non existing API routes to be handled by this controller
-			// (because of catchall route)
-			throw new NotFoundException('Not found');
-		}
-
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/')]
+	// Serves the page on reload of a frontend route (src/router.js), instead of a redirection
+	// to NC's homepage. Limited to those routes: attribute routes load in no set order, so a
+	// '.*' path could shadow the other GET routes of the app, such as /hub/app/{appName}/icon.
+	#[FrontpageRoute(
+		verb: 'GET',
+		url: '/{path}',
+		requirements: ['path' => 'hub/\d+/?|workspace/.+|group/.+|not-found/?'],
+		postfix: 'catchall'
+	)]
+	public function index(): TemplateResponse {
 		Util::addScript(Application::APP_ID, 'workspace-main');		// js/workspace-main.mjs
 		Util::addStyle(Application::APP_ID, 'workspace-main');		// css/workspace-main.css
 

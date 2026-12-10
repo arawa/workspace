@@ -151,7 +151,7 @@ describe('Simple user on the server', () => {
 		})
 	})
 
-	// Each change through the routes of appinfo/routes.php, used by the pages, then through the OCS API
+	// Each change through the #[FrontpageRoute] routes, used by the pages, then through the OCS API
 	const changes = {
 		'the pages': {
 			'rename the workspace': () => ['PATCH', `/apps/workspace/spaces/${space.id}`, { newSpaceName: randomName() }],

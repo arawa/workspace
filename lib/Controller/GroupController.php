@@ -43,6 +43,8 @@ use OCA\Workspace\Share\Group\ShareMembersOnlyFilter;
 use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Collaboration\Collaborators\ISearch;
 use OCP\IGroupManager;
@@ -70,7 +72,6 @@ class GroupController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
 	 * Creates a subgroup of the workspace, attached to its groupfolder.
@@ -79,6 +80,8 @@ class GroupController extends Controller {
 	 * @param int $spaceId
 	 * @param string $name The subgroup's name, without the workspace's prefix and suffix
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/group')]
 	public function create(int $spaceId, string $name): JSONResponse {
 		$name = trim($name);
 		if ($name === '') {
@@ -102,7 +105,6 @@ class GroupController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
 	 * Deletes a group
@@ -110,8 +112,9 @@ class GroupController extends Controller {
 	 *
 	 * @var string $gid
 	 * @var int $spaceId
-	 *
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'DELETE', url: '/api/group/{gid}')]
 	public function delete(string $gid, int $spaceId): JSONResponse {
 		$gid = urldecode(urldecode($gid));
 
@@ -138,7 +141,6 @@ class GroupController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
 	 * Renames a group
@@ -147,8 +149,9 @@ class GroupController extends Controller {
 	 * @var string $gid ID of the group to be renamed
 	 * @var string $newGroupName The group's new name
 	 * @var int $spaceId
-	 *
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PATCH', url: '/api/group/{gid}')]
 	public function rename(string $newGroupName,
 		string $gid,
 		int $spaceId): JSONResponse {
@@ -185,7 +188,6 @@ class GroupController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 * Adds a user to a group.
 	 * The function automaticaly adds the user the the corresponding workspace's user group, and to the application
@@ -194,8 +196,11 @@ class GroupController extends Controller {
 	 * @var mixed $workspace
 	 * @var string $gid
 	 * @var string $user
-	 *
 	 */
+	#[NoAdminRequired]
+	// @todo Rewrite this route
+	// I should write : /groups/{gid}/users
+	#[FrontpageRoute(verb: 'POST', url: '/api/group/addUser/{spaceId}')]
 	public function addUser(string $spaceId, string $gid, string $user): JSONResponse {
 		if (!$this->workspaceGroupPolicy->isOwnGroup((int)$spaceId, $gid)) {
 			$this->logger->warning("Refused to add the user {$user} to the {$gid} group, which is not a group of the workspace {$spaceId}.");
@@ -240,13 +245,14 @@ class GroupController extends Controller {
 	/**
 	 * Remove a user from a workspace.
 	 *
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
 	 * @param int $spaceId
 	 * @param string $user
 	 * @return JSONResponse
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PATCH', url: '/spaces/{spaceId}/users/{user}/groups')]
 	public function removeUserFromWorkspace(int $spaceId, string $user): JSONResponse {
 		// The groups are read from the workspace of the route, reloaded here,
 		// never from the request body, which the client controls.
@@ -295,7 +301,6 @@ class GroupController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
 	 * Removes a user from a group
@@ -305,8 +310,9 @@ class GroupController extends Controller {
 	 * @param int $spaceId
 	 * @var string $gid
 	 * @var string $user
-	 *
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PATCH', url: '/api/group/delUser/{spaceId}')]
 	public function removeUser(
 		IRequest $request,
 		int $spaceId,
@@ -390,11 +396,13 @@ class GroupController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
 	 * @GeneralManagerRequired
 	 * @param string|array $groupfolder
-	 *
 	 */
+	#[NoAdminRequired]
+	// @todo Uncomment this route to convert a groupfolder to workspace.
+	// This may be possible from NC25 or NC26.
+	// #[FrontpageRoute(verb: 'POST', url: '/spaces/{spaceId}/transfer-users')]
 	public function transferUsersToGroups(string $spaceId,
 		string|array $groupfolder): JSONResponse {
 		if (gettype($groupfolder) === 'string') {
@@ -436,12 +444,12 @@ class GroupController extends Controller {
 	}
 
 	/**
-	 * @NoAdminRequired
-	 *
 	 * @param string $pattern The pattern to search
 	 * @param bool $ignoreSpaces (not require) Ignore the workspace groups
 	 * @param array<string> $groupsPresents are groups already present
 	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/groups')]
 	public function search(string $pattern, ?bool $ignoreSpaces = null, array $groupsPresents = []): JSONResponse {
 
 		[$groups] = $this->collaboratorSearch->search(
