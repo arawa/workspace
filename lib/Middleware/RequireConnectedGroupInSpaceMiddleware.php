@@ -28,7 +28,8 @@ class RequireConnectedGroupInSpaceMiddleware extends Middleware {
 		}
 
 		$spaceId = (int)$this->request->getParam('spaceId');
-		$gid = (string)$this->request->getParam('gid');
+		// Still encoded once: the front end encodes a {gid} twice, see encodeGid() in src/services/Groups/functions.js
+		$gid = rawurldecode((string)$this->request->getParam('gid'));
 
 		// The attached groups only hold existing groups: a missing one is
 		// refused here, with the same message as one that is not attached.

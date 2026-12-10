@@ -28,15 +28,11 @@ namespace OCA\Workspace\Controller;
 use OCA\Workspace\Exceptions\GroupException;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
 use OCA\Workspace\Group\SubGroups\SubGroup;
-use OCA\Workspace\Service\Group\GroupFolder\GroupFolderManage;
 use OCA\Workspace\Service\Group\GroupFormatter;
-use OCA\Workspace\Service\Group\GroupsWorkspaceService;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
-use OCA\Workspace\Service\User\UserFormatter;
-use OCA\Workspace\Service\User\UserWorkspace;
 use OCA\Workspace\Service\UserService;
 use OCA\Workspace\Share\Group\GroupMembersOnlyChecker;
 use OCA\Workspace\Share\Group\ShareMembersOnlyFilter;
@@ -55,15 +51,12 @@ use Psr\Log\LoggerInterface;
 
 class GroupController extends Controller {
 	public function __construct(
-		private GroupsWorkspaceService $groupsWorkspace,
 		private IGroupManager $groupManager,
 		private SpaceManager $spaceManager,
 		private IUserManager $userManager,
 		private ISearch $collaboratorSearch,
 		private LoggerInterface $logger,
-		private UserFormatter $userFormatter,
 		private UserService $userService,
-		private UserWorkspace $userWorkspace,
 		private GroupMembersOnlyChecker $groupMembersOnlyChecker,
 		private ShareMembersOnlyFilter $shareMembersOnlyFilter,
 		private AdminUserGroup $adminUserGroup,
@@ -81,7 +74,7 @@ class GroupController extends Controller {
 	 * @param string $name The subgroup's name, without the workspace's prefix and suffix
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: '/api/group')]
+	#[FrontpageRoute(verb: 'POST', url: '/workspaces/{spaceId}/groups', requirements: ['spaceId' => '\d+'])]
 	public function create(int $spaceId, string $name): JSONResponse {
 		$name = trim($name);
 		if ($name === '') {
@@ -114,9 +107,9 @@ class GroupController extends Controller {
 	 * @var int $spaceId
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'DELETE', url: '/api/group/{gid}')]
+	#[FrontpageRoute(verb: 'DELETE', url: '/workspaces/{spaceId}/groups/{gid}', requirements: ['spaceId' => '\d+'])]
 	public function delete(string $gid, int $spaceId): JSONResponse {
-		$gid = urldecode(urldecode($gid));
+		$gid = rawurldecode($gid);
 
 		// Never the user group (U-) nor the manager group (WM-), which the
 		// workspace cannot live without.
@@ -151,10 +144,11 @@ class GroupController extends Controller {
 	 * @var int $spaceId
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'PATCH', url: '/api/group/{gid}')]
+	#[FrontpageRoute(verb: 'PATCH', url: '/workspaces/{spaceId}/groups/{gid}', requirements: ['spaceId' => '\d+'])]
 	public function rename(string $newGroupName,
 		string $gid,
 		int $spaceId): JSONResponse {
+		$gid = rawurldecode($gid);
 		// The user group (U-) and the manager group (WM-) follow the workspace's
 		// name, and are renamed along with it.
 		if (!$this->workspaceGroupPolicy->isSubgroup($spaceId, $gid)) {
@@ -200,8 +194,9 @@ class GroupController extends Controller {
 	#[NoAdminRequired]
 	// @todo Rewrite this route
 	// I should write : /groups/{gid}/users
-	#[FrontpageRoute(verb: 'POST', url: '/api/group/addUser/{spaceId}')]
+	#[FrontpageRoute(verb: 'POST', url: '/workspaces/{spaceId}/groups/{gid}/users', requirements: ['spaceId' => '\d+'])]
 	public function addUser(string $spaceId, string $gid, string $user): JSONResponse {
+		$gid = rawurldecode($gid);
 		if (!$this->workspaceGroupPolicy->isOwnGroup((int)$spaceId, $gid)) {
 			$this->logger->warning("Refused to add the user {$user} to the {$gid} group, which is not a group of the workspace {$spaceId}.");
 			return new JSONResponse(['You may only add users to groups of this workspace'], Http::STATUS_FORBIDDEN);
@@ -252,7 +247,7 @@ class GroupController extends Controller {
 	 * @return JSONResponse
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'PATCH', url: '/spaces/{spaceId}/users/{user}/groups')]
+	#[FrontpageRoute(verb: 'DELETE', url: '/workspaces/{spaceId}/users/{user}', requirements: ['spaceId' => '\d+'])]
 	public function removeUserFromWorkspace(int $spaceId, string $user): JSONResponse {
 		// The groups are read from the workspace of the route, reloaded here,
 		// never from the request body, which the client controls.
@@ -312,12 +307,13 @@ class GroupController extends Controller {
 	 * @var string $user
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'PATCH', url: '/api/group/delUser/{spaceId}')]
+	#[FrontpageRoute(verb: 'DELETE', url: '/workspaces/{spaceId}/groups/{gid}/users/{user}', requirements: ['spaceId' => '\d+'])]
 	public function removeUser(
 		IRequest $request,
 		int $spaceId,
 		string $gid,
 		string $user): JSONResponse {
+		$gid = rawurldecode($gid);
 		$cascade = $request->getParam('cascade', false);
 
 		// Checked first, so that the answer never tells whether a group
@@ -393,54 +389,6 @@ class GroupController extends Controller {
 			'user' => $NcUser->getUID(),
 			'groups' => $groupnames
 		]);
-	}
-
-	/**
-	 * @GeneralManagerRequired
-	 * @param string|array $groupfolder
-	 */
-	#[NoAdminRequired]
-	// @todo Uncomment this route to convert a groupfolder to workspace.
-	// This may be possible from NC25 or NC26.
-	// #[FrontpageRoute(verb: 'POST', url: '/spaces/{spaceId}/transfer-users')]
-	public function transferUsersToGroups(string $spaceId,
-		string|array $groupfolder): JSONResponse {
-		if (gettype($groupfolder) === 'string') {
-			$groupfolder = json_decode($groupfolder, true);
-		}
-
-		$groupsName = array_keys($groupfolder['groups']);
-
-		$groups = GroupFormatter::formatGroups(
-			array_merge(
-				[
-					$this->groupsWorkspace->getWorkspaceManagerGroup($spaceId),
-					$this->groupsWorkspace->getUserGroup($spaceId)
-				],
-				array_map(function ($groupName) {
-					return $this->groupManager->get($groupName);
-				}, $groupsName)
-			)
-		);
-
-		$groupsNameFromAdvancedPermissions = GroupFolderManage::filterGroup($groupfolder);
-
-		$allUsers = $this->userWorkspace->getUsersFromGroup($groupsName);
-		$usersFromAdvancedPermissions = $this->userWorkspace->getUsersFromGroup($groupsNameFromAdvancedPermissions);
-
-		$this->groupsWorkspace
-			->transferUsersToGroup($allUsers, $this->groupsWorkspace->getUserGroup($spaceId));
-		$this->groupsWorkspace
-			->transferUsersToGroup($usersFromAdvancedPermissions, $this->groupsWorkspace->getWorkspaceManagerGroup($spaceId));
-		$this->groupsWorkspace
-			->transferUsersToGroup($usersFromAdvancedPermissions, $this->groupManager->get(ManagersWorkspace::WORKSPACES_MANAGERS));
-
-		$users = $this->userFormatter->formatUsers($allUsers, $groupfolder, $spaceId);
-
-		return new JSONResponse([
-			'groups' => $groups,
-			'users' => (object)$users
-		], Http::STATUS_OK);
 	}
 
 	/**

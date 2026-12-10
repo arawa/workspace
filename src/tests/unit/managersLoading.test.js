@@ -48,7 +48,7 @@ describe('getManagers service', () => {
 		await getManagers([1, 2, 3])
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get.mock.calls[0][0]).toMatch(/\/apps\/workspace\/managers$/)
+		expect(axios.get.mock.calls[0][0]).toMatch(/\/apps\/workspace\/workspaces\/managers$/)
 		expect(axios.get.mock.calls[0][1]).toEqual({ params: { workspaceIds: '1,2,3' } })
 	})
 })
@@ -169,7 +169,7 @@ describe('SpaceTable loads the managers of the visible rows', () => {
 
 		await vi.advanceTimersByTimeAsync(1000)
 
-		const requests = axios.get.mock.calls.filter(([url]) => url.endsWith('/apps/workspace/managers'))
+		const requests = axios.get.mock.calls.filter(([url]) => url.endsWith('/apps/workspace/workspaces/managers'))
 		expect(requests).toHaveLength(1)
 		expect(requests[0][1]).toEqual({ params: { workspaceIds: '1,2,3' } })
 
@@ -184,7 +184,7 @@ describe('SpaceTable loads the managers of the visible rows', () => {
 		shows.forEach((show) => show())
 		await vi.advanceTimersByTimeAsync(1000)
 
-		const requests = axios.get.mock.calls.filter(([url]) => url.endsWith('/apps/workspace/managers'))
+		const requests = axios.get.mock.calls.filter(([url]) => url.endsWith('/apps/workspace/workspaces/managers'))
 		expect(requests).toHaveLength(1)
 
 		wrapper.unmount()
@@ -198,7 +198,7 @@ describe('SpaceTable loads the managers of the visible rows', () => {
 		await vi.advanceTimersByTimeAsync(1000)
 		await flushPromises()
 
-		const requests = axios.get.mock.calls.filter(([url]) => url.endsWith('/apps/workspace/managers'))
+		const requests = axios.get.mock.calls.filter(([url]) => url.endsWith('/apps/workspace/workspaces/managers'))
 		expect(requests).toHaveLength(1)
 		expect(requests[0][1]).toEqual({ params: { workspaceIds: '3' } })
 

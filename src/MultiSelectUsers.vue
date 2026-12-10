@@ -110,7 +110,7 @@ export default {
 			const lookupId = ++this.lastLookupId
 			// TODO: limit max results?
 			this.isLookingUpUsers = true
-			axios.post(generateUrl(`/apps/workspace/api/autoComplete/${encodeURIComponent(term)}/${spaceId}`))
+			axios.post(generateUrl(`/apps/workspace/workspaces/${spaceId}/users/search`), { term })
 				.then((resp) => {
 					if (lookupId !== this.lastLookupId) {
 						return

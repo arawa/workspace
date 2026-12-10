@@ -29,10 +29,7 @@ namespace OCA\Workspace\Tests\Unit\Controller;
 use OCA\Workspace\Controller\GroupController;
 use OCA\Workspace\Exceptions\GroupException;
 use OCA\Workspace\Group\Admin\AdminUserGroup;
-use OCA\Workspace\Service\Group\GroupsWorkspaceService;
 use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
-use OCA\Workspace\Service\User\UserFormatter;
-use OCA\Workspace\Service\User\UserWorkspace;
 use OCA\Workspace\Service\UserService;
 use OCA\Workspace\Share\Group\GroupMembersOnlyChecker;
 use OCA\Workspace\Share\Group\ShareMembersOnlyFilter;
@@ -50,15 +47,12 @@ use Psr\Log\LoggerInterface;
 
 class GroupControllerTest extends TestCase {
 
-	private MockObject&GroupsWorkspaceService $groupsWorkspace;
 	private MockObject&IGroupManager $groupManager;
 	private MockObject&SpaceManager $spaceManager;
 	private MockObject&IUserManager $userManager;
 	private MockObject&ISearch $collaboratorSearch;
 	private MockObject&LoggerInterface $logger;
-	private MockObject&UserFormatter $userFormatter;
 	private MockObject&UserService $userService;
-	private MockObject&UserWorkspace $userWorkspace;
 	private MockObject&GroupMembersOnlyChecker $groupMembersOnlyChecker;
 	private MockObject&ShareMembersOnlyFilter $shareMembersOnlyFilter;
 	private MockObject&AdminUserGroup $adminUserGroup;
@@ -68,29 +62,23 @@ class GroupControllerTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->groupsWorkspace = $this->createMock(GroupsWorkspaceService::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->spaceManager = $this->createMock(SpaceManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->collaboratorSearch = $this->createMock(ISearch::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->userFormatter = $this->createMock(UserFormatter::class);
 		$this->userService = $this->createMock(UserService::class);
-		$this->userWorkspace = $this->createMock(UserWorkspace::class);
 		$this->groupMembersOnlyChecker = $this->createMock(GroupMembersOnlyChecker::class);
 		$this->shareMembersOnlyFilter = $this->createMock(ShareMembersOnlyFilter::class);
 		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
 
 		$this->controller = new GroupController(
-			$this->groupsWorkspace,
 			$this->groupManager,
 			$this->spaceManager,
 			$this->userManager,
 			$this->collaboratorSearch,
 			$this->logger,
-			$this->userFormatter,
 			$this->userService,
-			$this->userWorkspace,
 			$this->groupMembersOnlyChecker,
 			$this->shareMembersOnlyFilter,
 			$this->adminUserGroup,
@@ -322,7 +310,7 @@ class GroupControllerTest extends TestCase {
 	 * The workspace 1 as SpaceManager::get() returns it: its own groups in
 	 * `groups`, the borrowed ones in `added_groups`.
 	 */
-	private function mockSpaceOne(): void {
+	private function mockSpaceOne(array $extraGroups = []): void {
 		$this->spaceManager
 			->method('get')
 			->with(1)
@@ -334,7 +322,7 @@ class GroupControllerTest extends TestCase {
 					'SPACE-GE-1' => ['gid' => 'SPACE-GE-1', 'displayName' => 'WM-Espace01'],
 					'SPACE-U-1' => ['gid' => 'SPACE-U-1', 'displayName' => 'U-Espace01'],
 					'SPACE-G-HR-1' => ['gid' => 'SPACE-G-HR-1', 'displayName' => 'G-HR-Espace01'],
-				],
+				] + $extraGroups,
 				'added_groups' => (object)['Marketing' => ['gid' => 'Marketing', 'displayName' => 'Marketing']],
 			])
 		;
@@ -830,5 +818,41 @@ class GroupControllerTest extends TestCase {
 		$actual = $this->controller->search('e', true)->getData();
 
 		$this->assertSame(['marketing'], array_keys($actual));
+	}
+
+	// The front end encodes a gid twice so that a "/" gets past Apache: the controller receives it
+	// encoded once
+	public function testAddUserDecodesAGidWithASlash(): void {
+		$this->mockSpaceOne(['SPACE-G-R&D/Ops-1' => ['gid' => 'SPACE-G-R&D/Ops-1', 'displayName' => 'G-R&D/Ops-Espace01']]);
+
+		$user = $this->mockUser('user01');
+		$subgroup = $this->mockGroup('SPACE-G-R&D/Ops-1');
+		$userGroup = $this->mockGroup('SPACE-U-1');
+
+		$this->groupManager
+			->method('get')
+			->willReturnMap([
+				['SPACE-G-R&D/Ops-1', $subgroup],
+				['SPACE-U-1', $userGroup],
+			])
+		;
+
+		$subgroup->expects($this->once())->method('addUser')->with($user);
+
+		$actual = $this->controller->addUser('1', 'SPACE-G-R%26D%2FOps-1', 'user01');
+
+		$this->assertSame(Http::STATUS_CREATED, $actual->getStatus());
+	}
+
+	public function testDeleteKeepsThePlusSignsOfAGid(): void {
+		$this->mockSpaceOne(['SPACE-G-C++-1' => ['gid' => 'SPACE-G-C++-1', 'displayName' => 'G-C++-Espace01']]);
+
+		$subgroup = $this->mockGroup('SPACE-G-C++-1');
+		$subgroup->expects($this->once())->method('delete');
+		$this->groupManager->method('get')->with('SPACE-G-C++-1')->willReturn($subgroup);
+
+		$actual = $this->controller->delete('SPACE-G-C%2B%2B-1', 1);
+
+		$this->assertSame(Http::STATUS_OK, $actual->getStatus());
 	}
 }

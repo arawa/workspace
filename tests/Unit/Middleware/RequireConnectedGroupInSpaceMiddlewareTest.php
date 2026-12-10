@@ -80,6 +80,16 @@ class RequireConnectedGroupInSpaceMiddlewareTest extends TestCase {
 		$this->addToAssertionCount(1);
 	}
 
+	// The front end encodes a gid twice so that a "/" gets past Apache: the param is encoded once
+	public function testDecodesTheGidOfTheRoute(): void {
+		$this->spaceManager->method('findAddedGroupIds')->with(1)->willReturn(['R&D/Ops+1']);
+		$this->mockRequest('R%26D%2FOps%2B1');
+
+		$this->middleware->beforeController($this->controller, 'withAttribute');
+
+		$this->addToAssertionCount(1);
+	}
+
 	/**
 	 * @dataProvider groupNotAttachedProvider
 	 */

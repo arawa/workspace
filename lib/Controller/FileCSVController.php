@@ -180,7 +180,7 @@ class FileCSVController extends Controller {
 	 * Returns formatted list of existing users of the instance.
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: '/space/{spaceId}/import-users/local')]
+	#[FrontpageRoute(verb: 'POST', url: '/workspaces/{spaceId}/import-users/local', requirements: ['spaceId' => '\d+'])]
 	public function import(?int $spaceId = null): JSONResponse {
 		try {
 			$space = $this->spaceManager->get($spaceId);
@@ -209,7 +209,7 @@ class FileCSVController extends Controller {
 	 * Returns formatted list of existing users of the instance.
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: '/space/{spaceId}/import-users/files')]
+	#[FrontpageRoute(verb: 'POST', url: '/workspaces/{spaceId}/import-users/files', requirements: ['spaceId' => '\d+'])]
 	public function getFromFiles(?int $spaceId = null):JSONResponse {
 		try {
 			$params = $this->request->getParams();

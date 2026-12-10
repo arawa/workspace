@@ -50,7 +50,7 @@ class SpaceController extends Controller {
 	 * @SpaceAdminRequired
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: '/workspaces/{spaceId}/color')]
+	#[FrontpageRoute(verb: 'PATCH', url: '/workspaces/{spaceId}/color', requirements: ['spaceId' => '\d+'])]
 	public function updateColorCode(string $colorCode, int $spaceId): DataResponse {
 		try {
 			return new DataResponse($this->spaceManager->setColor($spaceId, $colorCode));
