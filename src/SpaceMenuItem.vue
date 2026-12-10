@@ -31,7 +31,10 @@
 			<NcAppNavigationIconBullet slot="icon" :color="space.color" />
 		</template>
 		<template #counter>
-			<NcCounterBubble :count="$store.getters.getSpaceUserCount(spaceName)" class="user-counter" />
+			<CounterPill class="user-counter"
+				:count="userCount"
+				:path="mdiAccount"
+				:label="n('workspace', '%n user', '%n users', userCount)" />
 		</template>
 		<MenuItemSelector />
 		<div v-if="isOpen">
@@ -123,7 +126,8 @@ import NcActionText from '@nextcloud/vue/components/NcActionText'
 import NcAppNavigationCaption from '@nextcloud/vue/components/NcAppNavigationCaption'
 import NcAppNavigationIconBullet from '@nextcloud/vue/components/NcAppNavigationIconBullet'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
-import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
+import CounterPill from './components/CounterPill.vue'
+import { mdiAccount } from '@mdi/js'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import SelectConnectedGroups from './SelectConnectedGroups.vue'
 import NcPopover from '@nextcloud/vue/components/NcPopover'
@@ -139,7 +143,7 @@ export default {
 		NcAppNavigationCaption,
 		NcAppNavigationIconBullet,
 		NcAppNavigationItem,
-		NcCounterBubble,
+		CounterPill,
 		Plus,
 		SelectConnectedGroups,
 		NcPopover,
@@ -156,6 +160,7 @@ export default {
 	},
 	data() {
 		return {
+			mdiAccount,
 			workspaceGroups: [],
 			connectedGroups: [],
 			// Explicitly toggled open via the collapse arrow, independently of navigation.
@@ -167,6 +172,9 @@ export default {
 		}
 	},
 	computed: {
+		userCount() {
+			return this.$store.getters.getSpaceUserCount(this.spaceName)
+		},
 		// True while this workspace's hub (or one of its groups) is the current route,
 		// regardless of how navigation got here (sidebar click, workspace table, ...).
 		isActiveRoute() {
