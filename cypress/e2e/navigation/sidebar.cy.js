@@ -128,7 +128,7 @@ for (const [language, label] of Object.entries(labels)) {
 			// 5. Each workspace shows its color, its name, its number of members and an arrow
 			for (const [name, count] of Object.entries(memberCounts)) {
 				const space = spaces[name]
-				navigationBullet(space.name).should('have.css', 'background-color', rgb(space.color))
+				navigationBullet(space.name).should('have.css', 'background-color', rgb(space.color_code))
 				navigationEntry(space.name).within(() => {
 					cy.get('.user-counter').should('have.text', String(count))
 					cy.findByRole('button', { name: label.openMenu }).should('be.visible')

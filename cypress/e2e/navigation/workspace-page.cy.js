@@ -156,7 +156,7 @@ for (const [language, label] of Object.entries(labels)) {
 			cy.location('pathname').should('equal', serverPath(`/apps/workspace/workspace/${space.id}`))
 
 			cy.get('.space-name').within(() => {
-				cy.get('.color-dot').should('have.css', 'background-color', rgb(space.color))
+				cy.get('.color-dot').should('have.css', 'background-color', rgb(space.color_code))
 				cy.get('.titles-for-space').should('contain', space.name)
 				cy.get('.quota-bubble').should('have.text', label.unlimited)
 			})
