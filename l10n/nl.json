@@ -1,4 +1,6 @@
 { "translations": {
+    "Error: conflicting roles" : "Fout: conflicterende rollen",
+    "These users have several different roles in the file. Keep one role per user and repeat the process:<br>" : "Deze gebruikers hebben meerdere verschillende rollen in het bestand. Houd één rol per gebruiker aan en herhaal het proces:<br>",
     "Unknown error" : "Onbekende fout",
     "Add users" : "Gebruikers toevoegen",
     "Search users" : "Gebruikers zoeken",
