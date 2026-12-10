@@ -218,7 +218,7 @@ export const openGroupPage = (space, group) => {
 // Logs in and opens the page of the workspace
 export const visitSpacePage = (user, space) => {
 	cy.login(user)
-	cy.visit(`/apps/workspace/workspace/${space.id}`)
+	cy.visit(`/apps/workspace/${space.id}`)
 }
 
 // Logs in and opens the page of a group from the workspace page. A link straight to it would not

@@ -49,7 +49,9 @@ class CatchAllRouteTest extends TestCase {
 		return [
 			'hub' => ['hub/5'],
 			'hub, trailing slash' => ['hub/5/'],
-			'workspace' => ['workspace/Espace 01'],
+			'workspace' => ['5'],
+			'workspace, trailing slash' => ['5/'],
+			'workspace, former URL' => ['workspace/5'],
 			'group' => ['group/5/SPACE-G-RH-5'],
 			'not found' => ['not-found'],
 			'not found, trailing slash' => ['not-found/'],

@@ -19,7 +19,7 @@
 					:external="true"
 					:disabled="userNotInSpace" />
 				<HubItem
-					:path="`/workspace/${spaceId}`"
+					:path="`/${spaceId}`"
 					:title="t('workspace', 'Users')"
 					:pathIcon="mdiAccountMultiple" />
 			</div>

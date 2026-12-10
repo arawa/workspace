@@ -113,7 +113,6 @@
 </template>
 
 <script>
-import { generateUrl } from '@nextcloud/router'
 import { getLocale } from '@nextcloud/l10n'
 import GroupMenuItem from './GroupMenuItem.vue'
 import MenuItemSelector from './MenuItemSelector.vue'
@@ -237,11 +236,6 @@ export default {
 			}
 			// Creates group
 			this.$store.dispatch('createGroup', { space: this.space, gid })
-		},
-
-		getSpacePath() {
-			const url = generateUrl('/workspace/{id}', { id: this.space.id })
-			return url.substr(url.indexOf('/workspace/'))
 		},
 	},
 }

@@ -53,9 +53,14 @@ const router = createRouter({
 					props: true,
 				},
 				{
-					path: 'workspace/:space',
+					path: ':space(\\d+)',
 					component: SpaceDetails,
 					name: 'space.show',
+				},
+				{
+					// Keeps the former URL of a workspace page, e.g. bookmarks, working
+					path: 'workspace/:space(\\d+)',
+					redirect: to => ({ name: 'space.show', params: to.params }),
 				},
 				{
 					path: 'group/:space/:slug',

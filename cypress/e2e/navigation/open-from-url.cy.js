@@ -74,10 +74,16 @@ describe('Open a workspace from its URL', () => {
 	const shouldStayOn = (path) => cy.location('pathname').should('equal', serverPath(path))
 
 	it('opens the page of the workspace', () => {
-		const path = `/apps/workspace/workspace/${space.id}`
+		const path = `/apps/workspace/${space.id}`
 		visitBeyondFirstPage(path)
 		cy.get('.space-name .titles-for-space').should('contain', space.name)
 		shouldStayOn(path)
+	})
+
+	it('opens the page of the workspace from its former URL', () => {
+		visitBeyondFirstPage(`/apps/workspace/workspace/${space.id}`)
+		cy.get('.space-name .titles-for-space').should('contain', space.name)
+		shouldStayOn(`/apps/workspace/${space.id}`)
 	})
 
 	it('opens the page of a group of the workspace', () => {

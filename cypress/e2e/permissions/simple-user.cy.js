@@ -94,7 +94,7 @@ for (const [language, label] of Object.entries(labels)) {
 			cy.visit('/apps/workspace')
 
 			// 1. With a single workspace, the app opens its page
-			cy.location('pathname').should('equal', serverPath(`/apps/workspace/workspace/${space.id}`))
+			cy.location('pathname').should('equal', serverPath(`/apps/workspace/${space.id}`))
 
 			// 2. The navigation lists the workspace of the user, and counts it
 			workspaceNavigation().findByRole('link', { name: space.name }).should('be.visible')

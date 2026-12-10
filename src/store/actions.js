@@ -184,7 +184,8 @@ export default {
 
 		// Naviagte back to home
 		router.push({
-			path: `/workspace/${space.id}`,
+			name: 'space.show',
+			params: { space: space.id },
 		})
 
 		// Deletes group from backend
@@ -407,7 +408,8 @@ export default {
 
 		// Naviagte back to home
 		router.push({
-			path: `/workspace/${spaceId}`,
+			name: 'space.show',
+			params: { space: spaceId },
 		})
 	},
 	addConnectedGroupToWorkspace(context, { space, group }) {

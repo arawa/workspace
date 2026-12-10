@@ -194,7 +194,7 @@ for (const [language, label] of Object.entries(labels)) {
 					// Opened again from the workspace page, so the navigation and the page show the name
 					// the server saved. A reload would not do: the app opens the workspace page of a
 					// user who sees a single workspace
-					cy.visit(`/apps/workspace/workspace/${space.id}`)
+					cy.visit(`/apps/workspace/${space.id}`)
 					workspaceNavigation().findByRole('link', { name: group.name }).should('not.exist')
 					openGroupPage(space, renamed)
 					shouldShowGroupTitle(renamed.name)
@@ -243,7 +243,7 @@ for (const [language, label] of Object.entries(labels)) {
 					openDeleteWarning()
 					warningModal().contains('button', label.confirm).click()
 					cy.wait('@deleteGroup').its('response.statusCode').should('equal', 200)
-					cy.location('pathname').should('equal', serverPath(`/apps/workspace/workspace/${space.id}`))
+					cy.location('pathname').should('equal', serverPath(`/apps/workspace/${space.id}`))
 					workspaceNavigation().findByRole('link', { name: group.name }).should('not.exist')
 
 					// No user left the workspace nor its other groups

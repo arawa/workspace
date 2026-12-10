@@ -97,7 +97,7 @@ for (const [language, label] of Object.entries(labels)) {
 			submitNewWorkspace(name)
 
 			// 1. The app opens the page of the new workspace
-			cy.url().should('match', /\/apps\/workspace\/workspace\/\d+$/)
+			cy.url().should('match', /\/apps\/workspace\/\d+$/)
 
 			// 2. Its header shows the color dot and the name, then the actions on the right:
 			// the "+" menu, the pencil (edit) and the trash (delete)
