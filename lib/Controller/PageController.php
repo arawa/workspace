@@ -32,6 +32,8 @@ use OCA\Workspace\Service\UserService;
 use OCA\Workspace\Space\SpaceManager;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\AppFramework\Services\IInitialState;
@@ -55,10 +57,9 @@ class PageController extends Controller {
 
 	/**
 	 * Application's main page
-	 *
-	 * @NoAdminRequired
-	 * @NOCSRFRequired
 	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
 	public function index($path = ''): TemplateResponse {
 		if (strpos($path, 'api/v') === 0) {
 			// avoid non existing API routes to be handled by this controller

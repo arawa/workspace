@@ -26,10 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\Workspace\Tests\Unit\Controller;
 
+use OC\AppFramework\Utility\ControllerMethodReflector;
 use OCA\Workspace\Attribute\GeneralManagerRequired;
 use OCA\Workspace\Attribute\WorkspaceManagerRequired;
+use OCA\Workspace\Attribute\WorkspaceMemberRequired;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * `#[NoAdminRequired]` lifts Nextcloud's own "admin only" check, so a method
@@ -48,6 +51,7 @@ class ControllerAuthorizationTest extends TestCase {
 	private const AUTHORIZATION_ATTRIBUTES = [
 		WorkspaceManagerRequired::class,
 		GeneralManagerRequired::class,
+		WorkspaceMemberRequired::class,
 	];
 
 	/**
@@ -57,10 +61,14 @@ class ControllerAuthorizationTest extends TestCase {
 	private const OPEN_TO_EVERY_APP_USER = [
 		'WorkspaceApiOcsController::findAll' => 'filters the workspaces by the current user itself',
 		'WorkspaceController::countWorkspaces' => 'counts only the workspaces of the current user, or all of them for a General Manager',
+		'WorkspaceController::findAll' => 'filters the workspaces by the user groups of the current user, or lists all of them for a General Manager',
 		'WorkspaceController::find' => 'answers 404 unless the current user is a General Manager or a member of the workspace',
 		'WorkspaceController::findManagers' => 'leaves out the workspaces the current user is neither a General Manager nor a member of',
 		'WorkspaceController::getFolderUrl' => 'returns the URL of the workspace folder and whether the current user is in its user group',
 		'HubController::getAppIcon' => 'returns the public icon of an installed app',
+		'GroupController::search' => 'delegates to the collaborator search, which applies the sharing restrictions of the current user',
+		'PageController::index' => 'renders the app page: the initial state only holds the role of the current user',
+		'WorkspaceController::createWorkspace' => 'checks UserService::canCreateWorkspace() itself, as the rule combines two roles and an app setting',
 	];
 
 	/**
@@ -148,6 +156,10 @@ class ControllerAuthorizationTest extends TestCase {
 			}
 		}
 
-		return false;
+		// Still enforced by IsSpaceAdminMiddleware and IsGeneralManagerMiddleware, read as they read them.
+		$reflector = new ControllerMethodReflector(new NullLogger());
+		$reflector->reflect($method->getDeclaringClass()->getName(), $method->getName());
+
+		return $reflector->hasAnnotation('SpaceAdminRequired') || $reflector->hasAnnotation('GeneralManagerRequired');
 	}
 }

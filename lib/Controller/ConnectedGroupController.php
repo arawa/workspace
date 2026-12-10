@@ -15,6 +15,7 @@ use OCA\Workspace\Service\WorkspaceService;
 use OCA\Workspace\Space\SpaceManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\OpenAPI;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Services\IAppConfig;
@@ -43,12 +44,12 @@ class ConnectedGroupController extends Controller {
 	 *
 	 * Add a group connected to a workspace/groupfolder.
 	 *
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 *
 	 * @param int $spaceId
 	 * @param string $gid
 	 */
+	#[NoAdminRequired]
 	public function addGroup(int $spaceId, string $gid): JSONResponse {
 
 		if ($this->appConfig->getAppValueBool('added_group_disabled', false)) {
@@ -121,9 +122,9 @@ class ConnectedGroupController extends Controller {
 	/**
 	 * Remove a group connected to a workspace/groupfolder.
 	 *
-	 * @NoAdminRequired
 	 * @SpaceAdminRequired
 	 */
+	#[NoAdminRequired]
 	#[RequireConnectedGroupInSpace]
 	public function removeGroup(int $spaceId, string $gid) {
 		$space = $this->spaceMapper->find($spaceId);
