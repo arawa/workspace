@@ -78,8 +78,12 @@ const labels = {
 		removeAddedGroup: 'Retirer le groupe ajouté',
 		cancel: 'Annuler',
 		confirm: 'Confirmer',
-		// shortcut: the wording of #1711 is not translated on Transifex yet, so the French page shows it in English; use the French text once it is
-		removeWarning: (group, space) => labels.en.removeWarning(group, space),
+		// The French text puts a no-break space (\u00a0) before "!" and ":"
+		removeWarning: (group, space) => `Attention\u00a0! Après la suppression du groupe ${group}, ses utilisateurs perdront l'accès au workspace ${space}, à l'exception des\u00a0:`
+			+ `- Workspace Managers (WM-${space})`
+			+ '- utilisateurs qui sont membres des groupes du workspace (préfixé avec G-)'
+			+ '- utilisateurs qui sont membres d\'un autre Groupe Ajouté'
+			+ `- utilisateurs ajoutés manuellement depuis le workspace ${space}`,
 	},
 }
 
