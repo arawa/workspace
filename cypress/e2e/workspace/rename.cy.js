@@ -29,6 +29,7 @@ import {
 	searchAccountsGroups,
 	serverPath,
 	spaceGroups,
+	spacePath,
 	teamFolderRow,
 	workspaceNavigation,
 } from '../../support/helpers.js'
@@ -69,7 +70,7 @@ for (const [language, label] of Object.entries(labels)) {
 			// 2. The modal closes and the page of the same workspace shows its new name
 			cy.intercept({ method: 'PATCH', pathname: `**/apps/workspace/workspaces/${space.id}` }).as('renameSpace')
 			saveEditModal(language)
-			cy.location('pathname').should('equal', serverPath(`/apps/workspace/${space.id}`))
+			cy.location('pathname').should('equal', serverPath(spacePath(space)))
 			cy.get('.space-name .titles-for-space').should('contain', newName)
 
 			// The server renames the workspace and its groups in this one request: reloaded once

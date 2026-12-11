@@ -27,6 +27,7 @@ import {
 	spaceGroups,
 	SUBGROUP,
 	teamFolderRow,
+	visitSpacePage,
 	workspaceNavigation,
 } from '../../support/helpers.js'
 
@@ -64,8 +65,7 @@ for (const [language, label] of Object.entries(labels)) {
 		})
 
 		it('lets a General Manager delete a workspace from its page', () => {
-			cy.login(generalManager)
-			cy.visit(`/apps/workspace/${space.id}`)
+			visitSpacePage(generalManager, space)
 
 			cy.get('.space-actions')
 				.findByRole('button', { name: label.deleteSpace })

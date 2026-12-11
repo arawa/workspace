@@ -77,8 +77,9 @@ export default {
 
 					this.$store.state.loading = false
 
-					// A user who sees a single workspace lands on its page, unless the URL asks for one
-					if (Object.values(spaces).length === 1 && this.requestedSpaceId() === undefined) {
+					// A user who sees a single workspace lands on its page from the list, not from
+					// another page such as not-found
+					if (Object.values(spaces).length === 1 && this.$route.name === 'space.table') {
 						this.$router.push({ name: 'space.show', params: { space: Object.values(spaces)[0].id } })
 					}
 				})

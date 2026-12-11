@@ -215,10 +215,13 @@ export const openGroupPage = (space, group) => {
 	cy.location('pathname').should('equal', serverPath(`/apps/workspace/group/${space.id}/${group.gid}`))
 }
 
+// The path of the page of the workspace
+export const spacePath = (space) => `/apps/workspace/${space.id}`
+
 // Logs in and opens the page of the workspace
 export const visitSpacePage = (user, space) => {
 	cy.login(user)
-	cy.visit(`/apps/workspace/${space.id}`)
+	cy.visit(spacePath(space))
 }
 
 // Logs in and opens the page of a group from the workspace page. A link straight to it would not

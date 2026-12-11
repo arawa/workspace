@@ -26,6 +26,7 @@ import {
 	createSpace,
 	requestAs,
 	serverPath,
+	spacePath,
 	userGroupGid,
 	userGroupName,
 } from '../../support/helpers.js'
@@ -74,7 +75,7 @@ describe('Open a workspace from its URL', () => {
 	const shouldStayOn = (path) => cy.location('pathname').should('equal', serverPath(path))
 
 	it('opens the page of the workspace', () => {
-		const path = `/apps/workspace/${space.id}`
+		const path = spacePath(space)
 		visitBeyondFirstPage(path)
 		cy.get('.space-name .titles-for-space').should('contain', space.name)
 		shouldStayOn(path)
@@ -83,7 +84,13 @@ describe('Open a workspace from its URL', () => {
 	it('opens the page of the workspace from its former URL', () => {
 		visitBeyondFirstPage(`/apps/workspace/workspace/${space.id}`)
 		cy.get('.space-name .titles-for-space').should('contain', space.name)
-		shouldStayOn(`/apps/workspace/${space.id}`)
+		shouldStayOn(spacePath(space))
+	})
+
+	it('opens the not-found page from a former URL with the name of the workspace', () => {
+		visitBeyondFirstPage(`/apps/workspace/workspace/${encodeURIComponent(space.name)}`)
+		cy.contains('No workspace found').should('be.visible')
+		shouldStayOn('/apps/workspace/not-found')
 	})
 
 	it('opens the page of a group of the workspace', () => {

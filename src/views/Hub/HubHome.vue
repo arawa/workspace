@@ -19,7 +19,7 @@
 					:external="true"
 					:disabled="userNotInSpace" />
 				<HubItem
-					:path="`/${spaceId}`"
+					:path="$router.resolve({ name: 'space.show', params: { space: spaceId } }).path"
 					:title="t('workspace', 'Users')"
 					:pathIcon="mdiAccountMultiple" />
 			</div>

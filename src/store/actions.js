@@ -163,7 +163,8 @@ export default {
 				// Navigates to the g roup's details page
 				space.isOpen = true
 				router.push({
-					path: `/group/${space.id}/${group.slug}`,
+					name: 'space.group.show',
+					params: { space: space.id, slug: group.slug },
 				})
 				// eslint-disable-next-line no-console
 				console.log('Group ' + group.gid + ' created')

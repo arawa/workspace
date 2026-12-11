@@ -60,7 +60,7 @@ const router = createRouter({
 				{
 					// Keeps the former URL of a workspace page, e.g. bookmarks, working
 					path: 'workspace/:space(\\d+)',
-					redirect: to => ({ name: 'space.show', params: to.params }),
+					redirect: { name: 'space.show' },
 				},
 				{
 					path: 'group/:space/:slug',
@@ -71,6 +71,13 @@ const router = createRouter({
 					path: 'not-found',
 					component: Error404,
 					name: 'not-found',
+				},
+				{
+					// Any other path, e.g. a former URL with the name of a workspace, shows the
+					// not-found page instead of an empty one
+					path: ':pathMatch(.*)*',
+					// A path, so that the pathMatch param is not passed on
+					redirect: '/not-found',
 				},
 			],
 		},
