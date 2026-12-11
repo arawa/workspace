@@ -26,7 +26,7 @@
 		<div v-if="Object.keys($store.state.spaces).length"
 			class="table-container">
 			<table class="table-spaces"
-				:class="{ 'with-actions': $root.$data.isUserGeneralAdmin }">
+				:class="{ 'with-actions': $root.$data.isUserGeneralAdmin === 'true' }">
 				<thead>
 					<tr class="">
 						<th class="workspace-th" />
@@ -39,7 +39,7 @@
 						<th class="workspace-th workspace-managers-th">
 							{{ t('workspace', 'Workspace Managers') }}
 						</th>
-						<th v-if="$root.$data.isUserGeneralAdmin" class="workspace-th">
+						<th v-if="$root.$data.isUserGeneralAdmin === 'true'" class="workspace-th">
 							{{ t('workspace', 'Actions') }}
 						</th>
 					</tr>
@@ -82,7 +82,7 @@
 								</div>
 							</VueLazyComponent>
 						</td>
-						<td v-if="$root.$data.isUserGeneralAdmin"
+						<td v-if="$root.$data.isUserGeneralAdmin === 'true'"
 							class="workspace-td">
 							<NcActions @click.stop>
 								<NcActionButton
