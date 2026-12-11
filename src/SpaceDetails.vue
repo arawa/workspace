@@ -237,7 +237,7 @@ export default {
 			this.deleting = false
 			this.showDelWorkspaceModal = false
 			if (deleted) {
-				this.$router.push({ name: 'space.table' })
+				this.$router.push({ path: '/' })
 			}
 		},
 		onNewGroup(e) {
