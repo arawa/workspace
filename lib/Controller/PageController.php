@@ -67,7 +67,7 @@ class PageController extends Controller {
 	#[FrontpageRoute(
 		verb: 'GET',
 		url: '/{path}',
-		requirements: ['path' => 'hub/\d+/?|workspace/.+|group/.+|not-found/?'],
+		requirements: ['path' => '(hub/)?\d+/?|workspace/.+|group/.+|not-found/?'],
 		postfix: 'catchall'
 	)]
 	public function index(): TemplateResponse {

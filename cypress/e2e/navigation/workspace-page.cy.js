@@ -35,6 +35,7 @@ import {
 	setLanguage,
 	shouldHaveColumns,
 	spaceAction,
+	spacePath,
 	subgroupName,
 	userGroupName,
 	workspaceNavigation,
@@ -153,7 +154,7 @@ for (const [language, label] of Object.entries(labels)) {
 		const openWorkspacePage = () => {
 			workspaceNavigation().findByRole('link', { name: space.name }).click()
 			cy.get('.hub-home').findByRole('link', { name: label.users }).click()
-			cy.location('pathname').should('equal', serverPath(`/apps/workspace/workspace/${space.id}`))
+			cy.location('pathname').should('equal', serverPath(spacePath(space)))
 
 			cy.get('.space-name').within(() => {
 				cy.get('.color-dot').should('have.css', 'background-color', rgb(space.color_code))

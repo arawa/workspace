@@ -40,6 +40,7 @@ import {
 	shouldNotListUser,
 	spaceAction,
 	spaceGroups,
+	spacePath,
 	teamFolderRow,
 	userNames,
 	visitGroupPage,
@@ -272,7 +273,7 @@ for (const [language, label] of Object.entries(labels)) {
 					openRemoveWarning()
 					warningModal().contains('button', label.confirm).click()
 					cy.wait('@removeGroup').its('response.statusCode').should('equal', 200)
-					cy.location('pathname').should('equal', serverPath(`/apps/workspace/workspace/${space.id}`))
+					cy.location('pathname').should('equal', serverPath(spacePath(space)))
 					workspaceNavigation().findByRole('link', { name: alpha.name }).should('not.exist')
 					shouldCountUsers(beta.name, 2)
 					shouldNotListUser(alphaOnly)
@@ -280,7 +281,7 @@ for (const [language, label] of Object.entries(labels)) {
 					// Checked once the page is loaded again: until then, the page also takes away the
 					// member of beta, and counts one user less, while the server keeps them. To check
 					// right away once removeConnectedGroup() of GroupDetails.vue keeps them
-					cy.visit(`/apps/workspace/workspace/${space.id}`)
+					cy.visit(spacePath(space))
 					shouldCountUsers(beta.name, 2)
 					shouldCount(6)
 					shouldNotListUser(alphaOnly)
