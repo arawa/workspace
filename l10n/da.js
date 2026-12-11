@@ -109,12 +109,7 @@ OC.L10N.register(
     "Open Team folders in the app store" : "Åbn Team-mapper i appbutikken",
     "{number} workspaces …" : "{number} arbejdsområder …",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Der kunne ikke indlæses flere arbejdsområder. Prøv igen, eller kontakt din administrator.",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Dette arbejdsområde eller denne gruppemappe findes allerede.\nBemærk, at der ikke skelnes mellem store og små bogstaver i navne på arbejdsområder.\nHvis der f.eks. allerede findes et arbejdsområde, der hedder “human resources”, kan du ikke oprette et arbejdsområde, der hedder “Human Resources.”\nTjek også, at der ikke allerede findes en gruppemappe med det navn, du har indtastet.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Gruppen {gid} kunne ikke knyttes til gruppemappen. Måske er der et problem med forbindelsen?",
-    "Error while removing group as manager ACL" : "Fejl ved fjernelse af gruppen som administrator i ACL",
-    "Impossible to remove group from the advanced permissions." : "Gruppen kunne ikke fjernes fra de avancerede rettigheder.",
     "Can't load workspace users" : "Arbejdsområdets brugere kunne ikke indlæses",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "Gruppen {gid} kunne ikke knyttes til arbejdsområdet. Måske er der et problem med forbindelsen?",
     "Error to create a workspace" : "Fejl ved oprettelse af et arbejdsområde",
     "An error occurred while trying to add user" : "Der opstod en fejl, da brugeren skulle tilføjes",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "{user_name} kunne ikke føjes til arbejdsområdet. Prøv igen, eller kontakt din administrator.",
@@ -144,6 +139,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "En netværksfejl opstod, da man forsøgte at ændre arbejdsrumets farve.<br>Fejl: {error}",
     "Loading..." : "Indlæser...",
     "{number} workspaces..." : "{number} arbejdsområder …",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Dette arbejdsområde eller denne gruppemappe findes allerede.\nBemærk, at der ikke skelnes mellem store og små bogstaver i navne på arbejdsområder.\nHvis der f.eks. allerede findes et arbejdsområde, der hedder “human resources”, kan du ikke oprette et arbejdsområde, der hedder “Human Resources.”\nTjek også, at der ikke allerede findes en gruppemappe med det navn, du har indtastet.",
     "Group error" : "Gruppefejl",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "Gruppen {gid} kunne ikke knyttes til gruppemappen. Måske er der et problem med forbindelsen?",
     "Error to remove group as manager acl" : "Fejl ved fjernelse af gruppen som administrator i ACL",
@@ -154,6 +150,10 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Netværksfejl opstod, mens du fjerner brugeren fra gruppen {group}<br>Fejl: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Netværksfejl opstod under forsøget på at ændre brugerens rolle {user}.<br>Fejl: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Netværksfejl opstod under forsøget på at opdatere arbejdsrumets kvote.<br>Fejl: {error}",
-    "Access denied" : "Adgang nægtet"
+    "Access denied" : "Adgang nægtet",
+    "Error adding group" : "Fejl ved tilføjelse af gruppe",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Gruppen {gid} kunne ikke knyttes til gruppemappen. Måske er der et problem med forbindelsen?",
+    "Error while removing group as manager ACL" : "Fejl ved fjernelse af gruppen som administrator i ACL",
+    "Impossible to remove group from the advanced permissions." : "Gruppen kunne ikke fjernes fra de avancerede rettigheder."
 },
 "nplurals=2; plural=(n != 1);");

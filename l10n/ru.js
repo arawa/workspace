@@ -109,12 +109,7 @@ OC.L10N.register(
     "Open Team folders in the app store" : "Открыть командные папки в магазине приложений",
     "{number} workspaces …" : "{number} рабочих пространств…",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Не удалось загрузить другие рабочие пространства. Повторите попытку или обратитесь к администратору.",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Такое рабочее пространство или командная папка уже существует.\nИмена рабочих пространств не зависят от регистра.\nНапример, если рабочее пространство «human resources» уже существует, создать пространство «Human Resources» не получится.\nУбедитесь также, что командной папки с только что введённым именем нет.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Невозможно прикрепить группу {gid} к командной папке. Возможно, проблема в соединении?",
-    "Error while removing group as manager ACL" : "Ошибка при снятии группы с роли менеджера ACL",
-    "Impossible to remove group from the advanced permissions." : "Невозможно удалить группу из расширенных разрешений.",
     "Can't load workspace users" : "Не удаётся загрузить пользователей рабочего пространства",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "Невозможно прикрепить группу {gid} к рабочему пространству. Возможно, проблема с подключением?",
     "Error to create a workspace" : "Ошибка при создании рабочего пространства",
     "An error occurred while trying to add user" : "Произошла ошибка при попытке добавить пользователя",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "Не удалось добавить пользователя {user_name} в рабочее пространство. Повторите попытку или обратитесь к администратору.",
@@ -144,6 +139,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "Произошла сетевая ошибка при попытке изменить цветрабочего пространства.<br>Ошибка: {error}",
     "Loading..." : "Загрузка...",
     "{number} workspaces..." : "{number} рабочих пространств...",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Такое рабочее пространство или командная папка уже существует.\nИмена рабочих пространств не зависят от регистра.\nНапример, если рабочее пространство «human resources» уже существует, создать пространство «Human Resources» не получится.\nУбедитесь также, что командной папки с только что введённым именем нет.",
     "Group error" : "Ошибка группы",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "Невозможно прикрепить группу {gid} к командной папке. Возможно, проблема в соединении?",
     "Error to remove group as manager acl" : "Ошибка при снятии группы с роли менеджера ACL",
@@ -154,6 +150,10 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Произошла сетевая ошибка при попытке удалить пользователя из группы {group}<br>Ошибка: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Произошла сетевая ошибка при попытке изменить роль пользователя {user}.<br>Ошибка: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Произошла сетевая ошибка при попытке обновить квоту рабочего пространства.<br>Ошибка: {error}",
-    "Access denied" : "Доступ запрещён"
+    "Access denied" : "Доступ запрещён",
+    "Error adding group" : "Ошибка добавления группы",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Невозможно прикрепить группу {gid} к командной папке. Возможно, проблема в соединении?",
+    "Error while removing group as manager ACL" : "Ошибка при снятии группы с роли менеджера ACL",
+    "Impossible to remove group from the advanced permissions." : "Невозможно удалить группу из расширенных разрешений."
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");

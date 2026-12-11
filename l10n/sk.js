@@ -109,12 +109,7 @@ OC.L10N.register(
     "Open Team folders in the app store" : "Otvoriť Tímové priečinky v obchode s aplikáciami",
     "{number} workspaces …" : "Počet pracovných priestorov: {number} …",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Nepodarilo sa načítať ďalšie pracovné priestory. Skúste to znova alebo kontaktujte svojho správcu.",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Tento pracovný priestor alebo skupinový priečinok už existuje.\nUpozorňujeme, že názvy pracovných priestorov nerozlišujú veľké a malé písmená.\nNapríklad: ak už existuje pracovný priestor s názvom „ľudské zdroje“, nebudete môcť vytvoriť pracovný priestor s názvom „Ľudské zdroje“.\nSkontrolujte tiež, či už neexistuje skupinový priečinok s názvom, ktorý ste práve zadali.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Nie je možné pripojiť skupinu {gid} k skupinovému priečinku. Môže to byť problém s pripojením?",
-    "Error while removing group as manager ACL" : "Chyba pri odstraňovaní skupiny zo zoznamu oprávnení správcu (ACL)",
-    "Impossible to remove group from the advanced permissions." : "Nie je možné odstrániť skupinu z rozšírených oprávnení.",
     "Can't load workspace users" : "Nie je možné načítať používateľov pracovného priestoru",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "Nie je možné pripojiť skupinu {gid} k pracovnému priestoru. Môže to byť problém s pripojením?",
     "Error to create a workspace" : "Chyba pri vytváraní pracovného priestoru",
     "An error occurred while trying to add user" : "Pri pokuse o pridanie používateľa došlo k chybe",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "Nepodarilo sa pridať používateľa {user_name} do pracovného priestoru. Skúste to znova alebo kontaktujte svojho správcu.",
@@ -144,6 +139,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "Došlo k chybe siete pri pokuse o zmenu farby pracovného priestoru.<br>Chyba: {error}",
     "Loading..." : "Načítava sa …",
     "{number} workspaces..." : "Počet pracovných priestorov: {number} …",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Tento pracovný priestor alebo skupinový priečinok už existuje.\nUpozorňujeme, že názvy pracovných priestorov nerozlišujú veľké a malé písmená.\nNapríklad: ak už existuje pracovný priestor s názvom „ľudské zdroje“, nebudete môcť vytvoriť pracovný priestor s názvom „Ľudské zdroje“.\nSkontrolujte tiež, či už neexistuje skupinový priečinok s názvom, ktorý ste práve zadali.",
     "Group error" : "Chyba skupiny",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "Skupinu {gid} nie je možné pripojiť ku skupinovému priečinku. Môže ísť o problém s pripojením?",
     "Error to remove group as manager acl" : "Skupinu nie je možné odstrániť ako správcu ACL",
@@ -154,6 +150,10 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Došlo k chybe siete pri odstraňovaní používateľa zo skupiny {group}<br>Chyba: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Došlo k chybe siete pri pokuse o zmenu roly používateľa {user}.<br>Chyba: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Došlo k chybe siete pri pokuse o aktualizáciu kvóty pracovného priestoru.<br>Chyba: {error}",
-    "Access denied" : "Prístup zamietnutý"
+    "Access denied" : "Prístup zamietnutý",
+    "Error adding group" : "Nepodarilo sa pridať skupinu",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Nie je možné pripojiť skupinu {gid} k skupinovému priečinku. Môže to byť problém s pripojením?",
+    "Error while removing group as manager ACL" : "Chyba pri odstraňovaní skupiny zo zoznamu oprávnení správcu (ACL)",
+    "Impossible to remove group from the advanced permissions." : "Nie je možné odstrániť skupinu z rozšírených oprávnení."
 },
 "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);");

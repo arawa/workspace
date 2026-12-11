@@ -103,12 +103,7 @@ OC.L10N.register(
     "Open Team folders in the app store" : "Uygulama mağazasından Takım klasörünü açın",
     "{number} workspaces …" : "{number} çalışma alanı…",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Daha fazla çalışma alanı yüklenemedi. Lütfen yeniden deneyin ya da yöneticiniz ile görüşün.",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Bu çalışma alanı veya grup klasörü zaten var.\nÇalışma alanı adlarının büyük/küçük harfe duyarlı olmadığını lütfen unutmayın.\nÖrneğin: \"insan kaynakları\" adlı bir çalışma alanı zaten varsa, \"İnsan Kaynakları\" adlı bir çalışma alanı oluşturamazsınız.\nAyrıca az önce yazdığınız adı taşıyan bir grup klasörünün zaten var olup olmadığına da bakın.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "{gid} grubu grup klasörüne eklenemedi. Bağlantıyla ilgili bir sorun olabilir mi?",
-    "Error while removing group as manager ACL" : "EDL yöneticisi olarak grup kaldırılırken sorun çıktı",
-    "Impossible to remove group from the advanced permissions." : "Grup gelişmiş izinlerden kaldırılamadı.",
     "Can't load workspace users" : "Çalışma alanı kullanıcıları yüklenemedi",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "{gid} grubu çalışma alanına eklenemedi. Bağlantıda bir sorun olabilir mi?",
     "Error to create a workspace" : "Bir çalışma alanı oluşturulurken sorun çıktı",
     "An error occurred while trying to add user" : "Kullanıcı eklenirken bir sorun çıktı",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "{user_name} çalışma alanına eklenemedi. Lütfen yeniden deneyin ya da yöneticiniz ile görüşün.",
@@ -137,6 +132,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "Çalışma alanının rengi değiştirilirken bir ağ sorunu çıktı.<br>Hata: {error}",
     "Loading..." : "Yükleniyor...",
     "{number} workspaces..." : "{number} çalışma alanı...",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Bu çalışma alanı veya grup klasörü zaten var.\nÇalışma alanı adlarının büyük/küçük harfe duyarlı olmadığını lütfen unutmayın.\nÖrneğin: \"insan kaynakları\" adlı bir çalışma alanı zaten varsa, \"İnsan Kaynakları\" adlı bir çalışma alanı oluşturamazsınız.\nAyrıca az önce yazdığınız adı taşıyan bir grup klasörünün zaten var olup olmadığına da bakın.",
     "Group error" : "Grup sorunu",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "{gid} grubu grup klasörüne eklenemedi. Bağlantıda bir sorun olabilir mi?",
     "Error to remove group as manager acl" : "Grup yönetici erişim denetimi listesi olarak kaldırılamadı",
@@ -147,6 +143,9 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Kullanıcı {group} grubundan kaldırılırken bir ağ sorunu çıktı.<br>Hata: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "{user} kullanıcısının rolü değiştirilirken bir ağ sorunu çıktı.<br>Hata: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Çalışma alanının kotası güncellenirken bir ağ sorunu çıktı.<br>Hata: {error}",
-    "Access denied" : "Erişim reddedildi"
+    "Access denied" : "Erişim reddedildi",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "{gid} grubu grup klasörüne eklenemedi. Bağlantıyla ilgili bir sorun olabilir mi?",
+    "Error while removing group as manager ACL" : "EDL yöneticisi olarak grup kaldırılırken sorun çıktı",
+    "Impossible to remove group from the advanced permissions." : "Grup gelişmiş izinlerden kaldırılamadı."
 },
 "nplurals=2; plural=(n > 1);");
