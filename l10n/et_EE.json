@@ -9,6 +9,8 @@
     "Error: unknown role" : "Viga: tundmatu roll",
     "Error in file format" : "Failivormingu viga",
     "The file must be in <b>CSV format</b>." : "See fail peab olema <b>CSV-vormingus</b>.",
+    "Error: conflicting roles" : "Viga: vastuolulised rollid",
+    "These users have several different roles in the file. Keep one role per user and repeat the process:<br>" : "Neil kasutajatel on failis mitu erinevat rolli. Säti iga kasutaja jaoks üks roll ja korda protsessi: <br>",
     "This space or groupfolder already exists. Please, use another space name.\nIf a \"toto\" space exists, you cannot create the \"tOTo\" space.\nPlease check also the groupfolder doesn't exist." : "See töötuba või grupikaust on juba olemas. Palun kasuta muud töötoa nime.\nKui juba leidub töötuba „päevatoimetused“, siis sa ei saa teha uut nimega „PäevaToimetused“.\nPalun vaata, et ka grupikausta poleks olemas.",
     "Error - Duplicate space name" : "Viga - topelt töötoa nimi",
     "Your Workspace name must not contain the following characters: %s" : "Töötoa nimes ei tohi olla järgnevaid tähemärke: %s",
@@ -105,12 +107,7 @@
     "Open Team folders in the app store" : "Ava Tiimikaustade rakenduse teave rakendustepoest",
     "{number} workspaces …" : "{number} töötuba...",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Täiendavate töötubade laadimine ei õnnestu. Palun proovi hiljem uuesti või võta ühendust serveri haldajaga",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "See töötuba või grupp juba on olemas.\nPalun arvesta, et töötubade nimed pole tõstutundlikud.\nNäiteks, kui on olemas töötuba „personaliosakond“, siis ei saa lisada teist nimega „PersonaliOsakond“.\nPalun kontrolli ka, et sellise nimega grupikausta poleks olemas.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "{gid} grupi sidumine grupikaustaga ei õnnestunud. Võib-olla on tegemist võrguühenduse veaga?",
-    "Error while removing group as manager ACL" : "Viga rühma eemaldamisel õiguste loendi haldajana",
-    "Impossible to remove group from the advanced permissions." : "Grupi eemaldamine detailsete õiguste alt ei õnnestunud.",
     "Can't load workspace users" : "Töötubade kasutajate laadimine ei õnnestu",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "{gid} grupi sidumine töötoaga ei õnnestunud. Võib-olla on tegemist võrguühenduse veaga?",
     "Error to create a workspace" : "Viga töötoa loomisel",
     "An error occurred while trying to add user" : "Kasutaja lisamisel tekkis viga",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "„{user_name}“ kasutaja töötuppa lisamine ei õnnestu. Palun proovi hiljem uuesti või võta ühendust serveri haldajaga",
@@ -140,6 +137,7 @@
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "Töötoa värvi muutmisel tekkis viga.<br>Viga:{error}",
     "Loading..." : "Laadin...",
     "{number} workspaces..." : "{number} töötuba...",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "See töötuba või grupp juba on olemas.\nPalun arvesta, et töötubade nimed pole tõstutundlikud.\nNäiteks, kui on olemas töötuba „personaliosakond“, siis ei saa lisada teist nimega „PersonaliOsakond“.\nPalun kontrolli ka, et sellise nimega grupikausta poleks olemas.",
     "Group error" : "Grupi viga",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "„{gid}“ grupitunnust ei õnnestu lisada grupikaustale. Võib-olla internetiühendus ei toimi?",
     "Error to remove group as manager acl" : "Viga rühma eemaldamisel õiguste loendi haldajana",
@@ -150,6 +148,10 @@
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Kasutaja eemaldamisel „{group}“ grupist tekkis võrguühenduse viga.<br>Viga:{error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "„{user}“ kasutaja rolli muutmisel tekkis võrguühenduse viga.<br>Viga:{error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Töötubade kvoodi muutmisel tekkis võrguühenduse viga.<br>Viga:{error}",
-    "Access denied" : "Ligipääs keelatud"
+    "Access denied" : "Ligipääs keelatud",
+    "Error adding group" : "Viga grupi lisamisel",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "{gid} grupi sidumine grupikaustaga ei õnnestunud. Võib-olla on tegemist võrguühenduse veaga?",
+    "Error while removing group as manager ACL" : "Viga rühma eemaldamisel õiguste loendi haldajana",
+    "Impossible to remove group from the advanced permissions." : "Grupi eemaldamine detailsete õiguste alt ei õnnestunud."
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

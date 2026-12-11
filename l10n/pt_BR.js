@@ -103,12 +103,7 @@ OC.L10N.register(
     "Open Team folders in the app store" : "Abrir o Pastas de equipe na Loja de aplicativos",
     "{number} workspaces …" : "{number} espaços de trabalho …",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Não foi possível carregar mais espaços de trabalho. Tente novamente ou entre em contato com a administração.",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Este espaço de trabalho ou pasta de grupo já existe.\nObserve que os nomes dos espaços de trabalho não diferenciam maiúsculas de minúsculas.\nPor exemplo: se já existir um espaço de trabalho chamado “recursos humanos”, você não poderá criar um espaço de trabalho chamado “Recursos Humanos”.\nVerifique também se já não existe uma pasta de grupo com o nome que você acabou de inserir.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Não é possível anexar o grupo {gid} à pasta do grupo. Será que é um problema de conexão?",
-    "Error while removing group as manager ACL" : "Erro ao remover o grupo como ACL de gerenciador",
-    "Impossible to remove group from the advanced permissions." : "Não é possível remover o grupo das permissões avançadas.",
     "Can't load workspace users" : "Não é possível carregar usuários do espaço de trabalho",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "Não foi possível anexar o grupo {gid} ao espaço de trabalho. Será que é um problema com a conexão?",
     "Error to create a workspace" : "Erro ao criar um espaço de trabalho",
     "An error occurred while trying to add user" : "Ocorreu um erro ao tentar adicionar o usuário",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "Não foi possível adicionar {user_name} ao espaço de trabalho. Tente novamente ou entre em contato com a administração.",
@@ -137,6 +132,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "Ocorreu um erro de rede ao tentar alterar a cor do espaço de trabalho.<br>Erro: {error}",
     "Loading..." : "Carregando…",
     "{number} workspaces..." : "{number} espaços de trabalho…",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Este espaço de trabalho ou pasta de grupo já existe.\nObserve que os nomes dos espaços de trabalho não diferenciam maiúsculas de minúsculas.\nPor exemplo: se já existir um espaço de trabalho chamado “recursos humanos”, você não poderá criar um espaço de trabalho chamado “Recursos Humanos”.\nVerifique também se já não existe uma pasta de grupo com o nome que você acabou de inserir.",
     "Group error" : "Erro de grupo",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "Não é possível anexar o grupo {gid} à pasta do grupo. Pode ser um problema com a conexão?",
     "Error to remove group as manager acl" : "Erro ao remover o grupo como ACL de gerenciador",
@@ -147,6 +143,9 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Ocorreu um erro de rede ao remover o usuário do grupo {group}<br>Error: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Ocorreu um erro de rede ao tentar alterar a função do usuário {user}.<br>Erro: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Ocorreu um erro de rede ao tentar atualizar a cota do espaço de trabalho.<br>Erro: {error}",
-    "Access denied" : "Acesso negado"
+    "Access denied" : "Acesso negado",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Não é possível anexar o grupo {gid} à pasta do grupo. Será que é um problema de conexão?",
+    "Error while removing group as manager ACL" : "Erro ao remover o grupo como ACL de gerenciador",
+    "Impossible to remove group from the advanced permissions." : "Não é possível remover o grupo das permissões avançadas."
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");
