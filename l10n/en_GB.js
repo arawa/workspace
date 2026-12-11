@@ -107,12 +107,7 @@ OC.L10N.register(
     "Open Team folders in the app store" : "Open Team folders in the app store",
     "{number} workspaces …" : "{number} workspaces …",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Unable to load more workspaces. Please try again or contact your administrator.",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?",
-    "Error while removing group as manager ACL" : "Error while removing group as manager ACL",
-    "Impossible to remove group from the advanced permissions." : "Impossible to remove group from the advanced permissions.",
     "Can't load workspace users" : "Can't load workspace users",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "Impossible to attach the {gid} group to workspace. May be a problem with the connection?",
     "Error to create a workspace" : "Error to create a workspace",
     "An error occurred while trying to add user" : "An error occurred while trying to add user",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "Unable to add {user_name} to the workspace. Please try again or contact your administrator.",
@@ -142,6 +137,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "A network error occurred when trying to change the workspace's colour.<br>Error: {error}",
     "Loading..." : "Loading...",
     "{number} workspaces..." : "{number} workspaces...",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist.",
     "Group error" : "Group error",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?",
     "Error to remove group as manager acl" : "Error to remove group as manager acl",
@@ -152,6 +148,9 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Network error occurred while removing user from group {group}<br>Error: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Network error occurred while trying to change the role of user {user}.<br>Error: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Network error occurred while trying to update the workspace's quota.<br>Error: {error}",
-    "Access denied" : "Access denied"
+    "Access denied" : "Access denied",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?",
+    "Error while removing group as manager ACL" : "Error while removing group as manager ACL",
+    "Impossible to remove group from the advanced permissions." : "Impossible to remove group from the advanced permissions."
 },
 "nplurals=2; plural=(n != 1);");

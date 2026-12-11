@@ -106,12 +106,7 @@ OC.L10N.register(
     "Open Team folders in the app store" : "Öppna Teammappar i appbutiken",
     "{number} workspaces …" : "{number} arbetsytor …",
     "Unable to load more workspaces. Please try again or contact your administrator." : "Det gick inte att läsa in fler arbetsytor. Försök igen eller kontakta administratören.",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Arbetsytan eller gruppmappen finns redan.\nObservera att arbetsytans namn inte är skiftlägeskänsligt.\nOm det till exempel redan finns en arbetsyta med namnet ”personal” kan du inte skapa en arbetsyta med namnet ”Personal”.\nKontrollera även att det inte redan finns en gruppmapp med namnet som du angav.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Det gick inte att koppla gruppen {gid} till gruppmappen. Kontrollera anslutningen.",
-    "Error while removing group as manager ACL" : "Fel när gruppens behörighet som hanterare skulle tas bort",
-    "Impossible to remove group from the advanced permissions." : "Det gick inte att ta bort gruppen från de avancerade behörigheterna.",
     "Can't load workspace users" : "Det gick inte att läsa in arbetsytans användare",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "Det gick inte att koppla gruppen {gid} till arbetsytan. Kontrollera anslutningen.",
     "Error to create a workspace" : "Det gick inte att skapa en arbetsyta",
     "An error occurred while trying to add user" : "Ett fel uppstod när användaren skulle läggas till",
     "Unable to add {user_name} to the workspace. Please try again or contact your administrator." : "Det gick inte att lägga till {user_name} i arbetsytan. Försök igen eller kontakta administratören.",
@@ -140,6 +135,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "Ett nätverksfel uppstod när arbetsytans färg ändrades.<br>Fel: {error}",
     "Loading..." : "Läser in …",
     "{number} workspaces..." : "{number} arbetsytor …",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Arbetsytan eller gruppmappen finns redan.\nObservera att arbetsytans namn inte är skiftlägeskänsligt.\nOm det till exempel redan finns en arbetsyta med namnet ”personal” kan du inte skapa en arbetsyta med namnet ”Personal”.\nKontrollera även att det inte redan finns en gruppmapp med namnet som du angav.",
     "Group error" : "Gruppfel",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "Det gick inte att koppla gruppen {gid} till gruppmappen. Det kan bero på ett anslutningsproblem.",
     "Error to remove group as manager acl" : "Det gick inte att ta bort gruppen från åtkomstkontrollistan för ansvariga",
@@ -150,6 +146,9 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Ett nätverksfel uppstod när användaren skulle tas bort från gruppen {group}.<br>Fel: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Ett nätverksfel uppstod när rollen för användaren {user} skulle ändras.<br>Fel: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Ett nätverksfel uppstod när arbetsytans kvot skulle uppdateras.<br>Fel: {error}",
-    "Access denied" : "Åtkomst nekad"
+    "Access denied" : "Åtkomst nekad",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Det gick inte att koppla gruppen {gid} till gruppmappen. Kontrollera anslutningen.",
+    "Error while removing group as manager ACL" : "Fel när gruppens behörighet som hanterare skulle tas bort",
+    "Impossible to remove group from the advanced permissions." : "Det gick inte att ta bort gruppen från de avancerade behörigheterna."
 },
 "nplurals=2; plural=(n != 1);");

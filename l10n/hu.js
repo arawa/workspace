@@ -95,12 +95,7 @@ OC.L10N.register(
     "No workspace found" : "Nem található munkaterület",
     "You aren't in any workspaces. Please contact a General Manager." : "Nincs benne egyetlen munkaterületben sem. Lépjen kapcsolatba egy kezelővel.",
     "{number} workspaces …" : "{number} munkaterület…",
-    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Ez a munkaterület vagy csoportmappa már létezik.\nVegye figyelembe, hogy a munkaterületnevek nem veszik figyelembe a kis- és nagybetűket.\nPéldául: ha van egy “emberi erőforrások” mappa, akkor nem fog tudni létrehozni olyat, hogy „Emberi Erőforrások”.\nAzt is ellenőrizze, hogy nem létezik-e már ugyanilyen nevű csoportmappa.",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "A(z) {gid} csoport nem rendelhető a csoportmappához. Lehet, hogy a kapcsolattal van probléma?",
-    "Error while removing group as manager ACL" : "Hiba a csoport kezelői ACL-ként való eltávolítása során",
-    "Impossible to remove group from the advanced permissions." : "A csoport nem távolítható el a speciális jogosultságok közül.",
     "Can't load workspace users" : "Nem tölthetők be a munkaterület felhasználói",
-    "Impossible to attach the {gid} group to workspace. May be a problem with the connection?" : "A(z) {gid} csoport nem rendelhető a munkaterülethez. Lehet, hogy a kapcsolattal van probléma?",
     "Error to create a workspace" : "Hiba a munkaterület létrehozása során",
     "An error occurred while trying to add user" : "Hiba történt a felhasználó hozzáadása során",
     "Duplication of groups" : "Ismétlődő csoportok",
@@ -123,6 +118,7 @@ OC.L10N.register(
     "A network error occurred when trying to change the workspace's color.<br>Error: {error}" : "Hálózati hiba történt a munkaterület színének módosítása során.<br>Hiba: {error}",
     "Loading..." : "Betöltés…",
     "{number} workspaces..." : "{number} munkaterület…",
+    "This workspace or group folder already exists.\nPlease note that workspace names are not case sensitive.\nFor example: if a workspace named “human resources” already exists, you will not be able to create a workspace named “Human Resources.”\nAlso check that a group folder with the name you have just entered does not already exist." : "Ez a munkaterület vagy csoportmappa már létezik.\nVegye figyelembe, hogy a munkaterületnevek nem veszik figyelembe a kis- és nagybetűket.\nPéldául: ha van egy “emberi erőforrások” mappa, akkor nem fog tudni létrehozni olyat, hogy „Emberi Erőforrások”.\nAzt is ellenőrizze, hogy nem létezik-e már ugyanilyen nevű csoportmappa.",
     "Group error" : "Csoporthiba",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection ?" : "Nem lehet a(z) {gid} csoportot hozzárendelni a csoportmappához. Lehet, hogy a kapcsolattal van probléma?",
     "Error to remove group as manager acl" : "Nem lehet a csoportot eltávolítani kezelői ACL-ként",
@@ -133,6 +129,9 @@ OC.L10N.register(
     "Network error occurred while removing user from group {group}<br>Error: {error}" : "Hálózati hiba történt a felhasználó {group} csoportból való eltávolítása során.<br>Hiba: {error}",
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Hálózati hiba történt {user} felhasználó szerepkörének módosítása során.<br>Hiba: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Hálózati hiba történt a munkaterület kvótájának frissítése során.<br>Hiba: {error}",
-    "Access denied" : "Hozzáférés megtagadva"
+    "Access denied" : "Hozzáférés megtagadva",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "A(z) {gid} csoport nem rendelhető a csoportmappához. Lehet, hogy a kapcsolattal van probléma?",
+    "Error while removing group as manager ACL" : "Hiba a csoport kezelői ACL-ként való eltávolítása során",
+    "Impossible to remove group from the advanced permissions." : "A csoport nem távolítható el a speciális jogosultságok közül."
 },
 "nplurals=2; plural=(n != 1);");

@@ -35,6 +35,7 @@ OC.L10N.register(
     "Loading …" : "Aan het laden...",
     "Unable to delete the workspace. Please try again or contact your administrator." : "Kan de werkruimte niet verwijderen. Probeer het opnieuw of neem contact op met je beheerder.",
     "Loading..." : "Laden....",
-    "Access denied" : "Toegang geweigerd"
+    "Access denied" : "Toegang geweigerd",
+    "Error adding group" : "Fout bij toevoegen van groep"
 },
 "nplurals=2; plural=(n != 1);");
