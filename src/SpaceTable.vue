@@ -55,8 +55,10 @@
 							{{ getQuota(space.quota) }}
 						</td>
 						<td class="workspace-td">
+							<!-- Each one asks for the managers only once: a search that brings the workspace back without
+								them changes its key, so a new one asks again -->
 							<VueLazyComponent
-								:key="'avatar-'+name"
+								:key="'avatar-' + name + (space.managers === null ? '-unloaded' : '')"
 								class="admin-avatars"
 								@init="initAdmins(space.id)">
 								<div class="container-avatars">
