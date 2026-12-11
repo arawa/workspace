@@ -6,3 +6,7 @@ build/
 tests/.phpunit.result.cache
 scripts/api-test.conf
 scripts/package-lock.json
+cypress/downloads/
+cypress/screenshots/
+cypress/videos/
+cypress/logs/
