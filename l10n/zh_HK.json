@@ -9,6 +9,8 @@
     "Error: unknown role" : "錯誤：未知角色",
     "Error in file format" : "檔案格式出錯",
     "The file must be in <b>CSV format</b>." : "檔案必須為 <b>CSV 格式</b>。",
+    "Error: conflicting roles" : "錯誤：角色衝突",
+    "These users have several different roles in the file. Keep one role per user and repeat the process:<br>" : "這些用戶在檔案中具有多個不同的角色。請為每位用戶僅保留一個角色，然後重複此程序：<br>",
     "This space or groupfolder already exists. Please, use another space name.\nIf a \"toto\" space exists, you cannot create the \"tOTo\" space.\nPlease check also the groupfolder doesn't exist." : "此空間或群組資料夾已存在。請使用其他空間名稱。若已有「toto」空間，您無法建立「tOTo」空間。請同時確認群組資料夾是否存在。",
     "Error - Duplicate space name" : "錯誤 - 重複的空間名稱",
     "Your Workspace name must not contain the following characters: %s" : "您的工作空間名稱不能包含以下字元：%s",
@@ -147,6 +149,7 @@
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "更改用戶 {user} 角色時發生網絡錯誤。<br>錯誤：{error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "更新工作空間配額時發生網絡錯誤。<br>錯誤：{error}",
     "Access denied" : "拒絕存取",
+    "Error adding group" : "添加群組時發生錯誤",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "無法將 {gid} 群組附加至群組資料夾。可能是連線出現問題？",
     "Error while removing group as manager ACL" : "移除群組的管理員 ACL 時發生錯誤",
     "Impossible to remove group from the advanced permissions." : "無法從進階權限中移除群組。"
