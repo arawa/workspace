@@ -11,6 +11,7 @@ OC.L10N.register(
     "Error: unknown role" : "Erro: função desconhecida",
     "Error in file format" : "Erro no formato do arquivo",
     "The file must be in <b>CSV format</b>." : "O arquivo deve estar no <b>formato CSV</b>.",
+    "Error: conflicting roles" : "Erro: funções conflitantes",
     "This space or groupfolder already exists. Please, use another space name.\nIf a \"toto\" space exists, you cannot create the \"tOTo\" space.\nPlease check also the groupfolder doesn't exist." : "Este espaço ou pasta de grupo já existe. Por favor, use outro nome para o espaço.\nSe já existir um espaço chamado \"toto\", você não poderá criar o espaço \"tOTo\".\nVerifique também se a pasta de grupo não existe.",
     "Error - Duplicate space name" : "Erro - Nome de espaço duplicado",
     "Your Workspace name must not contain the following characters: %s" : "O nome do seu espaço de trabalho não deve conter os seguintes caracteres: %s",
@@ -23,6 +24,7 @@ OC.L10N.register(
     "Add users" : "Adicionar usuários",
     "Import a .csv file" : "Importar um arquivo .csv",
     "Search users" : "Pesquisar usuários",
+    "CSV file structure" : "Estrutura de arquivo CSV",
     "Your CSV file must follow this structure:" : "Seu arquivo CSV deve seguir esta estrutura:",
     "No users selected" : "Nenhum usuário selecionado",
     "Users highlighted in red are not yet member of this workspace. They will be automatically added." : "Os usuários destacados em vermelho ainda não são membros deste espaço de trabalho. Eles serão adicionados automaticamente.",
@@ -144,6 +146,7 @@ OC.L10N.register(
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Ocorreu um erro de rede ao tentar alterar a função do usuário {user}.<br>Erro: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Ocorreu um erro de rede ao tentar atualizar a cota do espaço de trabalho.<br>Erro: {error}",
     "Access denied" : "Acesso negado",
+    "Error adding group" : "Erro ao adicionar o grupo",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Não é possível anexar o grupo {gid} à pasta do grupo. Será que é um problema de conexão?",
     "Error while removing group as manager ACL" : "Erro ao remover o grupo como ACL de gerenciador",
     "Impossible to remove group from the advanced permissions." : "Não é possível remover o grupo das permissões avançadas."
