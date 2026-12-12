@@ -9,6 +9,8 @@
     "Error: unknown role" : "Error: unknown role",
     "Error in file format" : "Error in file format",
     "The file must be in <b>CSV format</b>." : "The file must be in <b>CSV format</b>.",
+    "Error: conflicting roles" : "Error: conflicting roles",
+    "These users have several different roles in the file. Keep one role per user and repeat the process:<br>" : "These users have several different roles in the file. Keep one role per user and repeat the process:<br>",
     "This space or groupfolder already exists. Please, use another space name.\nIf a \"toto\" space exists, you cannot create the \"tOTo\" space.\nPlease check also the groupfolder doesn't exist." : "This space or groupfolder already exists. Please, use another space name.\nIf a \"toto\" space exists, you cannot create the \"tOTo\" space.\nPlease check also the groupfolder doesn't exist.",
     "Error - Duplicate space name" : "Error - Duplicate space name",
     "Your Workspace name must not contain the following characters: %s" : "Your Workspace name must not contain the following characters: %s",
@@ -147,6 +149,7 @@
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Network error occurred while trying to change the role of user {user}.<br>Error: {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Network error occurred while trying to update the workspace's quota.<br>Error: {error}",
     "Access denied" : "Access denied",
+    "Error adding group" : "Error adding group",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?",
     "Error while removing group as manager ACL" : "Error while removing group as manager ACL",
     "Impossible to remove group from the advanced permissions." : "Impossible to remove group from the advanced permissions."
