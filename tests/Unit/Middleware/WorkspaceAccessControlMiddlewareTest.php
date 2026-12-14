@@ -144,6 +144,7 @@ class WorkspaceAccessControlMiddlewareTest extends TestCase {
 		$this->assertInstanceOf(TemplateResponse::class, $response);
 		$this->assertSame('index', $response->getTemplateName());
 		$this->assertSame([
+			'isGroupfoldersEnabled' => true,
 			'userSession' => 'alice',
 			'isUserGeneralAdmin' => false,
 			'canAccessApp' => false,

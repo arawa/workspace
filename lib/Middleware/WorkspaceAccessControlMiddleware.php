@@ -63,6 +63,9 @@ class WorkspaceAccessControlMiddleware extends Middleware {
 			Util::addStyle(Application::APP_ID, 'workspace-style');		// css/workspace-style.css
 
 			return new TemplateResponse('workspace', 'index', [
+				// Without it, the page reads Team folders as disabled and shows its error page
+				// instead of "Access denied"
+				'isGroupfoldersEnabled' => true,
 				'userSession' => $this->userSession->getUser()?->getUID(),
 				'isUserGeneralAdmin' => false,
 				'canAccessApp' => false,

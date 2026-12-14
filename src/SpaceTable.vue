@@ -26,7 +26,7 @@
 		<div v-if="Object.keys($store.state.spaces).length"
 			class="table-container">
 			<table class="table-spaces"
-				:class="{ 'with-actions': $root.$data.isUserGeneralAdmin }">
+				:class="{ 'with-actions': $root.$data.isUserGeneralAdmin === 'true' }">
 				<thead>
 					<tr class="">
 						<th class="workspace-th" />
@@ -39,7 +39,7 @@
 						<th class="workspace-th workspace-managers-th">
 							{{ t('workspace', 'Workspace Managers') }}
 						</th>
-						<th v-if="$root.$data.isUserGeneralAdmin" class="workspace-th">
+						<th v-if="$root.$data.isUserGeneralAdmin === 'true'" class="workspace-th">
 							{{ t('workspace', 'Actions') }}
 						</th>
 					</tr>
@@ -59,8 +59,10 @@
 							{{ getQuota(space.quota) }}
 						</td>
 						<td class="workspace-td">
+							<!-- Each one asks for the managers only once: a search that brings the workspace back without
+								them changes its key, so a new one asks again -->
 							<VueLazyComponent
-								:key="'avatar-'+name"
+								:key="'avatar-' + name + (space.managers === null ? '-unloaded' : '')"
 								class="admin-avatars"
 								@init="initAdmins(space.id, name)">
 								<div class="container-avatars">
@@ -82,7 +84,7 @@
 								</div>
 							</VueLazyComponent>
 						</td>
-						<td v-if="$root.$data.isUserGeneralAdmin"
+						<td v-if="$root.$data.isUserGeneralAdmin === 'true'"
 							class="workspace-td">
 							<NcActions @click.stop>
 								<NcActionButton
