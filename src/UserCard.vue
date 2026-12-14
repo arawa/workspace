@@ -102,13 +102,13 @@ export default {
 
 .user-card {
 	display: flex;
-	margin-bottom: 8px;
+	margin-bottom: calc(var(--default-grid-baseline) * 2);
 	border-radius: var(--border-radius-element);
-	padding: 4px;
+	padding: var(--default-grid-baseline);
 }
 
 .user-name {
-	margin-left: 10px;
+	margin-left: calc(var(--default-grid-baseline) * 2);
 	max-width: 440px;
 }
 
