@@ -38,4 +38,14 @@ module.exports = {
 			ignore: ['\\?raw$'],
 		}],
 	},
+	overrides: [
+		{
+			files: ['cypress/**/*.js'],
+			extends: ['plugin:cypress/recommended'],
+			rules: {
+				// Only reachable through the "exports" of its package, which this rule does not read
+				'n/no-missing-import': ['error', { allowModules: ['@testing-library/cypress'] }],
+			},
+		},
+	],
 }
