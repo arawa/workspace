@@ -1,4 +1,4 @@
-/**
+/*!
  * @copyright Copyright (c) 2026 Arawa
  *
  * @license AGPL-3.0-or-later

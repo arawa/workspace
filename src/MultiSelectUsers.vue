@@ -138,7 +138,9 @@ export default {
 		removeDuplicatedUsers(users) {
 			const usersWithoutDuplicated = Array.from(
 				new Set(
-					users.map(user => user.uid)))
+					users.map(user => user.uid),
+				),
+			)
 				.map(uid => users.find(user => user.uid === uid))
 
 			return usersWithoutDuplicated

@@ -1,4 +1,4 @@
-/**
+/*!
  * @copyright Copyright (c) 2017 Arawa
  *
  * @author 2021 Baptiste Fotia <baptiste.fotia@arawa.fr>
@@ -133,8 +133,7 @@ describe('AddUsersTabs component tests', () => {
 		const space = wrappedSelectUsers.vm.$store.getters.getSpaceByNameOrId('foobar')
 		const count = wrappedSelectUsers.vm.$store.getters.groupUserCount(space, 'SPACE-GE-42')
 		expect(count).toEqual(1)
-	},
-	)
+	})
 
 	it('toggleUserRole test: only the targeted user changes role when two users share a display name', () => {
 		wrappedSelectUsers.vm.allSelectedUsers = [

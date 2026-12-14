@@ -1,4 +1,4 @@
-/**
+/*!
  * @copyright Copyright (c) 2017 Arawa
  *
  * @author 2026 Baptiste Fotia <baptiste.fotia@arawa.fr>

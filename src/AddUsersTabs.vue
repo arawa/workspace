@@ -60,7 +60,7 @@
 						<div class="popover">
 							<p>{{ t('workspace', 'Your CSV file must follow this structure:') }}</p>
 							<br>
-							<NcRichText :use-markdown="true"
+							<NcRichText :useMarkdown="true"
 								:text="csvTemplateMarkdown" />
 						</div>
 					</NcPopover>
