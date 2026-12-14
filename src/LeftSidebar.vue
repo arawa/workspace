@@ -198,7 +198,7 @@ export default {
 }
 
 .input-new-item :deep(.app-navigation-entry-button .app-navigation-entry-icon) {
-	margin-right: 4px;
+	margin-right: var(--default-grid-baseline);
 }
 
 .btn-light :deep(.app-navigation-entry-button) {
