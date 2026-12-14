@@ -34,7 +34,10 @@
 				:name="t('workspace', 'All workspaces')"
 				:to="{ name: 'space.table' }">
 				<template #counter>
-					<NcCounterBubble :count="$store.state.countTotalWorkspaces" />
+					<CounterPill highlighted
+						:count="$store.state.countTotalWorkspaces"
+						:svg="workspaceIcon"
+						:label="n('workspace', '%n workspace', '%n workspaces', $store.state.countTotalWorkspaces)" />
 				</template>
 			</NcAppNavigationItem>
 		</ul>
@@ -77,7 +80,10 @@ import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcAppNavigationSearch from '@nextcloud/vue/components/NcAppNavigationSearch'
 import NcAppNavigationNewItem from '@nextcloud/vue/components/NcAppNavigationNewItem'
-import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
+import CounterPill from './components/CounterPill.vue'
+// Same logo as img/app.svg, filled with currentColor to follow the bubble text color, and without <title>
+// (it would show "Artboard" as a tooltip over the icon, hiding the pill's label)
+import workspaceIcon from '../img/workspace_counter.svg?raw'
 import showNotificationError from './services/Notifications/NotificationError.js'
 import SpaceMenuItem from './SpaceMenuItem.vue'
 import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
@@ -95,7 +101,7 @@ export default {
 		NcAppNavigation,
 		NcAppNavigationNewItem,
 		NcAppNavigationItem,
-		NcCounterBubble,
+		CounterPill,
 		SpaceMenuItem,
 		PageLoader,
 		NcAppNavigationSearch,
@@ -104,6 +110,7 @@ export default {
 	data() {
 		return {
 			workspacesSearchQuery: this.$store.getters.searchWorkspace || '',
+			workspaceIcon,
 		}
 	},
 	computed: {
