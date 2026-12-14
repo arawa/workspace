@@ -336,7 +336,7 @@ export default {
 
 .user-info {
 	width: 30%;
-	padding-left: 8px;
+	padding-left: calc(var(--default-grid-baseline) * 2);
 }
 
 .user-email {
