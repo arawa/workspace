@@ -310,21 +310,21 @@ export default {
 }
 
 .quota-bubble {
-	margin-left: 20px !important;
+	margin-left: calc(var(--default-grid-baseline) * 5) !important;
 	min-width: 100px;
 	max-width: 100px;
 	font-size: var(--default-font-size) !important;
 	line-height: 32px !important;
-	padding: 0 12px !important;
+	padding: 0 calc(var(--default-grid-baseline) * 3) !important;
 }
 
 .quota-bubble-esr {
-	margin-left: 20px !important;
+	margin-left: calc(var(--default-grid-baseline) * 5) !important;
 	min-width: 100px;
 	max-width: 100% !important;
 	font-size: var(--default-font-size) !important;
 	line-height: 32px !important;
-	padding: 0 12px !important;
+	padding: 0 calc(var(--default-grid-baseline) * 3) !important;
 }
 
 .space-name {
