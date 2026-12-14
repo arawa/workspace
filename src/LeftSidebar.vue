@@ -170,7 +170,7 @@ export default {
 				name,
 				quota: workspace.quota,
 				users: {},
-				userCount: workspace.usersCount,
+				usersCount: workspace.usersCount,
 				managers: null,
 			})
 			this.$store.dispatch('incrementCountWorkspaces')
