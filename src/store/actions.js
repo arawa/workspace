@@ -1,4 +1,4 @@
-/**
+/*!
  * @copyright Copyright (c) 2017 Arawa
  *
  * @author 2021 Baptiste Fotia <baptiste.fotia@arawa.fr>
@@ -146,10 +146,9 @@ export default {
 		}
 
 		// The backend chooses the group's id and attaches the group to the workspace
-		axios.post(generateUrl('/apps/workspace/workspaces/{spaceId}/groups', { spaceId: space.id }),
-			{
-				name: gid,
-			})
+		axios.post(generateUrl('/apps/workspace/workspaces/{spaceId}/groups', { spaceId: space.id }), {
+			name: gid,
+		})
 			.then((resp) => {
 				const group = resp.data.group
 				// Creates group in frontend
@@ -251,8 +250,7 @@ export default {
 			showNotificationError(t('workspace', 'Error'), text, 4000)
 			if (gid === UserGroup.getGid(space)) {
 				backupGroups.forEach(group =>
-					context.commit('addUserToGroup', { name, group, user }),
-				)
+					context.commit('addUserToGroup', { name, group, user }))
 			} else {
 				context.commit('addUserToGroup', { name, gid, user })
 			}
@@ -291,8 +289,7 @@ export default {
 			showNotificationError(t('workspace', 'Error'), text, 4000)
 			if (gid === UserGroup.getGid(space)) {
 				backupGroups.forEach(group =>
-					context.commit('addUserToGroup', { name, group, user }),
-				)
+					context.commit('addUserToGroup', { name, group, user }))
 			} else {
 				context.commit('addUserToGroup', { name, gid, user })
 			}

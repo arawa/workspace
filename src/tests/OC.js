@@ -1,4 +1,4 @@
-/**
+/*!
  * @copyright Copyright (c) 2021 Louis Chemineau <louis@chmn.me>
  *
  * @author Louis Chemineau <louis@chmn.me>

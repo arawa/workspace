@@ -81,7 +81,7 @@
 							class="workspace-td">
 							<NcActions @click.stop>
 								<NcActionButton
-									:close-after-click="true"
+									:closeAfterClick="true"
 									@click="editedSpace = space">
 									<template #icon>
 										<NcIconSvgWrapper :path="mdiPencil" />
@@ -89,7 +89,7 @@
 									{{ t('workspace', 'Edit the workspace') }}
 								</NcActionButton>
 								<NcActionButton
-									:close-after-click="true"
+									:closeAfterClick="true"
 									@click="deletedSpace = space">
 									<template #icon>
 										<NcIconSvgWrapper :path="mdiDelete" />
@@ -115,7 +115,7 @@
 			:space="editedSpace"
 			@close="editedSpace = null" />
 		<RemoveSpace v-if="deletedSpace"
-			:space-name="deletedSpace.name"
+			:spaceName="deletedSpace.name"
 			:deleting="deleting"
 			@close="deletedSpace = null"
 			@handle-cancel="deletedSpace = null"

@@ -1,4 +1,4 @@
-/**
+/*!
  * @copyright Copyright (c) 2017 Arawa
  *
  * @author 2021 Baptiste Fotia <baptiste.fotia@arawa.fr>
@@ -42,10 +42,9 @@ export function getManagers(workspaceIds) {
 	* @return {object}
 	*/
 export function createSpace(spaceName, vueInstance = undefined) {
-	const result = axios.post(generateUrl('/apps/workspace/workspaces'),
-		{
-			spaceName,
-		})
+	const result = axios.post(generateUrl('/apps/workspace/workspaces'), {
+		spaceName,
+	})
 		.then(resp => {
 			if (typeof (resp.data) !== 'object') {
 				throw new Error('Error when creating a space, it\'s not an object type.')
@@ -163,10 +162,9 @@ export function renameSpace(spaceId, newSpaceName) {
 
 	newSpaceName = deleteBlankSpacename(newSpaceName)
 
-	const respFormatFinal = axios.patch(generateUrl(`/apps/workspace/workspaces/${spaceId}`),
-		{
-			newSpaceName,
-		})
+	const respFormatFinal = axios.patch(generateUrl(`/apps/workspace/workspaces/${spaceId}`), {
+		newSpaceName,
+	})
 		.then(resp => {
 			if (resp.data.statuscode === 400) {
 				respFormat.data.statuscode = 400

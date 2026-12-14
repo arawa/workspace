@@ -156,10 +156,9 @@ export default {
 			const space = { ...oldSpace }
 
 			if (this.color !== space.color) {
-				axios.patch(generateUrl(`/apps/workspace/workspaces/${oldSpace.id}/color`),
-					{
-						colorCode: this.color,
-					})
+				axios.patch(generateUrl(`/apps/workspace/workspaces/${oldSpace.id}/color`), {
+					colorCode: this.color,
+				})
 					.then(resp => {
 						this.$store.dispatch('updateColor', {
 							name: oldSpaceName,
