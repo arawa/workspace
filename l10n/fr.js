@@ -11,6 +11,8 @@ OC.L10N.register(
     "Error: unknown role" : "Erreur : rôle inconnu",
     "Error in file format" : "Erreur dans le format de fichier",
     "The file must be in <b>CSV format</b>." : "Le fichier doit être au <b>format CSV</b>.",
+    "Error: conflicting roles" : "Erreur : rôles en conflit",
+    "These users have several different roles in the file. Keep one role per user and repeat the process:<br>" : "Ces utilisateurs ont plusieurs rôles différents dans le fichier. Gardez un seul rôle par utilisateur and répétez le processus: <br>",
     "This space or groupfolder already exists. Please, use another space name.\nIf a \"toto\" space exists, you cannot create the \"tOTo\" space.\nPlease check also the groupfolder doesn't exist." : "Ce workspace ou ce dossier de groupe existe déjà. Veuillez utiliser un autre nom de workspace.\nSi un workspace « toto » existe, vous ne pouvez pas créer l'espace « tOTo ».\nVérifiez également que le dossier de groupe n'existe pas.",
     "Error - Duplicate space name" : "Erreur - Nom de workspace en doublon",
     "Your Workspace name must not contain the following characters: %s" : "Le nom de votre workspace ne doit pas contenir les caractères suivants : %s",
@@ -149,6 +151,7 @@ OC.L10N.register(
     "Network error occurred while trying to change the role of user {user}.<br>Error: {error}" : "Une erreur réseau s'est produite lors de modification du rôle de l'utilisateur {user}.<br>Erreur : {error}",
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Une erreur réseau s'est produite lors de mise à jour du quota du workspace.<br>Erreur : {error}",
     "Access denied" : "Accès refusé",
+    "Error adding group" : "Erreur lors de l'ajout du groupe",
     "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Impossible d'associer le groupe {gid} au dossier de groupe. Peut-être un problème de connexion ?",
     "Error while removing group as manager ACL" : "Erreur lors de la suppression du groupe en tant que gestionnaire des ACL",
     "Impossible to remove group from the advanced permissions." : "Impossible de supprimer le groupe des autorisations avancées."
