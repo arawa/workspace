@@ -23,7 +23,8 @@
 	<div class="select-users-wrapper">
 		<NcAppSidebar
 			name="select users"
-			class="my-sidebar">
+			class="my-sidebar"
+			@update:active="toggleImportTab">
 			<NcAppSidebarTab id="search"
 				:name="titleSearch"
 				:order="1">
@@ -46,30 +47,28 @@
 						:disabled="isImporting"
 						@loading="isImporting = $event"
 						@push="pushUsersFromButton" />
-					<NcPopover>
-						<template #trigger>
-							<NcButton variant="tertiary"
-								class="button-csv-structure"
-								:aria-label="titleCsvStructure"
-								:title="titleCsvStructure">
-								<template #icon>
-									<InformationOutline :size="20" />
-								</template>
-							</NcButton>
-						</template>
-						<div class="popover">
-							<p>{{ t('workspace', 'Your CSV file must follow this structure:') }}</p>
-							<br>
-							<NcRichText :use-markdown="true"
-								:text="csvTemplateMarkdown" />
-						</div>
-					</NcPopover>
 				</div>
 				<template #icon>
 					<span />
 				</template>
 			</NcAppSidebarTab>
 		</NcAppSidebar>
+		<div class="information-import">
+			<NcPopover>
+				<template #trigger="{ attrs }">
+					<InformationOutline v-bind="attrs"
+						class="information-image"
+						:class="onImportTab"
+						:size="17" />
+				</template>
+				<div class="popover">
+					<p>{{ informCsvStructureMessage }}</p>
+					<br>
+					<NcRichText :use-markdown="true"
+						:text="csvTemplateMarkdown" />
+				</div>
+			</NcPopover>
+		</div>
 		<div class="select-users-list">
 			<div v-if="allSelectedUsers.length === 0"
 				class="select-users-list-empty">
@@ -137,6 +136,7 @@ export default {
 	data() {
 		return {
 			allSelectedUsers: [], // All selected users from all searches
+			importTab: false,
 			isImporting: false, // True while a CSV import is running
 		}
 	},
@@ -150,8 +150,8 @@ export default {
 		titleSearch() {
 			return t('workspace', 'Search users')
 		},
-		titleCsvStructure() {
-			return t('workspace', 'CSV file structure')
+		informCsvStructureMessage() {
+			return t('workspace', 'Your CSV file must follow this structure:')
 		},
 		csvTemplateMarkdown() {
 			return `> **user, role**
@@ -160,6 +160,14 @@ export default {
 				radjiv.velasquez,u
 				christine.dupont@nextcloud.fr,wm
 				jdoe@nextcloud.com,user`
+		},
+		onImportTab() {
+			let cssClass = 'onImportTab'
+
+			if (this.importTab) {
+				cssClass = ''
+			}
+			return cssClass
 		},
 		// Returns true when at least 1 selected user is not yet member of the workspace
 		addingUsersToWorkspace() {
@@ -360,6 +368,13 @@ export default {
 				}
 			})
 		},
+		toggleImportTab(active) {
+			if (active === 'import') {
+				this.importTab = true
+			} else {
+				this.importTab = false
+			}
+		},
 		pushUsersFromButton(element) {
 			this.allSelectedUsers = element
 		},
@@ -370,19 +385,13 @@ export default {
 <style lang="scss" scoped>
 
 section.app-sidebar__tab--active {
-	// Lift NcAppSidebarTab's height cap: a tab whose buttons wrap must grow instead of overflowing onto the tabs
 	min-height: auto !important;
-	max-height: none;
 	display: flex !important;
 	flex-direction: column !important;
+	height: 13% !important;
 	justify-content: center !important;
 	align-items: center !important;
 	overflow: visible !important;
-}
-
-// Drop the import tab's side padding so its 3 buttons fit on one line in the normal-size dialog
-section#tab-import {
-	padding-inline: 0;
 }
 
 .select-users-wrapper :deep(.app-sidebar-tabs) {
@@ -495,21 +504,9 @@ section#tab-import {
 
 .buttons-import-groups {
 	display: flex;
-	flex-wrap: wrap;
-	gap: calc(var(--default-grid-baseline) * 2);
-	justify-content: center;
+	width: 560px;
+	justify-content: space-around;
 	margin-top: calc(var(--default-grid-baseline) * 4);
-}
-
-// NcButton has no info variant: color a tertiary one like NcNoteCard's info type.
-// The parent class outranks NcButton's own tertiary hover rule.
-.buttons-import-groups .button-csv-structure.button-vue {
-	background-color: var(--color-info);
-	color: var(--color-info-text);
-
-	&:hover:not(:disabled) {
-		background-color: var(--color-info-hover);
-	}
 }
 
 .input-select-users {
@@ -519,8 +516,23 @@ section#tab-import {
 	margin-top: calc(var(--default-grid-baseline) * 4);
 }
 
+.information-import {
+	position: absolute;
+	top: 56px;
+	right: 66px;
+	z-index: 9999;
+}
+
+.information-image {
+	cursor: pointer;
+}
+
 .popover {
 	padding: calc(var(--default-grid-baseline) * 4);
+}
+
+.onImportTab {
+	color: grey;
 }
 
 .note-card {
