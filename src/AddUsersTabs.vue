@@ -55,8 +55,8 @@
 		</NcAppSidebar>
 		<div class="information-import">
 			<NcPopover>
-				<template #trigger="{attr}">
-					<InformationOutline v-bind="attr"
+				<template #trigger="{ attrs }">
+					<InformationOutline v-bind="attrs"
 						class="information-image"
 						:class="onImportTab"
 						:size="17" />
