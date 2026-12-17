@@ -56,7 +56,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "cypress": "^16.5.1",
-    "eslint-plugin-cypress": "^7.2.0",
+    "eslint-plugin-cypress": "^7.2.1",
     "jsdom": "^31.2.0",
     "prettier": "^3.10.2",
     "sass": "^1.109.0",
