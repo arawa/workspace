@@ -207,8 +207,10 @@ export default {
 	display: flex;
 }
 
-.searchbar-groups {
+/* Higher specificity than the global `.v-select.select` rule leaked by the Tables app, which collapsed the select. */
+.body-select-groups .searchbar-groups {
 	width: 500px;
+	min-width: 260px;
 }
 
 .body-select-groups:hover :deep(.v-select.select.vs--open) .vs__dropdown-menu {
