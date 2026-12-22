@@ -4,6 +4,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 4.5.2 - 2026-12-22
+
+This release mostly fixes bugs: adding users to a workspace, importing users from a CSV file, and the user counters. It also makes the list of workspaces faster on instances with many users.
+
+### Fixed
+
+- Fix Workspace Managers seeing workspaces they do not manage by @zak39 in [#1841](https://github.com/arawa/workspace/pull/1841)
+- Fix a failed quota change showing the workspace as unlimited by @zak39 in [#1850](https://github.com/arawa/workspace/pull/1850)
+- Fix the user search failing on special characters and unknown accounts by @zak39 in [#1853](https://github.com/arawa/workspace/pull/1853)
+- Stop the user picture from opening a menu when searching for users to add by @zak39 in [#1867](https://github.com/arawa/workspace/pull/1867)
+- Fix the link to a user's profile by @zak39 in [#1876](https://github.com/arawa/workspace/pull/1876)
+- Fix two users with the same name being changed or removed together when adding users to a workspace by @zak39 in [#1914](https://github.com/arawa/workspace/pull/1914)
+- Fix the empty user counter of a new workspace, the missing Workspace Managers after a search, and the error page shown to users who cannot open Workspace by @zak39 in [#1928](https://github.com/arawa/workspace/pull/1928)
+- Fix the number of users of each workspace in the left menu by @zak39 in [#1780](https://github.com/arawa/workspace/pull/1780)
+- Fix the workspace list timing out when there are many workspaces by @zak39 in [#1706](https://github.com/arawa/workspace/pull/1706)
+- Fix the app failing to enable on MySQL with a "key too long" error by @zak39 in [#1720](https://github.com/arawa/workspace/pull/1720)
+- Fix the search bar being too narrow in the "Add a group" window by @zak39 in [#1958](https://github.com/arawa/workspace/pull/1958)
+- Fix the database checking script, which stopped before running any check by @zak39 in [#1881](https://github.com/arawa/workspace/pull/1881)
+- Fix building the app from a clean checkout by @zak39 in [#1856](https://github.com/arawa/workspace/pull/1856)
+
+#### Importing users from a CSV file
+
+- Importing no longer fails on empty lines by @zak39 in [#1911](https://github.com/arawa/workspace/pull/1911)
+- Importing no longer fails when a line has an extra column by @zak39 in [#1918](https://github.com/arawa/workspace/pull/1918)
+- Importing works when the column names have capitals by @zak39 in [#1920](https://github.com/arawa/workspace/pull/1920)
+- Importing no longer lists the same person twice, and ignores spaces around names by @zak39 in [#1901](https://github.com/arawa/workspace/pull/1901)
+- Importing works for LDAP users who have never logged in, and shows progress while it runs by @zak39 in [#1857](https://github.com/arawa/workspace/pull/1857)
+
+### Changed
+
+- Show the user's picture when searching for users to add by @zak39 in [#1854](https://github.com/arawa/workspace/pull/1854)
+- Use the same style for user names in the workspace user list and the user search by @zak39 in [#1855](https://github.com/arawa/workspace/pull/1855)
+- Type a group name right away when creating or renaming a workspace group by @zak39 in [#1870](https://github.com/arawa/workspace/pull/1870)
+- Improve the wording of the group removal confirmation messages by @zak39 in [#1859](https://github.com/arawa/workspace/pull/1859)
+- The error shown when a group cannot be attached now reads "Error adding group" by @zak39 in [#1922](https://github.com/arawa/workspace/pull/1922)
+- Update the colors of the add users panel to the Nextcloud theme by @zak39 in [#1940](https://github.com/arawa/workspace/pull/1940)
+- Make spacing in the Workspace interface consistent with Nextcloud by @zak39 in [#1942](https://github.com/arawa/workspace/pull/1942)
+- Make the workspace API documentation match what the API returns by @zak39 in [#1893](https://github.com/arawa/workspace/pull/1893)
+- Fix the unit tests that fail in CI because the app is not enabled by @zak39 in [#1847](https://github.com/arawa/workspace/pull/1847)
+- Run the PHP code style check in its own faster CI job by @zak39 in [#1873](https://github.com/arawa/workspace/pull/1873)
+- Fix and complete the old entries of the changelog by @zak39 in [#1875](https://github.com/arawa/workspace/pull/1875)
+- Simplify the code that adds workspace managers by @zak39 in [#1880](https://github.com/arawa/workspace/pull/1880)
+- Clean up unused code in the web interface by @zak39 in [#1889](https://github.com/arawa/workspace/pull/1889)
+- Add the automated browser tests by @zak39 in [#1930](https://github.com/arawa/workspace/pull/1930)
+
+#### Performance
+
+- Faster group search when adding a group to a workspace by @zak39 in [#1872](https://github.com/arawa/workspace/pull/1872)
+- Speed up the workspace list on instances with many users by @zak39 in [#1891](https://github.com/arawa/workspace/pull/1891)
+- Faster display of the workspace managers in the list of workspaces by @zak39 in [#1903](https://github.com/arawa/workspace/pull/1903)
+
 ## 4.5.1 - 2026-11-30
 
 ### Security
