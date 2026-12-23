@@ -17,6 +17,7 @@ OC.L10N.register(
     "No users" : "Cap usuari",
     "Quota" : "Quota",
     "Actions" : "Accions",
+    "Users" : "Usuaris",
     "Role" : "Rol",
     "Groups" : "Grups",
     "View profile" : "Visualitza el perfil",
