@@ -38,6 +38,8 @@
     "Group name" : "Nome do grupo",
     "Delete group" : "Excluir grupo",
     "Remove added group" : "Remover grupo adicionado",
+    "<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>" : "<b>Atenção!</b> Após a remoção do grupo <b>{groupname}</b>, seus usuários perderão o acesso ao espaço de trabalho <b>{spacename}</b>, com exceção de:<br><br>- Gerentes do Espaço de Trabalho (<b>WM-{spacename}</b>)<br>- usuários que sejam membros de <b>grupos do Espaço de Trabalho</b> (com o prefixo <b>G-</b>)<br>- usuários que sejam membros de outro <b>grupo adicionado</b><br>- usuários adicionados manualmente a partir do Espaço de Trabalho <b>{spacename}</b>",
+    "<b>Warning!</b> After deletion of the <b>{groupname}</b> group, its users will retain access to the <b>{spacename}</b> workspace" : "<b>Atenção!</b> Após a exclusão do grupo <b>{groupname}</b>, seus usuários continuarão tendo acesso ao espaço de trabalho <b>{spacename}</b>",
     "Error" : "Erro",
     "Please specify a name." : "Por favor, especifique um nome.",
     "New workspace" : "Novo espaço de trabalho",
