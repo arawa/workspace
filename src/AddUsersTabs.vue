@@ -70,6 +70,10 @@
 				</template>
 			</NcAppSidebarTab>
 		</NcAppSidebar>
+		<div class="select-users-list-header">
+			{{ t('workspace', 'Selected users') }}
+			<NcCounterBubble :count="allSelectedUsers.length" />
+		</div>
 		<div class="select-users-list">
 			<div v-if="allSelectedUsers.length === 0"
 				class="select-users-list-empty">
@@ -113,6 +117,7 @@ import MultiSelectUsers from './MultiSelectUsers.vue'
 import NcAppSidebar from '@nextcloud/vue/components/NcAppSidebar'
 import NcAppSidebarTab from '@nextcloud/vue/components/NcAppSidebarTab'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcPopover from '@nextcloud/vue/components/NcPopover'
 import NcRichText from '@nextcloud/vue/components/NcRichText'
@@ -129,6 +134,7 @@ export default {
 		NcAppSidebar,
 		NcAppSidebarTab,
 		NcButton,
+		NcCounterBubble,
 		NcPopover,
 		NcRichText,
 		UserCard,
@@ -375,6 +381,9 @@ export default {
 
 <style lang="scss" scoped>
 
+// The list of users, its header and the button share the same width
+$users-width: 82%;
+
 section.app-sidebar__tab--active {
 	// Lift NcAppSidebarTab's height cap: a tab whose buttons wrap must grow instead of overflowing onto the tabs
 	min-height: auto !important;
@@ -407,10 +416,6 @@ section#tab-import {
 }
 
 @media only screen and (max-height: 700px) {
-	.select-users-list-empty {
-		line-height: 150px !important;
-	}
-
 	.select-users-list {
 		height: 160px !important;
 		margin: 0 !important;
@@ -460,20 +465,31 @@ section#tab-import {
 
 .select-users-list {
 	flex-grow: 1;
-	margin: calc(var(--default-grid-baseline) * 6) 0;
+	margin: var(--default-grid-baseline) 0 calc(var(--default-grid-baseline) * 6);
 	border-style: solid;
 	border-width: 1px;
 	border-color: transparent;
-	width: 82%;
-	overflow: scroll;
+	width: $users-width;
+	overflow-y: auto;
 	height: 330px;
 	padding: calc(var(--default-grid-baseline) * 2);
 }
 
+.select-users-list-header {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--default-grid-baseline) * 2);
+	width: $users-width;
+	margin: calc(var(--default-grid-baseline) * 6) 0 0;
+	padding-inline: calc(var(--default-grid-baseline) * 2);
+	font-weight: bold;
+}
+
 .select-users-list-empty {
-	text-align: center;
-	line-height: 300px;
-	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
 }
 
 .select-users-wrapper {
@@ -533,6 +549,9 @@ section#tab-import {
 }
 
 .buttons-groups {
+	display: flex;
+	justify-content: flex-end;
+	width: $users-width;
 	margin: calc(var(--default-grid-baseline) * 6) 0;
 }
 
