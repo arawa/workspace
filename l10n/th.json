@@ -1,16 +1,23 @@
 { "translations": {
     "Unknown error" : "ข้อผิดพลาดที่ไม่รู้จัก",
+    "Add users" : "เพิ่มผู้ใช้",
     "Search users" : "ค้นหาผู้ใช้",
     "Cancel" : "Cancel",
     "Confirm" : "ยืนยัน",
     "Group name" : "ชื่อกลุ่ม",
+    "Delete group" : "ลบกลุ่ม",
     "Error" : "ข้อผิดพลาด",
     "Settings" : "การตั้งค่า",
+    "Add" : "บวก",
     "Quota" : "โควต้า",
     "Actions" : "การกระทำ",
     "Users" : "ผู้ใช้",
+    "Role" : "ตำแหน่ง/บทบาท",
     "Groups" : "กลุ่ม",
+    "unlimited" : "ไม่จำกัด",
     "Appearance" : "ลักษณะที่ปรากฏ",
-    "Save" : "บันทึก"
+    "Save" : "บันทึก",
+    "Loading …" : "กำลังโหลด …",
+    "Access denied" : "ปฏิเสธการเข้าถึง"
 },"pluralForm" :"nplurals=1; plural=0;"
 }
