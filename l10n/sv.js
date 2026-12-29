@@ -152,7 +152,7 @@ OC.L10N.register(
     "Network error occurred while trying to update the workspace's quota.<br>Error: {error}" : "Ett nätverksfel uppstod när arbetsytans kvot skulle uppdateras.<br>Fel: {error}",
     "Access denied" : "Åtkomst nekad",
     "Error adding group" : "Det gick inte att lägga till gruppen",
-    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Det gick inte att koppla gruppen {gid} till gruppmappen. Kontrollera anslutningen.",
+    "Impossible to attach the {gid} group to groupfolder. May be a problem with the connection?" : "Det gick inte att koppla gruppen {gid} till gruppmappen. Det kan bero på ett anslutningsproblem.",
     "Error while removing group as manager ACL" : "Fel när gruppens behörighet som hanterare skulle tas bort",
     "Impossible to remove group from the advanced permissions." : "Det gick inte att ta bort gruppen från de avancerade behörigheterna."
 },
