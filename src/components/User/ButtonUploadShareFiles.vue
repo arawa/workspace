@@ -23,7 +23,7 @@
 	<div>
 		<NcButton :disabled="disabled" @click="shareCsvFromFiles()">
 			<template #icon>
-				<NcLoadingIcon v-if="isLookingUpUsers" :size="20" />
+				<NcLoadingIcon v-if="loading" :size="20" />
 				<Folder v-else :size="20" />
 			</template>
 			{{ t('workspace', 'Choose from Files') }}
@@ -35,7 +35,6 @@
 import { getFilePickerBuilder } from '@nextcloud/dialogs'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
-import showNotificationError from '../../services/Notifications/NotificationError.js'
 import Folder from 'vue-material-design-icons/Folder.vue'
 
 const picker = getFilePickerBuilder(t('deck', 'File to share'))
@@ -52,84 +51,24 @@ export default {
 		Folder,
 	},
 	props: {
-		allSelectedUsers: {
-			type: Array,
-			default: () => [],
-		},
 		disabled: {
 			type: Boolean,
 			default: false,
 		},
-	},
-	emits: ['push', 'loading'],
-	data() {
-		return {
-			isLookingUpUsers: false,
-		}
-	},
-	watch: {
-		isLookingUpUsers(value) {
-			this.$emit('loading', value)
+		loading: {
+			type: Boolean,
+			default: false,
 		},
 	},
+	emits: ['import'],
 	methods: {
 		shareCsvFromFiles() {
 			picker.pick()
-				.then(async (path, title) => {
-					const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-					const bodyFormData = new FormData()
-					bodyFormData.append('path', path)
-					this.isLookingUpUsers = true
-					try {
-						const users = await this.$store.dispatch('importCsvFromFiles', { formData: bodyFormData, spaceId: space.id })
-						let usersToDisplay = this.filterAlreadyPresentUsers(users)
-						usersToDisplay = this.addSubtitleToUsers(usersToDisplay)
-						this.$emit('push', [...this.allSelectedUsers, ...usersToDisplay])
-					} catch (err) {
-						let duration = 10000
-
-						// change the duration of the notification
-						// related to the number of the word.
-						if (err.response.data.data.message.split(' ').length >= 30) {
-							duration = 13000
-						}
-
-						const title = err.response.data.data.title
-						const text = err.response.data.data.message
-						showNotificationError(title, text, duration)
-						console.error(err)
-					} finally {
-						this.isLookingUpUsers = false
-					}
+				.then((path) => {
+					const formData = new FormData()
+					formData.append('path', path)
+					this.$emit('import', formData)
 				})
-		},
-		// When adding users to a space, show only those users who are not already member of the space
-		filterAlreadyPresentUsers(recvUsers) {
-			let users = []
-			if (this.$route.params.slug === undefined) {
-				const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-				users = recvUsers.filter(user => {
-					return (!(user.uid in space.users))
-				}, space)
-			} else {
-				users = recvUsers.filter(user => {
-					return (!(user.groups.includes(decodeURIComponent(decodeURIComponent(this.$route.params.slug)))))
-				})
-			}
-			// Filters user that are already selected
-			return users.filter(newUser => {
-				return this.allSelectedUsers.every(user => {
-					return newUser.uid !== user.uid
-				})
-			})
-		},
-		addSubtitleToUsers(users) {
-			return users.map(user => {
-				return {
-					...user,
-					subtitle: user.subtitle ?? '',
-				}
-			})
 		},
 	},
 }

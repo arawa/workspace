@@ -9,7 +9,7 @@
 				</h1>
 			</header>
 			<div class="body-select-groups">
-				<NcSelect
+				<SearchSelect
 					class="searchbar-groups"
 					aria-label-combobox="searchbar groups"
 					label="displayName"
@@ -17,26 +17,19 @@
 					:options="groupsSelectable"
 					:placeholder="t('workspace', 'Start typing text to search for groups')"
 					:loading="loadingGroups"
-					:appendToBody="false"
-					:userSelect="true"
 					@option:selected="addGroupToBatch"
 					@search="debounceLookGroups"
 					@close="groupsSelectable=[]">
-					<template #no-options>
-						<span />
-					</template>
 					<template #option="option">
-						<div class="option-content">
-							<NcAvatar
-								:displayName="option.displayName"
-								:hideStatus="false"
-								:isNoUser="true" />
-							<div class="option-text">
-								<p>{{ option.displayName }}</p>
-							</div>
+						<NcAvatar
+							:displayName="option.displayName"
+							:hideStatus="false"
+							:isNoUser="true" />
+						<div class="option-text">
+							<p>{{ option.displayName }}</p>
 						</div>
 					</template>
-				</NcSelect>
+				</SearchSelect>
 			</div>
 			<div class="content-group-list">
 				<div v-if="groupsSelected.length !== 0"
@@ -83,7 +76,7 @@ import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcModal from '@nextcloud/vue/components/NcModal'
-import NcSelect from '@nextcloud/vue/components/NcSelect'
+import SearchSelect from '../SearchSelect.vue'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import { generateUrl } from '@nextcloud/router'
 import debounce from 'debounce'
@@ -97,7 +90,7 @@ export default {
 		NcButton,
 		NcEmptyContent,
 		NcModal,
-		NcSelect,
+		SearchSelect,
 	},
 	props: {
 		space: {
@@ -213,15 +206,6 @@ export default {
 	min-width: 260px;
 }
 
-.body-select-groups:hover :deep(.v-select.select.vs--open) .vs__dropdown-menu {
-	border-color: var(--color-primary) !important;
-}
-
-.body-select-groups :deep(.v-select.select.vs--open .vs__dropdown-menu) {
-	border-width: 2px !important;
-	border-color: var(--color-border-dark) !important;
-}
-
 .content-group-list {
 	width: 80%;
 	height: 400px;
@@ -264,13 +248,6 @@ export default {
 .group-avatar {
 	display: flex;
 	align-items: center;
-}
-
-.option-content {
-	display: flex;
-	align-items: center;
-	justify-content: start;
-	gap: calc(var(--default-grid-baseline) * 3);
 }
 
 </style>

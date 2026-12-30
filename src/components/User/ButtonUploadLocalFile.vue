@@ -23,7 +23,7 @@
 	<div>
 		<NcButton :disabled="disabled" @click="uploadNewFile()">
 			<template #icon>
-				<NcLoadingIcon v-if="isLookingUpUsers" :size="20" />
+				<NcLoadingIcon v-if="loading" :size="20" />
 				<Upload v-else :size="20" />
 			</template>
 			{{ t('workspace', 'Upload new files') }}
@@ -39,7 +39,6 @@
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import Upload from 'vue-material-design-icons/Upload.vue'
-import showNotificationError from '../../services/Notifications/NotificationError.js'
 
 export default {
 	name: 'ButtonUploadLocalFile',
@@ -49,91 +48,30 @@ export default {
 		Upload,
 	},
 	props: {
-		allSelectedUsers: {
-			type: Array,
-			default: () => [],
-		},
 		disabled: {
 			type: Boolean,
 			default: false,
 		},
-	},
-	emits: ['push', 'loading'],
-	data() {
-		return {
-			isLookingUpUsers: false, // True when we are looking up users
-		}
-	},
-	watch: {
-		isLookingUpUsers(value) {
-			this.$emit('loading', value)
+		loading: {
+			type: Boolean,
+			default: false,
 		},
 	},
+	emits: ['import'],
 	methods: {
 		uploadNewFile() {
 			this.$refs.filesAttachment.click()
 		},
-		async handleUploadFile(event) {
-			if (event.target.files[0]) {
-				this.isLookingUpUsers = true
-				const bodyFormData = new FormData()
-				const file = event.target.files[0]
-				const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-				bodyFormData.append('file', file)
-				try {
-					const users = await this.$store.dispatch('addUsersFromCSV', {
-						formData: bodyFormData,
-						spaceId: space.id,
-					})
-					let usersToDisplay = this.filterAlreadyPresentUsers(users)
-					usersToDisplay = this.addSubtitleToUsers(usersToDisplay)
-					this.$emit('push', [...this.allSelectedUsers, ...usersToDisplay])
-				} catch (err) {
-					let duration = 10000
-
-					// change the duration of the notification
-					// related to the number of the word.
-					if (err.response.data.data.message.split(' ').length >= 30) {
-						duration = 13000
-					}
-
-					const title = err.response.data.data.title
-					const text = err.response.data.data.message
-					showNotificationError(title, text, duration)
-					console.error(err)
-				} finally {
-					this.isLookingUpUsers = false
-					event.target.value = ''
-				}
+		handleUploadFile(event) {
+			const file = event.target.files[0]
+			if (!file) {
+				return
 			}
-		},
-		// When adding users to a space, show only those users who are not already member of the space
-		filterAlreadyPresentUsers(recvUsers) {
-			let users = []
-			if (this.$route.params.slug === undefined) {
-				const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-				users = recvUsers.filter(user => {
-					return (!(user.uid in space.users))
-				}, space)
-			} else {
-				users = recvUsers.filter(user => {
-					return (!(user.groups.includes(decodeURIComponent(decodeURIComponent(this.$route.params.slug)))))
-				})
-			}
-			// Filters user that are already selected
-			return users.filter(newUser => {
-				return this.allSelectedUsers.every(user => {
-					return newUser.uid !== user.uid
-				})
-			})
-		},
-		addSubtitleToUsers(users) {
-			return users.map(user => {
-				return {
-					...user,
-					subtitle: user.subtitle ?? '',
-				}
-			})
+			const formData = new FormData()
+			formData.append('file', file)
+			// Lets the user choose the same file again
+			event.target.value = ''
+			this.$emit('import', formData)
 		},
 	},
 }

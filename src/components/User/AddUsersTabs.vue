@@ -38,14 +38,12 @@
 				:name="titleImport"
 				:order="2">
 				<div class="buttons-import-groups">
-					<ButtonUploadLocalFile :allSelectedUsers="allSelectedUsers"
-						:disabled="isImporting"
-						@loading="isImporting = $event"
-						@push="pushUsersFromButton" />
-					<ButtonUploadShareFiles :allSelectedUsers="allSelectedUsers"
-						:disabled="isImporting"
-						@loading="isImporting = $event"
-						@push="pushUsersFromButton" />
+					<ButtonUploadLocalFile :disabled="importing !== null"
+						:loading="importing === 'addUsersFromCSV'"
+						@import="importCsv('addUsersFromCSV', $event)" />
+					<ButtonUploadShareFiles :disabled="importing !== null"
+						:loading="importing === 'importCsvFromFiles'"
+						@import="importCsv('importCsvFromFiles', $event)" />
 					<NcPopover>
 						<template #trigger>
 							<NcButton variant="tertiary"
@@ -96,7 +94,7 @@
 		</NcNoteCard>
 		<div class="buttons-groups">
 			<NcButton
-				:disabled="isImporting || allSelectedUsers.length === 0"
+				:disabled="importing !== null || allSelectedUsers.length === 0"
 				@click="addUsersToWorkspaceOrGroup()">
 				{{ t('workspace', 'Add these users') }}
 			</NcButton>
@@ -116,8 +114,10 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcPopover from '@nextcloud/vue/components/NcPopover'
 import NcRichText from '@nextcloud/vue/components/NcRichText'
+import showNotificationError from '../../services/Notifications/NotificationError.js'
 import UserCard from './UserCard.vue'
 import UserGroup from '../../services/Groups/UserGroup.js'
+import { getUsersToAdd } from '../../services/usersToAdd.js'
 
 export default {
 	name: 'AddUsersTabs',
@@ -137,7 +137,7 @@ export default {
 	data() {
 		return {
 			allSelectedUsers: [], // All selected users from all searches
-			isImporting: false, // True while a CSV import is running
+			importing: null, // Store action of the CSV import that is running, if any
 		}
 	},
 	computed: {
@@ -366,8 +366,27 @@ export default {
 				}
 			})
 		},
-		pushUsersFromButton(element) {
-			this.allSelectedUsers = element
+		// Selects the users of a .csv file, read by the given store action
+		async importCsv(action, formData) {
+			const { space: spaceNameOrId, slug } = this.$route.params
+			const space = this.$store.getters.getSpaceByNameOrId(spaceNameOrId)
+			this.importing = action
+			try {
+				const users = await this.$store.dispatch(action, { formData, spaceId: space.id })
+				this.allSelectedUsers.push(...getUsersToAdd(users, {
+					space,
+					gid: slug && decodeURIComponent(decodeURIComponent(slug)),
+					selectedUsers: this.allSelectedUsers,
+				}))
+			} catch (err) {
+				const { title, message } = err.response.data.data
+				// A long message stays on screen longer
+				const duration = message.split(' ').length >= 30 ? 13000 : 10000
+				showNotificationError(title, message, duration)
+				console.error(err)
+			} finally {
+				this.importing = null
+			}
 		},
 	},
 }

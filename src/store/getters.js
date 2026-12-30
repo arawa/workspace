@@ -69,6 +69,11 @@ export const getters = {
 
 		return user.groups.includes(ManagerGroup.getGid(space))
 	},
+	// Tests whether the current user, described by the root data, can manage a space
+	canManageSpace: (state, getters) => (space, { userSession, isUserGeneralAdmin }) => {
+		const user = space.users[userSession]
+		return isUserGeneralAdmin === true || (user !== undefined && getters.isSpaceAdmin(user, space))
+	},
 	// Test whether a user if from and added group from the space
 	isFromAddedGroups: state => (user, space) => {
 		const addedGroups = Object.keys(space.added_groups)

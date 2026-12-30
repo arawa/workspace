@@ -41,7 +41,7 @@
 			<tbody>
 				<tr v-for="user in users"
 					:key="user.uid"
-					:class="$store.getters.isSpaceAdmin(user, $store.getters.getSpaceByNameOrId($route.params.space)) ? 'list user-admin workspace-tr' : 'list user-simple workspace-tr'">
+					:class="$store.getters.isSpaceAdmin(user, space) ? 'list user-admin workspace-tr' : 'list user-simple workspace-tr'">
 					<td class="avatar workspace-td">
 						<lazy-component :key="user.uid+ '-avatar'">
 							<NcAvatar :displayName="user.name" :user="user.uid" :showUserStatus="false" />
@@ -56,14 +56,14 @@
 						</div>
 					</td>
 					<td class="workspace-td">
-						{{ t('workspace', $store.getters.isSpaceAdmin(user, $store.getters.getSpaceByNameOrId($route.params.space)) ? 'wm' : 'user') }}
+						{{ t('workspace', $store.getters.isSpaceAdmin(user, space) ? 'wm' : 'user') }}
 					</td>
 					<td class="workspace-td group-list">
 						{{ sortGroups(user.groups) }}
 					</td>
 					<td class="workspace-td">
 						<div class="user-actions">
-							<NcActions v-if="$store.getters.getSpaceByNameOrId($route.params.space).currentUserIsSimpleUser">
+							<NcActions v-if="space.currentUserIsSimpleUser">
 								<NcActionButton v-if="user.profile !== undefined"
 									icon="icon-user"
 									:closeAfterClick="true"
@@ -78,13 +78,13 @@
 									@click="viewProfile(user)">
 									{{ t('workspace', 'View profile') }}
 								</NcActionButton>
-								<NcActionButton v-if="showActionButtons() && $store.getters.isSpaceAdmin(user, $store.getters.getSpaceByNameOrId($route.params.space)) && !isCurrentUserWorkspaceManager(user)"
+								<NcActionButton v-if="canManage && $store.getters.isSpaceAdmin(user, space) && !isCurrentUserWorkspaceManager(user)"
 									icon="icon-close"
 									:closeAfterClick="true"
 									@click="toggleUserRole(user)">
 									{{ t('workspace', 'Remove WM rights') }}
 								</NcActionButton>
-								<NcActionButton v-else-if="showActionButtons() && !$store.getters.isSpaceAdmin(user, $store.getters.getSpaceByNameOrId($route.params.space))"
+								<NcActionButton v-else-if="canManage && !$store.getters.isSpaceAdmin(user, space)"
 									:closeAfterClick="true"
 									@click="toggleUserRole(user)">
 									<template #icon>
@@ -92,7 +92,7 @@
 									</template>
 									{{ t('workspace', 'Assign as WM') }}
 								</NcActionButton>
-								<NcActionButton v-if="showActionButtons() && !$store.getters.isFromAddedGroups(user, $store.getters.getSpaceByNameOrId($route.params.space)) && !isCurrentUserWorkspaceManager(user)"
+								<NcActionButton v-if="canManage && !$store.getters.isFromAddedGroups(user, space) && !isCurrentUserWorkspaceManager(user)"
 									icon="icon-delete"
 									:closeAfterClick="true"
 									@click="deleteUser(user)">
@@ -110,12 +110,7 @@
 				</tr>
 			</tbody>
 		</table>
-		<NcEmptyContent v-else>
-			{{ t('workspace', 'No users') }}
-			<template #desc>
-				{{ t('workspace', 'There are no users in this workspace/group yet') }}
-			</template>
-		</NcEmptyContent>
+		<NoUsers v-else />
 	</div>
 </template>
 
@@ -123,7 +118,7 @@
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
-import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
+import NoUsers from './NoUsers.vue'
 import UserGroup from '../../services/Groups/UserGroup.js'
 import AccountCog from 'vue-material-design-icons/AccountCog.vue'
 import ManagerGroup from '../../services/Groups/ManagerGroup.js'
@@ -135,7 +130,7 @@ export default {
 		NcAvatar,
 		NcActions,
 		NcActionButton,
-		NcEmptyContent,
+		NoUsers,
 		AccountCog,
 	},
 	data() {
@@ -145,10 +140,16 @@ export default {
 		}
 	},
 	computed: {
+		space() {
+			return this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
+		},
+		canManage() {
+			return this.$store.getters.canManageSpace(this.space, this.$root.$data)
+		},
 		// Returns the list of users to show in the table
 		users() {
 			let result = []
-			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
+			const space = this.space
 			const group = decodeURIComponent(decodeURIComponent(this.$route.params.slug))
 			if (this.$route.params.slug !== undefined) {
 				// We are showing a group's users, so we have to filter the users
@@ -183,7 +184,7 @@ export default {
 	},
 	methods: {
 		sortGroups(groups) {
-			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
+			const space = this.space
 			const groupsSorted = this.sortedGroups([...groups], space)
 			return groupsSorted.map(group => this.$store.getters.groupName(space.name, group)).join(', ')
 		},
@@ -295,19 +296,6 @@ export default {
 		},
 		viewProfile(user) {
 			window.location.href = user.profile
-		},
-		showActionButtons() {
-			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-			const user = space.users[this.$root.$data.userSession]
-			if (user === undefined && this.$root.$data.isUserGeneralAdmin === true) {
-				return true
-			}
-
-			if (user === undefined) {
-				return false
-			}
-
-			return this.$store.getters.isSpaceAdmin(user, space) || this.$root.$data.isUserGeneralAdmin === true
 		},
 	},
 }
