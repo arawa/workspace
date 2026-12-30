@@ -24,13 +24,8 @@
 
 namespace OCA\Workspace\Service\Group;
 
-use OCA\Workspace\Db\ConnectedGroup;
 use OCA\Workspace\Db\GroupFoldersGroupsMapper;
-use OCA\Workspace\Db\Space;
-use OCA\Workspace\Db\SpaceMapper;
-use OCP\IGroup;
 use OCP\IGroupManager;
-use OCP\IUserManager;
 
 class ConnectedGroupsService {
 
@@ -40,10 +35,7 @@ class ConnectedGroupsService {
 
 	public function __construct(
 		private IGroupManager $groupManager,
-		private IUserManager $userManager,
 		private GroupFoldersGroupsMapper $mapper,
-		private SpaceMapper $spaceMapper,
-		private UserGroup $userGroup,
 	) {
 	}
 
@@ -52,23 +44,6 @@ class ConnectedGroupsService {
 			$this->initLinkedSpaceGroups();
 		}
 		return $this->linkedSpaceGroups;
-	}
-
-	public function getSpacesByGroups(array $gids): array {
-		$linkedSpaceGroups = $this->getLinkedSpaceGroups();
-		$linkedSpaceGroupsByUserGroups = [];
-		$linkedSpaceGroupsByUserGroups = array_filter($linkedSpaceGroups, function ($spaceGid) use ($gids, $linkedSpaceGroups) {
-			foreach ($gids as $gid) {
-				if (isset($linkedSpaceGroups[$spaceGid]) && in_array($gid, $linkedSpaceGroups[$spaceGid], true)) {
-					return true;
-				}
-			}
-			return false;
-		}, ARRAY_FILTER_USE_KEY);
-
-		$groups = array_keys($linkedSpaceGroupsByUserGroups);
-
-		return $groups;
 	}
 
 	private function initLinkedSpaceGroups(): void {
@@ -162,21 +137,6 @@ class ConnectedGroupsService {
 		}
 
 		return isset($linkedSpaceGroups[$gid]);
-	}
-
-	/**
-	 * @deprecated don't use this function
-	 * @todo delete this function
-	 */
-	public function add(IGroup $group, Space $space): bool {
-		/*
-				$connectedGroup = new ConnectedGroup();
-				$connectedGroup->setSpaceId($space->getSpaceId());
-				$connectedGroup->setGid($group->getGid());
-
-				$this->mapper->insert($connectedGroup);
-		*/
-		return true;
 	}
 
 	/**

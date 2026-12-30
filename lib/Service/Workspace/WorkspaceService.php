@@ -36,14 +36,12 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use OCP\Share\IManager;
 use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
 
 class WorkspaceService {
 	public function __construct(
 		private IGroupManager $groupManager,
-		private IManager $shareManager,
 		private IUserManager $userManager,
 		private IUserSession $userSession,
 		private LoggerInterface $logger,
@@ -58,8 +56,6 @@ class WorkspaceService {
 	/**
 	 * @param string $term
 	 * @return IUser[]
-	 * @deprecated since 3.0.1
-	 * @uses \OCA\Workspace\Service\User\UserSearcher
 	 */
 	private function searchUsersByMailing(string $term): array {
 		[$usersByEmailSearched, $hasMoreResults] = $this->collaboratorSearch->search(
@@ -87,8 +83,6 @@ class WorkspaceService {
 	/**
 	 * @param string $term
 	 * @return IUser[]
-	 * @deprecated since 3.0.1
-	 * @uses \OCA\Workspace\Service\User\UserSearcher
 	 */
 	private function searchUsersByDisplayName(string $term): array {
 		$term = $term === '*' ? '' : $term;
@@ -134,8 +128,6 @@ class WorkspaceService {
 	/**
 	 * @param string $term
 	 * @return IUser[]
-	 * @deprecated since 3.0.1
-	 * @uses \OCA\Workspace\Service\User\UserSearcher
 	 */
 	public function searchUsers(string $term): array {
 		$users = [];

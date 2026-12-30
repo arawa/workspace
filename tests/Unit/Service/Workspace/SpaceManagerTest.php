@@ -41,9 +41,7 @@ use OCA\Workspace\Formatter\Workspace\Ocs\WorkspaceOcsFormatter;
 use OCA\Workspace\Formatter\Workspace\WorkspaceFormatter;
 use OCA\Workspace\Helper\FolderStorageManagerHelper;
 use OCA\Workspace\Helper\GroupfolderHelper;
-use OCA\Workspace\Service\Group\AddedGroups;
 use OCA\Workspace\Service\Group\AdminUserGroup;
-use OCA\Workspace\Service\Group\ConnectedGroupsService;
 use OCA\Workspace\Service\Group\SubGroup;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceGroupsResolver;
@@ -70,10 +68,8 @@ use Psr\Log\LoggerInterface;
 
 class SpaceManagerTest extends TestCase {
 
-	private MockObject&AddedGroups $addedGroups;
 	private MockObject&AdminUserGroup $adminUserGroup;
 	private MockObject&ColorCode $colorCode;
-	private MockObject&ConnectedGroupsService $conntectedGroupService;
 	private MockObject&GroupfolderHelper $folderHelper;
 	private MockObject&IGroupManager $groupManager;
 	private MockObject&IUserManager $userManager;
@@ -99,10 +95,8 @@ class SpaceManagerTest extends TestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->addedGroups = $this->createMock(AddedGroups::class);
 		$this->adminUserGroup = $this->createMock(AdminUserGroup::class);
 		$this->colorCode = $this->createMock(ColorCode::class);
-		$this->conntectedGroupService = $this->createMock(ConnectedGroupsService::class);
 		$this->folderHelper = $this->createMock(GroupfolderHelper::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->folderStorageManagerHelper = $this->createMock(FolderStorageManagerHelper::class);
@@ -117,7 +111,6 @@ class SpaceManagerTest extends TestCase {
 		$this->workspaceCheck = $this->createMock(WorkspaceCheckService::class);
 		$this->workspaceManagerGroup = $this->createMock(WorkspaceManagerGroup::class);
 		$this->workspaceService = $this->createMock(WorkspaceService::class);
-		$this->userManager = $this->createMock(IUserManager::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->workspaceFormatter = $this->createMock(WorkspaceFormatter::class);
 		$this->workspaceOcsFormatter = new WorkspaceOcsFormatter(
@@ -130,12 +123,10 @@ class SpaceManagerTest extends TestCase {
 			$this->workspaceCheck,
 			$this->userGroup,
 			$this->adminUserGroup,
-			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
 			$this->spaceMapper,
-			$this->conntectedGroupService,
 			$this->logger,
 			$this->userFormatter,
 			$this->userService,
@@ -248,12 +239,10 @@ class SpaceManagerTest extends TestCase {
 			$this->workspaceCheck,
 			$this->userGroup,
 			$this->adminUserGroup,
-			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
 			$this->spaceMapper,
-			$this->conntectedGroupService,
 			$this->logger,
 			$this->userFormatter,
 			$this->userService,
@@ -1428,12 +1417,10 @@ class SpaceManagerTest extends TestCase {
 				$this->workspaceCheck,
 				$this->userGroup,
 				$this->adminUserGroup,
-				$this->addedGroups,
 				$this->folderStorageManagerHelper,
 				$this->subGroup,
 				$this->userManager,
 				$this->spaceMapper,
-				$this->conntectedGroupService,
 				$this->logger,
 				$this->userFormatter,
 				$this->userService,
@@ -2520,12 +2507,10 @@ class SpaceManagerTest extends TestCase {
 			$this->workspaceCheck,
 			$this->userGroup,
 			$this->adminUserGroup,
-			$this->addedGroups,
 			$this->folderStorageManagerHelper,
 			$this->subGroup,
 			$this->userManager,
 			$this->spaceMapper,
-			$this->conntectedGroupService,
 			$this->logger,
 			$this->userFormatter,
 			$this->userService,

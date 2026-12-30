@@ -96,34 +96,6 @@ class GroupFoldersGroupsMapper extends QBMapper {
 		return $this->findEntities($query);
 	}
 
-	public function findAddedGroups($groupfolderId) : array|false {
-		$qb = $this->db->getQueryBuilder();
-		$query = $qb
-			->select([ 'space_id', 'group_id as gid' ])
-			->from('group_folders_groups', 'gf_groups')
-			->innerJoin(
-				'gf_groups',
-				'work_spaces',
-				'ws',
-				$qb->expr()->eq(
-					'ws.groupfolder_id',
-					'gf_groups.folder_id'
-				)
-			)
-			->where('group_id not like :wmGroup')
-			->andWhere('group_id not like :uGroup')
-			->andWhere('folder_id = :folderId')
-			->setParameters([
-				'wmGroup' => 'SPACE-G%',
-				'uGroup' => 'SPACE-U%',
-				'folderId' => $groupfolderId
-			])
-		;
-
-		$result = $this->findEntities($query);
-		return empty($result) ? false : $result;
-	}
-
 	/**
 	 * Return all userids from DB user group
 	 *
