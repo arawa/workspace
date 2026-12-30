@@ -90,19 +90,19 @@
 </template>
 
 <script>
-import { PREFIX_MANAGER, PREFIX_USER } from './constants.js'
-import AlertRemoveGroup from './AlertRemoveGroup.vue'
+import { PREFIX_MANAGER, PREFIX_USER } from '../../constants.js'
+import AlertRemoveGroup from '../../components/Group/AlertRemoveGroup.vue'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActionInput from '@nextcloud/vue/components/NcActionInput'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
-import AddUsersTabs from './AddUsersTabs.vue'
-import UserGroup from './services/Groups/UserGroup.js'
-import UserTable from './UserTable.vue'
+import AddUsersTabs from '../../components/User/AddUsersTabs.vue'
+import UserGroup from '../../services/Groups/UserGroup.js'
+import UserTable from '../../components/User/UserTable.vue'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { mdiAccountMultiple } from '@mdi/js'
-import AddedGroupBlack from '../img/added_group_black.svg?raw'
-import AddedGroupWhite from '../img/added_group_white.svg?raw'
+import AddedGroupBlack from '../../../img/added_group_black.svg?raw'
+import AddedGroupWhite from '../../../img/added_group_white.svg?raw'
 import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
 
 export default {

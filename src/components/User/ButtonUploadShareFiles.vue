@@ -35,7 +35,7 @@
 import { getFilePickerBuilder } from '@nextcloud/dialogs'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
-import showNotificationError from './services/Notifications/NotificationError.js'
+import showNotificationError from '../../services/Notifications/NotificationError.js'
 import Folder from 'vue-material-design-icons/Folder.vue'
 
 const picker = getFilePickerBuilder(t('deck', 'File to share'))

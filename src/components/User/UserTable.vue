@@ -124,9 +124,9 @@ import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
-import UserGroup from './services/Groups/UserGroup.js'
+import UserGroup from '../../services/Groups/UserGroup.js'
 import AccountCog from 'vue-material-design-icons/AccountCog.vue'
-import ManagerGroup from './services/Groups/ManagerGroup.js'
+import ManagerGroup from '../../services/Groups/ManagerGroup.js'
 import { getLocale } from '@nextcloud/l10n'
 
 export default {

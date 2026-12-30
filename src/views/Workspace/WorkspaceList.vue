@@ -133,16 +133,16 @@ import NcActions from '@nextcloud/vue/components/NcActions'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { mdiDelete, mdiPencil } from '@mdi/js'
-import EditWorkspace from './components/Modals/EditWorkspace.vue'
-import RemoveSpace from './RemoveSpace.vue'
-import PageLoader from './components/PageLoader.vue'
-import { WorkspacesLoader } from './mixins/WorkspacesLoader.mixin.js'
-import WorkspaceContentEmpty from './components/Content/Empty/WorkspaceContentEmpty.vue'
+import EditWorkspace from '../../components/Workspace/EditWorkspace.vue'
+import RemoveSpace from '../../components/Workspace/RemoveSpace.vue'
+import PageLoader from '../../components/PageLoader.vue'
+import { WorkspacesLoader } from '../../mixins/WorkspacesLoader.mixin.js'
+import WorkspaceContentEmpty from '../../components/Content/Empty/WorkspaceContentEmpty.vue'
 
 const MANAGERS_BATCH_DELAY = 250
 
 export default {
-	name: 'SpaceTable',
+	name: 'WorkspaceList',
 	components: {
 		EditWorkspace,
 		NcActionButton,

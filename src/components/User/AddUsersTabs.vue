@@ -108,7 +108,7 @@
 import ButtonUploadLocalFile from './ButtonUploadLocalFile.vue'
 import ButtonUploadShareFiles from './ButtonUploadShareFiles.vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
-import ManagerGroup from './services/Groups/ManagerGroup.js'
+import ManagerGroup from '../../services/Groups/ManagerGroup.js'
 import MultiSelectUsers from './MultiSelectUsers.vue'
 import NcAppSidebar from '@nextcloud/vue/components/NcAppSidebar'
 import NcAppSidebarTab from '@nextcloud/vue/components/NcAppSidebarTab'
@@ -117,7 +117,7 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcPopover from '@nextcloud/vue/components/NcPopover'
 import NcRichText from '@nextcloud/vue/components/NcRichText'
 import UserCard from './UserCard.vue'
-import UserGroup from './services/Groups/UserGroup.js'
+import UserGroup from '../../services/Groups/UserGroup.js'
 
 export default {
 	name: 'AddUsersTabs',

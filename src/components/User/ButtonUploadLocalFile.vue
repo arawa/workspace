@@ -39,7 +39,7 @@
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import Upload from 'vue-material-design-icons/Upload.vue'
-import showNotificationError from './services/Notifications/NotificationError.js'
+import showNotificationError from '../../services/Notifications/NotificationError.js'
 
 export default {
 	name: 'ButtonUploadLocalFile',

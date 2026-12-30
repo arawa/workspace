@@ -124,7 +124,7 @@ export default {
 }
 
 .is-member {
-	background-image: url('../img/member.png');
+	background-image: url('../../../img/member.png');
 	background-repeat: no-repeat;
 	background-position: center center;
 	background-size: contain;
