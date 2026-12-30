@@ -104,6 +104,12 @@ export default {
 		NcActionInput,
 		UserTable,
 	},
+	// The router reuses this view from one group to another, so mounted() does not run again
+	beforeRouteUpdate(to, from) {
+		if (to.params.space !== from.params.space) {
+			this.loadSpace(to.params.space)
+		}
+	},
 	data() {
 		return {
 			showRenameGroupInput: false, // true to display 'Rename Group' NcActionInput
@@ -126,14 +132,17 @@ export default {
 		},
 	},
 	mounted() {
-		const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-		this.$store.dispatch('loadUsers', { space })
-
-		if (space.managers === null) {
-			this.$store.dispatch('loadAdmins', { space })
-		}
+		this.loadSpace(this.$route.params.space)
 	},
 	methods: {
+		loadSpace(spaceNameOrId) {
+			const space = this.$store.getters.getSpaceByNameOrId(spaceNameOrId)
+			this.$store.dispatch('loadUsers', { space })
+
+			if (space.managers === null) {
+				this.$store.dispatch('loadAdmins', { space })
+			}
+		},
 		deleteGroup() {
 			// Prevents deleting GE- and U- groups
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
