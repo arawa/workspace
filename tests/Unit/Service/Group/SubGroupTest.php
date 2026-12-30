@@ -9,18 +9,15 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 class SubGroupTest extends TestCase {
 	private IGroupManager&MockObject $groupManager;
-	private LoggerInterface&MockObject $logger;
 	private SubGroup $subGroup;
 
 	public function setUp(): void {
 		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->subGroup = new SubGroup($this->groupManager, $this->logger);
+		$this->subGroup = new SubGroup($this->groupManager);
 	}
 
 	public function testCreate(): void {

@@ -30,13 +30,9 @@ use OCA\Workspace\Controller\ConnectedGroupController;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Helper\GroupfolderHelper;
-use OCA\Workspace\Service\Group\AdminUserGroup;
 use OCA\Workspace\Service\Group\ConnectableGroupChecker;
-use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\User\UserService;
-use OCA\Workspace\Service\Workspace\RootFolder;
 use OCA\Workspace\Service\Workspace\SpaceManager;
-use OCA\Workspace\Service\Workspace\WorkspaceService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IGroup;
@@ -72,14 +68,10 @@ class ConnectedGroupControllerTest extends TestCase {
 		$this->controller = new ConnectedGroupController(
 			$this->folderHelper,
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(RootFolder::class),
 			$this->groupManager,
-			$this->createMock(AdminUserGroup::class),
 			$this->spaceMapper,
 			$this->spaceManager,
-			$this->createMock(UserGroup::class),
 			$this->userService,
-			$this->createMock(WorkspaceService::class),
 			$this->connectableGroupChecker,
 			$this->appConfig,
 		);

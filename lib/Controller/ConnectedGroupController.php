@@ -6,13 +6,10 @@ use OCA\Workspace\Attribute\RequireConnectedGroupInSpace;
 use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Formatter\Group\Slugger;
 use OCA\Workspace\Helper\GroupfolderHelper;
-use OCA\Workspace\Service\Group\AdminUserGroup;
 use OCA\Workspace\Service\Group\ConnectableGroupChecker;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\User\UserService;
-use OCA\Workspace\Service\Workspace\RootFolder;
 use OCA\Workspace\Service\Workspace\SpaceManager;
-use OCA\Workspace\Service\Workspace\WorkspaceService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -28,14 +25,10 @@ class ConnectedGroupController extends Controller {
 	public function __construct(
 		private GroupfolderHelper $folderHelper,
 		private LoggerInterface $logger,
-		private RootFolder $rootFolder,
 		private IGroupManager $groupManager,
-		private AdminUserGroup $adminUserGroup,
 		private SpaceMapper $spaceMapper,
 		private SpaceManager $spaceManager,
-		private UserGroup $userGroup,
 		private UserService $userService,
-		private WorkspaceService $workspaceService,
 		private ConnectableGroupChecker $connectableGroupChecker,
 		private IAppConfig $appConfig,
 	) {

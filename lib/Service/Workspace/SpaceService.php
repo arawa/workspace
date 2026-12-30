@@ -25,50 +25,17 @@
 
 namespace OCA\Workspace\Service\Workspace;
 
-use OCA\Workspace\BadRequestException;
 use OCA\Workspace\Db\Space;
 use OCA\Workspace\Db\SpaceMapper;
-use OCP\IGroupManager;
 
 class SpaceService {
 	public function __construct(
-		private IGroupManager $groupManager,
 		private SpaceMapper $spaceMapper,
 	) {
 	}
 
 	public function find($id): ?Space {
 		return $this->spaceMapper->find($id);
-	}
-
-	/**
-	 * @deprecated
-	 * @see WorkspaceController->destroy().
-	 */
-	public function delete(int $id): mixed {
-		return $this->spaceMapper->deleteSpace($id);
-	}
-
-	/**
-	 * @param $spaceName
-	 * @return Space
-	 * @throws BadRequestException
-	 * @todo to debug this part
-	 */
-	public function create(string $spaceName, int $folderId): Space {
-		$space = new Space();
-		$space->setSpaceName($spaceName);
-		$space->setGroupfolderId($folderId);
-		$space->setColorCode('#' . substr(md5(mt_rand()), 0, 6)); // mt_rand() (MT - Mersenne Twister) is taller efficient than rand() function.
-		$this->spaceMapper->insert($space);
-		return $space;
-	}
-
-	/**
-	 *
-	 */
-	public function updateSpaceName(string $newSpaceName, int $spaceId) {
-		return $this->spaceMapper->updateSpaceName($newSpaceName, $spaceId);
 	}
 
 	public function checkSpaceNameExist(string $spacename): bool {

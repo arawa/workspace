@@ -36,7 +36,6 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use OCP\Share\IManager;
 use OCP\Share\IShare;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -77,7 +76,6 @@ class WorkspaceServiceSearchUsersTest extends TestCase {
 
 		$this->service = new WorkspaceService(
 			$this->createMock(IGroupManager::class),
-			$this->createMock(IManager::class),
 			$this->userManager,
 			$this->userSession,
 			$this->createMock(LoggerInterface::class),

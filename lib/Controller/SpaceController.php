@@ -25,10 +25,8 @@
 
 namespace OCA\Workspace\Controller;
 
-use OCA\Workspace\Db\SpaceMapper;
 use OCA\Workspace\Exception\InvalidParamException;
 use OCA\Workspace\Service\Workspace\SpaceManager;
-use OCA\Workspace\Service\Workspace\SpaceService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -39,8 +37,6 @@ class SpaceController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private $AppName,
-		private SpaceMapper $spaceMapper,
-		private SpaceService $spaceService,
 		private SpaceManager $spaceManager,
 	) {
 		parent::__construct($AppName, $request);

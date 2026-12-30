@@ -39,9 +39,7 @@ use OCA\Workspace\Formatter\Workspace\Ocs\WorkspaceOcsFormatter;
 use OCA\Workspace\Formatter\Workspace\WorkspaceFormatter;
 use OCA\Workspace\Helper\FolderStorageManagerHelper;
 use OCA\Workspace\Helper\GroupfolderHelper;
-use OCA\Workspace\Service\Group\AddedGroups;
 use OCA\Workspace\Service\Group\AdminUserGroup;
-use OCA\Workspace\Service\Group\ConnectedGroupsService;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
 use OCA\Workspace\Service\Group\SubGroup;
 use OCA\Workspace\Service\Group\UserGroup;
@@ -65,12 +63,10 @@ class SpaceManager {
 		private WorkspaceCheckService $workspaceCheck,
 		private UserGroup $userGroup,
 		private AdminUserGroup $adminUserGroup,
-		private AddedGroups $addedGroups,
 		private FolderStorageManagerHelper $folderStorageManagerHelper,
 		private SubGroup $subGroup,
 		private IUserManager $userManager,
 		private SpaceMapper $spaceMapper,
-		private ConnectedGroupsService $connectedGroupsService,
 		private LoggerInterface $logger,
 		private UserFormatter $userFormatter,
 		private UserService $userService,
@@ -319,10 +315,6 @@ class SpaceManager {
 			return [];
 		}
 		return $this->get($space->getSpaceId());
-	}
-
-	public function attachGroup(int $folderId, string $gid): void {
-		$this->folderHelper->addApplicableGroup($folderId, $gid);
 	}
 
 	/**
