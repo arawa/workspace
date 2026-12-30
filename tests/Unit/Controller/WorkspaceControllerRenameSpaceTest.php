@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use OCA\Workspace\Controller\WorkspaceController;
-use OCA\Workspace\Exceptions\SpacenameExistException;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Exception\SpacenameExistException;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

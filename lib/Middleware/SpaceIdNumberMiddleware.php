@@ -4,7 +4,7 @@ namespace OCA\Workspace\Middleware;
 
 use Exception;
 use OCA\Workspace\Attribute\SpaceIdNumber;
-use OCA\Workspace\Exceptions\Middleware\BadRequestException;
+use OCA\Workspace\Exception\Middleware\BadRequestException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;

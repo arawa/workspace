@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use OCA\Workspace\Controller\WorkspaceController;
-use OCA\Workspace\Service\WorkspaceService;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\Workspace\SpaceManager;
+use OCA\Workspace\Service\Workspace\WorkspaceService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 

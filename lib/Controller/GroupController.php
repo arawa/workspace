@@ -25,18 +25,18 @@
 
 namespace OCA\Workspace\Controller;
 
-use OCA\Workspace\Exceptions\GroupException;
-use OCA\Workspace\Group\Admin\AdminUserGroup;
-use OCA\Workspace\Group\SubGroups\SubGroup;
-use OCA\Workspace\Service\Group\GroupFormatter;
+use OCA\Workspace\Exception\GroupException;
+use OCA\Workspace\Formatter\Group\GroupFormatter;
+use OCA\Workspace\Service\Group\AdminUserGroup;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
+use OCA\Workspace\Service\Group\SubGroup;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
-use OCA\Workspace\Service\UserService;
-use OCA\Workspace\Share\Group\GroupMembersOnlyChecker;
-use OCA\Workspace\Share\Group\ShareMembersOnlyFilter;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\Share\GroupMembersOnlyChecker;
+use OCA\Workspace\Service\Share\ShareMembersOnlyFilter;
+use OCA\Workspace\Service\User\UserService;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;

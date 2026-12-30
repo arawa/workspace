@@ -4,7 +4,7 @@ namespace OCA\Workspace\Middleware;
 
 use Exception;
 use OCA\Workspace\Attribute\RequireGroupInSpace;
-use OCA\Workspace\Exceptions\Middleware\ForbiddenException;
+use OCA\Workspace\Exception\Middleware\ForbiddenException;
 use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;

@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Workspace\Tests\Unit\Service\Workspace;
 
-use OCA\Workspace\Service\SpaceService;
+use OCA\Workspace\Service\Workspace\SpaceService;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use PHPUnit\Framework\TestCase;
 

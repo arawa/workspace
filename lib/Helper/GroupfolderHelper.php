@@ -27,7 +27,7 @@ namespace OCA\Workspace\Helper;
 use OCA\GroupFolders\Folder\FolderDefinition;
 use OCA\GroupFolders\Folder\FolderManager;
 use OCA\GroupFolders\Folder\FolderWithMappingsAndCache;
-use OCA\Workspace\Exceptions\GroupFolderFunctionException;
+use OCA\Workspace\Exception\GroupFolderFunctionException;
 use OCP\AutoloadNotAllowedException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;

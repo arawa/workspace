@@ -26,7 +26,7 @@ namespace OCA\Workspace\Helper;
 
 use OCA\GroupFolders\Folder\FolderDefinition;
 use OCA\GroupFolders\Mount\FolderStorageManager;
-use OCA\Workspace\Exceptions\FolderStorageManagerFunctionException;
+use OCA\Workspace\Exception\FolderStorageManagerFunctionException;
 use OCP\AutoloadNotAllowedException;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;

@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use OCA\Workspace\Controller\WorkspaceController;
-use OCA\Workspace\Service\UserService;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\User\UserService;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IUser;

@@ -25,7 +25,7 @@
 namespace OCA\Workspace\Tests\Unit\Service\Group;
 
 use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 

@@ -26,8 +26,8 @@
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use OCA\Workspace\Controller\PageController;
-use OCA\Workspace\Service\UserService;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\User\UserService;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IAppConfig;

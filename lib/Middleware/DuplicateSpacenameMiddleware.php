@@ -3,7 +3,7 @@
 namespace OCA\Workspace\Middleware;
 
 use Exception;
-use OCA\Workspace\Exceptions\SpacenameExistException;
+use OCA\Workspace\Exception\SpacenameExistException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;

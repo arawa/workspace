@@ -25,8 +25,6 @@
 namespace OCA\Workspace\Migration;
 
 use OCA\Workspace\AppInfo\Application;
-use OCA\Workspace\Upgrade\Upgrade;
-use OCA\Workspace\Upgrade\UpgradeV300;
 use OCP\AppFramework\Services\IAppConfig as ServicesIAppConfig;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;

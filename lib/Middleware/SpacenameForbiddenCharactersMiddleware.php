@@ -3,7 +3,7 @@
 namespace OCA\Workspace\Middleware;
 
 use Exception;
-use OCA\Workspace\Exceptions\WorkspaceNameSpecialCharException;
+use OCA\Workspace\Exception\WorkspaceNameSpecialCharException;
 use OCA\Workspace\Service\Workspace\WorkspaceCheckService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;

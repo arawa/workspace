@@ -4,12 +4,12 @@ namespace OCA\Workspace\Tests\Unit\Middleware;
 
 use OCA\Workspace\Controller\WorkspaceApiOcsController;
 use OCA\Workspace\Db\SpaceMapper;
+use OCA\Workspace\Formatter\Workspace\Ocs\WorkspaceOcsFormatter;
 use OCA\Workspace\Middleware\RequireExistingUsersMiddleware;
-use OCA\Workspace\Service\Formatter\Ocs\WorkspaceOcsFormatter;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
-use OCA\Workspace\Service\UserService;
-use OCA\Workspace\Service\Validator\WorkspaceEditParamsValidator;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\User\UserService;
+use OCA\Workspace\Service\Workspace\SpaceManager;
+use OCA\Workspace\Validator\Workspace\WorkspaceEditParamsValidator;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
