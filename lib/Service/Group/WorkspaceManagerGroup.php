@@ -25,7 +25,7 @@
 namespace OCA\Workspace\Service\Group;
 
 use OCA\Workspace\Db\Space;
-use OCA\Workspace\Exceptions\CreateGroupException;
+use OCA\Workspace\Exception\CreateGroupException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IGroup;

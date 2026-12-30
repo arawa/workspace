@@ -4,8 +4,6 @@ namespace OCA\Workspace\Migration;
 
 use OCA\Workspace\AppInfo\Application;
 use OCA\Workspace\Service\Group\GroupsWorkspace;
-use OCA\Workspace\Upgrade\Upgrade;
-use OCA\Workspace\Upgrade\UpgradeFixV300V301;
 use OCP\AppFramework\Services\IAppConfig as ServiceIAppConfig;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;

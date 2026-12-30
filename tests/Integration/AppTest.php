@@ -23,7 +23,7 @@
  *
  */
 
-namespace OCA\Workspace\Tests\Integration\Controller;
+namespace OCA\Workspace\Tests\Integration;
 
 use OCP\AppFramework\App;
 use Test\TestCase;

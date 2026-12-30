@@ -27,8 +27,8 @@ namespace OCA\Workspace\Controller;
 
 use OCA\Workspace\AppInfo\Application;
 use OCA\Workspace\Service\Group\ManagersWorkspace;
-use OCA\Workspace\Service\UserService;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\User\UserService;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;

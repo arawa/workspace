@@ -24,7 +24,7 @@
 
 namespace OCA\Workspace\Service\Group;
 
-use OCA\Workspace\Exceptions\GroupException;
+use OCA\Workspace\Exception\GroupException;
 use OCP\AppFramework\Http;
 use OCP\IGroup;
 use OCP\IGroupManager;

@@ -77,8 +77,8 @@ For more details, please go to the [admin documentation](https://github.com/araw
     <screenshot>https://raw.githubusercontent.com/arawa/workspace/main/screenshots/Workspace-10.png</screenshot>
 
     <commands>
-        <command>OCA\Workspace\Commands\Create</command>
-        <command>OCA\Workspace\Commands\Import</command>
+        <command>OCA\Workspace\Command\Create</command>
+        <command>OCA\Workspace\Command\Import</command>
     </commands>
 
     <navigations>

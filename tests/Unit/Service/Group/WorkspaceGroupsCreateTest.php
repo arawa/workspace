@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Workspace\Tests\Unit\Service\Group;
 
 use OCA\Workspace\Db\Space;
-use OCA\Workspace\Exceptions\CreateGroupException;
+use OCA\Workspace\Exception\CreateGroupException;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;
 use OCP\AppFramework\Http;

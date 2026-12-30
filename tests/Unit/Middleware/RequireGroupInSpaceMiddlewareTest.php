@@ -3,10 +3,10 @@
 namespace OCA\Workspace\Tests\Unit\Middleware;
 
 use OCA\Workspace\Attribute\RequireGroupInSpace;
-use OCA\Workspace\Exceptions\Middleware\ForbiddenException;
+use OCA\Workspace\Exception\Middleware\ForbiddenException;
 use OCA\Workspace\Middleware\RequireGroupInSpaceMiddleware;
 use OCA\Workspace\Service\Group\WorkspaceGroupPolicy;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCSController;

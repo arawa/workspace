@@ -26,8 +26,8 @@
 namespace OCA\Workspace\Middleware;
 
 use Exception;
-use OCA\Workspace\Middleware\Exceptions\AccessDeniedException;
-use OCA\Workspace\Service\UserService;
+use OCA\Workspace\Exception\Middleware\AccessDeniedException;
+use OCA\Workspace\Service\User\UserService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Middleware;

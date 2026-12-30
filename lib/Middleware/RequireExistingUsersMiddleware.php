@@ -4,7 +4,7 @@ namespace OCA\Workspace\Middleware;
 
 use Exception;
 use OCA\Workspace\Attribute\RequireExistingUsers;
-use OCA\Workspace\Exceptions\Middleware\NotFoundException;
+use OCA\Workspace\Exception\Middleware\NotFoundException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;

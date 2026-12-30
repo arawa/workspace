@@ -2,7 +2,7 @@
 
 namespace OCA\Workspace\Tests\Unit\Middleware;
 
-use OCA\Workspace\Exceptions\NotFoundException;
+use OCA\Workspace\Exception\NotFoundException;
 use OCA\Workspace\Middleware\OCSMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;

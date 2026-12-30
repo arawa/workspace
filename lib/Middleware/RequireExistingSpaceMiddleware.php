@@ -4,10 +4,10 @@ namespace OCA\Workspace\Middleware;
 
 use Exception;
 use OCA\Workspace\Attribute\RequireExistingSpace;
-use OCA\Workspace\Exceptions\Middleware\NotFoundException;
-use OCA\Workspace\Folder\RootFolder;
+use OCA\Workspace\Exception\Middleware\NotFoundException;
 use OCA\Workspace\Helper\GroupfolderHelper;
-use OCA\Workspace\Service\SpaceService;
+use OCA\Workspace\Service\Workspace\RootFolder;
+use OCA\Workspace\Service\Workspace\SpaceService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;

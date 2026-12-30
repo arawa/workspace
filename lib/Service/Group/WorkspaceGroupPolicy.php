@@ -24,7 +24,7 @@
 
 namespace OCA\Workspace\Service\Group;
 
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Service\Workspace\SpaceManager;
 
 /**
  * Tells which groups of a workspace a Workspace Manager may act on.

@@ -26,9 +26,9 @@
 namespace OCA\Workspace\Controller;
 
 use OCA\Workspace\Db\SpaceMapper;
-use OCA\Workspace\Exceptions\InvalidParamException;
-use OCA\Workspace\Service\SpaceService;
-use OCA\Workspace\Space\SpaceManager;
+use OCA\Workspace\Exception\InvalidParamException;
+use OCA\Workspace\Service\Workspace\SpaceManager;
+use OCA\Workspace\Service\Workspace\SpaceService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;

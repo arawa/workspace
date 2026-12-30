@@ -3,14 +3,14 @@
 namespace OCA\Workspace\Tests\Unit\Controller;
 
 use OCA\Workspace\Controller\FileCSVController;
-use OCA\Workspace\Files\Csv\CheckMimeType;
-use OCA\Workspace\Files\Csv\ImportUsers\HeaderValidator;
-use OCA\Workspace\Files\Csv\ImportUsers\Parser;
-use OCA\Workspace\Files\Csv\ImportUsers\UsersMerger;
-use OCA\Workspace\Service\Csv\CsvImportErrorService;
-use OCA\Workspace\Space\SpaceManager;
-use OCA\Workspace\User\UserFinder;
-use OCA\Workspace\Users\UserFormatter;
+use OCA\Workspace\Formatter\Import\UserFormatter;
+use OCA\Workspace\Service\Import\Csv\Users\Parser;
+use OCA\Workspace\Service\Import\Csv\Users\UsersMerger;
+use OCA\Workspace\Service\Import\CsvImportErrorService;
+use OCA\Workspace\Service\User\UserFinder;
+use OCA\Workspace\Service\Workspace\SpaceManager;
+use OCA\Workspace\Validator\Import\CheckMimeType;
+use OCA\Workspace\Validator\Import\Users\HeaderValidator;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IRequest;

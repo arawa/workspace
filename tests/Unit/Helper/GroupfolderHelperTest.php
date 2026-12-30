@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Workspace\Tests\Unit\Helper;
 
 use OCA\GroupFolders\Folder\FolderManager;
-use OCA\Workspace\Exceptions\GroupFolderFunctionException;
+use OCA\Workspace\Exception\GroupFolderFunctionException;
 use OCA\Workspace\Helper\GroupfolderHelper;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

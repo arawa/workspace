@@ -24,7 +24,7 @@
 namespace OCA\Workspace\AppInfo;
 
 use OCA\Workspace\Db\SpaceMapper;
-use OCA\Workspace\Group\GroupBackend;
+use OCA\Workspace\GroupBackend;
 use OCA\Workspace\Listener\RestrictAppToManagerGroupsListener;
 use OCA\Workspace\Middleware\DuplicateSpacenameMiddleware;
 use OCA\Workspace\Middleware\GeneralManagerAccessMiddleware;
@@ -41,8 +41,8 @@ use OCA\Workspace\Middleware\SpaceIdNumberMiddleware;
 use OCA\Workspace\Middleware\SpacenameForbiddenCharactersMiddleware;
 use OCA\Workspace\Middleware\WorkspaceManagerAccessMiddleware;
 use OCA\Workspace\Middleware\WorkspaceMemberAccessMiddleware;
-use OCA\Workspace\Service\SpaceService;
-use OCA\Workspace\Service\UserService;
+use OCA\Workspace\Service\User\UserService;
+use OCA\Workspace\Service\Workspace\SpaceService;
 use OCP\App\Events\AppEnableEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;

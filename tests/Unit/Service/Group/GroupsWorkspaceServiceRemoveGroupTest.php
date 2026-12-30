@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Workspace\Tests\Unit\Service\Group;
 
-use OCA\Workspace\Exceptions\GroupException;
+use OCA\Workspace\Exception\GroupException;
 use OCA\Workspace\Service\Group\GroupsWorkspaceService;
 use OCA\Workspace\Service\Group\UserGroup;
 use OCA\Workspace\Service\Group\WorkspaceManagerGroup;

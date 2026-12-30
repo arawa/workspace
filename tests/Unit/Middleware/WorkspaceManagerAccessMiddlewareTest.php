@@ -4,10 +4,10 @@ namespace OCA\Workspace\Tests\Unit\Middleware;
 
 use OCA\Workspace\Attribute\WorkspaceManagerRequired;
 use OCA\Workspace\Db\Space;
-use OCA\Workspace\Exceptions\Middleware\ForbiddenException;
+use OCA\Workspace\Exception\Middleware\ForbiddenException;
 use OCA\Workspace\Middleware\WorkspaceManagerAccessMiddleware;
-use OCA\Workspace\Service\SpaceService;
-use OCA\Workspace\Service\UserService;
+use OCA\Workspace\Service\User\UserService;
+use OCA\Workspace\Service\Workspace\SpaceService;
 use OCP\AppFramework\Controller;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
