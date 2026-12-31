@@ -102,7 +102,7 @@
     "No workspace found" : "ไม่พบพื้นที่ทำงาน",
     "You aren't in any workspaces. Please contact a General Manager." : "คุณไม่ได้อยู่ในพื้นที่ทำงานใด โปรดติดต่อ General Manager",
     "Return to home" : "กลับสู่หน้าแรก",
-    "Workspace requires the {linkStart}Team folders{linkEnd} app. Please contact your Nextcloud administrator to install and enable it." : "Workspace ต้องใช้แอป{linkStart}โฟลเดอร์ทีม{linkEnd} โปรดติดต่อผู้ดูแลระบบ Nextcloud ของคุณเพื่อติดตั้งและเปิดใช้",
+    "Workspace requires the {linkStart}Team folders{linkEnd} app. Please contact your Nextcloud administrator to install and enable it." : "Workspace ต้องใช้แอป {linkStart}โฟลเดอร์ทีม{linkEnd} โปรดติดต่อผู้ดูแลระบบ Nextcloud ของคุณเพื่อติดตั้งและเปิดใช้",
     "Team folders is not enabled" : "ไม่ได้เปิดใช้โฟลเดอร์ทีม",
     "Open Team folders in the app store" : "เปิดโฟลเดอร์ทีมใน App Store",
     "{number} workspaces …" : "{number} พื้นที่ทำงาน …",
