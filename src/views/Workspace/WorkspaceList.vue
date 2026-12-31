@@ -23,84 +23,59 @@
 <template>
 	<div class="main-div">
 		<div class="header" />
-		<div v-if="Object.keys($store.state.spaces).length"
-			class="table-container">
-			<table class="table-spaces"
-				:class="{ 'with-actions': $root.$data.isUserGeneralAdmin }">
-				<thead>
-					<tr class="">
-						<th class="workspace-th" />
-						<th class="workspace-th">
-							{{ t('workspace', 'Workspace name') }}
-						</th>
-						<th class="workspace-th">
-							{{ t('workspace', 'Quota') }}
-						</th>
-						<th class="workspace-th workspace-managers-th">
-							{{ t('workspace', 'Workspace Managers') }}
-						</th>
-						<th v-if="$root.$data.isUserGeneralAdmin" class="workspace-th">
-							{{ t('workspace', 'Actions') }}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="(space,name) in $store.state.spaces"
-						:key="'space-item-' + space.id"
-						class="workspace-tr"
-						@click="openHub(space.id)">
-						<td style="width: 50px;" class="workspace-td">
-							<span class="color-dot-home" :style="{background: space.color}" />
-						</td>
-						<td class="workspace-td">
-							{{ name }}
-						</td>
-						<td class="workspace-td">
-							{{ getQuota(space.quota) }}
-						</td>
-						<td class="workspace-td">
-							<lazy-component :key="space.id + '-avatars'"
-								class="admin-avatars"
-								@show="initAdmins(space.id)">
-								<div class="container-avatars">
-									<NcAvatar v-for="user in getFirstTenWorkspaceManagerUsers(space.name)"
-										:key="user.uid"
-										:style="{ marginRight: 2 + 'px' }"
-										:displayName="user.name"
-										:disableMenu="true"
-										:showUserStatus="false"
-										:user="user.uid" />
-									<div v-if="workspaceManagers(space).length > 10"
-										class="bubble-more-users">
-										+{{ countWorkspaceManagerUsersAboveThreshold(space.name) }}
-									</div>
-								</div>
-							</lazy-component>
-						</td>
-						<td v-if="$root.$data.isUserGeneralAdmin"
-							class="workspace-td">
-							<NcActions @click.stop>
-								<NcActionButton
-									:closeAfterClick="true"
-									@click="editedSpace = space">
-									<template #icon>
-										<NcIconSvgWrapper :path="mdiPencil" />
-									</template>
-									{{ t('workspace', 'Edit the workspace') }}
-								</NcActionButton>
-								<NcActionButton
-									:closeAfterClick="true"
-									@click="deletedSpace = space">
-									<template #icon>
-										<NcIconSvgWrapper :path="mdiDelete" />
-									</template>
-									{{ t('workspace', 'Delete space') }}
-								</NcActionButton>
-							</NcActions>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+		<div v-if="Object.keys($store.state.spaces).length">
+			<ul class="workspace-list">
+				<NcListItem v-for="space in $store.state.spaces"
+					:key="'space-item-' + space.id"
+					:name="space.name"
+					:to="{ name: 'hub.home', params: { spaceId: space.id } }"
+					:forceDisplayActions="$root.$data.isUserGeneralAdmin">
+					<template #icon>
+						<div class="color-dot" :style="{ backgroundColor: space.color }" />
+					</template>
+					<template #subname>
+						{{ t('workspace', 'Quota') }} : {{ getQuota(space.quota) }}
+					</template>
+					<template #details>
+						<lazy-component :key="space.id + '-avatars'"
+							class="admin-avatars"
+							role="group"
+							:title="t('workspace', 'Workspace Managers')"
+							@show="initAdmins(space.id)">
+							<div class="avatars">
+								<NcAvatar v-for="user in getFirstTenWorkspaceManagerUsers(space.name)"
+									:key="user.uid"
+									:displayName="user.name"
+									:disableMenu="true"
+									:showUserStatus="false"
+									:user="user.uid" />
+							</div>
+							<div v-if="countWorkspaceManagerUsersAboveThreshold(space.name) > 0"
+								class="bubble-more-users">
+								+{{ countWorkspaceManagerUsersAboveThreshold(space.name) }}
+							</div>
+						</lazy-component>
+					</template>
+					<template v-if="$root.$data.isUserGeneralAdmin" #actions>
+						<NcActionButton
+							:closeAfterClick="true"
+							@click="editedSpace = space">
+							<template #icon>
+								<NcIconSvgWrapper :path="mdiPencil" />
+							</template>
+							{{ t('workspace', 'Edit the workspace') }}
+						</NcActionButton>
+						<NcActionButton
+							:closeAfterClick="true"
+							@click="deletedSpace = space">
+							<template #icon>
+								<NcIconSvgWrapper :path="mdiDelete" />
+							</template>
+							{{ t('workspace', 'Delete space') }}
+						</NcActionButton>
+					</template>
+				</NcListItem>
+			</ul>
 			<PageLoader v-if="nextPage"
 				v-element-visibility="next"
 				:message="messageLoader" />
@@ -125,9 +100,9 @@
 
 <script>
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
-import NcActions from '@nextcloud/vue/components/NcActions'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
+import NcListItem from '@nextcloud/vue/components/NcListItem'
 import { mdiDelete, mdiPencil } from '@mdi/js'
 import EditWorkspace from '../../components/Workspace/EditWorkspace.vue'
 import RemoveSpace from '../../components/Workspace/RemoveSpace.vue'
@@ -144,9 +119,9 @@ export default {
 		EditWorkspace,
 		ListFooter,
 		NcActionButton,
-		NcActions,
 		NcAvatar,
 		NcIconSvgWrapper,
+		NcListItem,
 		PageLoader,
 		RemoveSpace,
 		WorkspaceContentEmpty,
@@ -204,22 +179,6 @@ export default {
 		getQuota(quota) {
 			return this.$store.getters.convertQuotaForFrontend(quota)
 		},
-		// Returns all workspace's managers
-		workspaceManagers(space) {
-			if (space.managers) {
-				return Object.values(space.managers)
-			}
-			return Object.values(space.users).filter((u) => this.$store.getters.isSpaceAdmin(u, space))
-		},
-		openHub(id) {
-			this.$store.getters.getSpaceByNameOrId(id).isOpen = true
-			this.$router.push({
-				name: 'hub.home',
-				params: {
-					spaceId: id,
-				},
-			})
-		},
 		initAdmins(id) {
 			const space = this.$store.getters.getSpaceById(id)
 			if (!space || space.managers !== null || Object.keys(space.users).length > 0 || this.requestedWorkspaceIds.has(id)) {
@@ -241,9 +200,6 @@ export default {
 		getFirstTenWorkspaceManagerUsers(spacename) {
 			return this.$store.getters.getFirstTenWorkspaceManagerUsers(spacename)
 		},
-		getLatestWorkspaceManagerUsers(spacename) {
-			return this.$store.getters.getLatestWorkspaceManagerUsers(spacename)
-		},
 		countWorkspaceManagerUsersAboveThreshold(spacename) {
 			return this.$store.getters.countWorkspaceManagerUsersAboveThreshold(spacename)
 		},
@@ -251,17 +207,26 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 .admin-avatars {
 	display: flex;
+	align-items: center;
+	/* The height of a list item, to center the avatars in it */
+	min-height: 2lh;
+	gap: 2px;
+	/* Leaves room for the name of the workspace on small screens */
+	max-width: 40vw;
 }
 
-.container-avatars {
+.avatars {
 	display: flex;
-	flex-direction: row;
+	gap: 2px;
+	/* Cuts the avatars off on small screens, but never the number of the other managers */
+	overflow: hidden;
 }
 
 .bubble-more-users {
+	flex-shrink: 0;
 	height: 32px;
 	width: 32px;
 	border-radius: 50%;
@@ -272,37 +237,8 @@ export default {
 	color: var(--color-primary);
 }
 
-.color-dot-home {
-	height: 35px;
-	width: 35px;
-	border-radius: 50%;
-	display: block;
-}
-
-.table-container, .table-spaces {
-	width: 100%;
-}
-
 .main-div {
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	justify-content: space-between;
-}
-
-td, td div {
-	cursor: pointer;
-}
-
-.workspace-managers-th {
-	text-align: start;
-}
-
-.with-actions .workspace-managers-th {
-	text-align: end;
-}
-
-.with-actions .admin-avatars {
-	justify-content: flex-end;
 }
 </style>

@@ -105,15 +105,15 @@ for (const [language, label] of Object.entries(labels)) {
 			openWorkspaceApp(language)
 			workspaceNavigation().findByRole('button', { name: label.newWorkspace }).should('be.visible')
 
-			// 2. "All workspaces" opens the table of the workspaces. From the hub of a workspace,
-			// since the app already opened on that table. The app only loads the first workspaces
+			// 2. "All workspaces" opens the list of the workspaces. From the hub of a workspace,
+			// since the app already opened on that list. The app only loads the first workspaces
 			// of the server: searching first finds those of this spec, for the next steps too
 			searchWorkspaces(language, tag)
 			workspaceNavigation().findByRole('link', { name: spaces.alpha.name }).click()
 			cy.get('.hub-home').should('be.visible')
 			workspaceNavigation().findByRole('link', { name: label.allWorkspaces }).click()
 			cy.location('pathname').should('equal', serverPath('/apps/workspace/'))
-			cy.get('.table-spaces').should('be.visible')
+			cy.get('.workspace-list').should('be.visible')
 
 			// 3. The toggle closes the navigation, which leaves the accessibility tree
 			cy.findByRole('button', { name: label.closeNavigation }).click()

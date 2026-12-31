@@ -111,7 +111,7 @@ const submitGroup = (label) => {
 	cy.wait('@addGroup').its('response.statusCode').should('equal', 200)
 }
 
-// Checks that the table of users lists the users, among others, whose display name is their UID
+// Checks that the list shows the users, among others, whose display name is their UID
 const shouldListUsers = (users) => userNames().should(($names) => {
 	expect([...$names].map((name) => name.textContent.trim())).to.include.members(users.map((user) => user.userId))
 })

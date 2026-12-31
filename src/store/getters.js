@@ -167,12 +167,6 @@ export const getters = {
 		const users = getters.getWorkspaceManagerUsers(spacename)
 		return users.slice(0, 10)
 	},
-	getLatestWorkspaceManagerUsers: (state, getters) => spacename => {
-		const users = getters.getWorkspaceManagerUsers(spacename)
-		const lastUsers = users.slice(10)
-		const lastUsersStingify = lastUsers.map((user) => user.name)
-		return lastUsersStingify.join(', ')
-	},
 	countWorkspaceManagerUsersAboveThreshold: (state, getters) => spacename => {
 		const users = getters.getWorkspaceManagerUsers(spacename)
 		return users.slice(10).length

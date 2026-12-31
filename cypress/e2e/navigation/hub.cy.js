@@ -73,7 +73,7 @@ for (const [language, label] of Object.entries(labels)) {
 			cy.visit(`/apps/workspace/hub/${spaces[2].id}`)
 
 			cy.location('pathname').should('equal', serverPath('/apps/workspace/'))
-			cy.get('.table-spaces')
+			cy.get('.workspace-list')
 				.should('contain', spaces[0].name)
 				.and('contain', spaces[1].name)
 			cy.contains(spaces[2].name).should('not.exist')

@@ -101,13 +101,13 @@ for (const [language, label] of Object.entries(labels)) {
 			workspaceNavigation().findByRole('link', { name: space.name }).should('be.visible')
 			allWorkspacesCount(label.allWorkspaces).should('have.text', '1')
 
-			// 3. The table of all workspaces lists it too
+			// 3. The list of all workspaces lists it too
 			workspaceNavigation().findByRole('link', { name: label.allWorkspaces }).click()
-			cy.get('.table-spaces').should('contain', space.name)
+			cy.get('.workspace-list').should('contain', space.name)
 
 			// 4. Neither lists the other workspace, checked once the lists are loaded
 			workspaceNavigation().findByRole('link', { name: otherSpace.name }).should('not.exist')
-			cy.get('.table-spaces').should('not.contain', otherSpace.name)
+			cy.get('.workspace-list').should('not.contain', otherSpace.name)
 
 			// 5. The user cannot create a workspace
 			cy.findByRole('button', { name: label.newWorkspace }).should('not.exist')

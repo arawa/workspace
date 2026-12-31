@@ -27,39 +27,33 @@ import {
 	openWorkspaceApp,
 	randomSuffix,
 	searchWorkspaces,
+	serverPath,
 	setLanguage,
-	shouldHaveColumns,
+	workspaceRow,
+	workspaceRows,
 } from '../../support/helpers.js'
 
 // What a General Manager or a Workspace Manager reads, in each language the tests run in
 const labels = {
 	en: {
-		columns: ['', 'Workspace name', 'Quota', 'Workspace Managers'],
 		actions: 'Actions',
 		unlimited: 'unlimited',
 	},
 	fr: {
-		columns: ['', 'Nom du workspace', 'Quota', 'Workspace Managers'],
 		actions: 'Actions',
 		unlimited: 'illimité',
 	},
 }
 
-// The rows of the table of all workspaces, and the row of one of them
-const workspaceRows = () => cy.get('.table-spaces tbody tr')
-const workspaceRow = (space) => cy.contains('.table-spaces tr', space.name)
-
-// The cells of a row, in the order of the columns: color, name, quota, Workspace Managers, and
-// the actions, which only a General Manager gets
-const QUOTA = 2
-const MANAGERS = 3
+// The quota of a workspace, under its name
+const shouldHaveQuota = (space, quota) => workspaceRow(space.name)
+	.findByText(`Quota : ${quota}`)
+	.should('be.visible')
 
 // Checks the display names of the avatars of a row, in their order. Read inside the
 // assertion, so it retries while the avatars are still loading
-const shouldListManagers = (space, names) => workspaceRow(space)
-	.find('td')
-	.eq(MANAGERS)
-	.find('.avatardiv')
+const shouldListManagers = (space, names) => workspaceRow(space.name)
+	.find('.admin-avatars .avatardiv')
 	.should(($avatars) => {
 		expect([...$avatars].map((avatar) => avatar.title)).to.deep.equal(names)
 	})
@@ -108,15 +102,13 @@ for (const [language, label] of Object.entries(labels)) {
 			setLanguage(anna, language)
 		})
 
-		// The table lists both workspaces with their quota, and the avatars of their
+		// The list shows both workspaces with their quota, and the avatars of their
 		// Workspace Managers sorted by UID
-		const checkTable = (columns) => {
-			shouldHaveColumns('.table-spaces', columns)
-
-			workspaceRow(first).find('td').eq(QUOTA).should('have.text', '1 GB')
+		const checkList = () => {
+			shouldHaveQuota(first, '1 GB')
 			shouldListManagers(first, ['Zélie', 'Ada'])
 
-			workspaceRow(second).find('td').eq(QUOTA).should('have.text', label.unlimited)
+			shouldHaveQuota(second, label.unlimited)
 			shouldListManagers(second, ['Zélie'])
 		}
 
@@ -126,7 +118,13 @@ for (const [language, label] of Object.entries(labels)) {
 
 			searchWorkspaces(language, tag)
 			workspaceRows().should('have.length', 2)
-			checkTable([...label.columns, label.actions])
+			checkList()
+			workspaceRow(first.name).findByRole('button', { name: label.actions }).should('be.visible')
+
+			// An item opens the hub of its workspace
+			workspaceRow(first.name).findByRole('link').click()
+			cy.location('pathname').should('equal', serverPath(`/apps/workspace/hub/${first.id}`))
+			cy.findByRole('heading', { level: 1, name: first.name }).should('be.visible')
 		})
 
 		it('lists their workspaces to a Workspace Manager', () => {
@@ -134,7 +132,26 @@ for (const [language, label] of Object.entries(labels)) {
 			openWorkspaceApp(language)
 
 			workspaceRows().should('have.length', 2)
-			checkTable(label.columns)
+			checkList()
+			workspaceRow(first.name).findByRole('button', { name: label.actions }).should('not.exist')
 		})
 	})
 }
+
+it('shows the number of the other managers on a small screen', () => {
+	const managers = Array.from({ length: 12 }, (_, index) => ({ uid: `manager-${index}`, name: `Manager ${index}` }))
+	cy.intercept({ method: 'GET', pathname: '**/apps/workspace/workspaces/managers' }, {
+		[first.id]: managers,
+		[second.id]: managers,
+	})
+	setLanguage(anna, 'en')
+	cy.login(anna)
+	openWorkspaceApp('en')
+	cy.viewport(400, 800)
+
+	workspaceRow(first.name).find('.bubble-more-users').then(([bubble]) => {
+		const list = bubble.closest('.admin-avatars').getBoundingClientRect()
+		expect(bubble.textContent.trim()).to.equal('+2')
+		expect(bubble.getBoundingClientRect().right).to.be.at.most(Math.ceil(list.right))
+	})
+})

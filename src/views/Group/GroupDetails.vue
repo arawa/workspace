@@ -252,13 +252,8 @@ export default {
 <style>
 
 .group-actions,
-.group-name,
-.user-actions {
+.group-name {
 	display: flex;
-}
-
-.user-actions {
-	flex-flow: row-reverse;
 }
 
 </style>

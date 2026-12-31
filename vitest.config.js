@@ -34,6 +34,8 @@ export default defineConfig({
 			{ find: /^@nextcloud\/axios$/, replacement: mock('axios.js') },
 			{ find: /^@nextcloud\/dialogs$/, replacement: mock('nextcloudDialogsMock.js') },
 			{ find: /^@nextcloud\/files\/dav$/, replacement: mock('nextcloudFilesMock.js') },
+			// Before the mock of all the components, which only renders the default slot
+			{ find: /^@nextcloud\/vue\/components\/NcListItem$/, replacement: mock('ncListItemMock.js') },
 			{ find: /^@nextcloud\/vue\/components\/.*$/, replacement: mock('nextcloudVueComponentMock.js') },
 			{ find: /^@nextcloud\/vue\/composables\/useIsDarkTheme$/, replacement: mock('useIsDarkThemeMock.js') },
 		],

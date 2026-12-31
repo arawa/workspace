@@ -33,11 +33,13 @@ import {
 	searchWorkspaces,
 	serverPath,
 	setLanguage,
-	shouldHaveColumns,
+	shouldHaveGroups,
 	spaceAction,
 	spacePath,
 	subgroupName,
 	userGroupName,
+	userRow,
+	visitSpacePage,
 	workspaceNavigation,
 } from '../../support/helpers.js'
 
@@ -50,7 +52,6 @@ const labels = {
 		actions: 'Actions',
 		edit: 'Edit the workspace',
 		delete: 'Delete space',
-		columns: ['', 'Users', 'Role', 'Groups', ''],
 		// Not translated
 		roles: { manager: 'wm', member: 'user' },
 	},
@@ -60,7 +61,6 @@ const labels = {
 		actions: 'Actions',
 		edit: 'Éditer le workspace',
 		delete: 'Supprimer le workspace',
-		columns: ['', 'Utilisateurs', 'Rôle', 'Groupes', ''],
 		roles: { manager: 'wm', member: 'user' },
 	},
 }
@@ -70,17 +70,17 @@ const labels = {
 const tag = randomSuffix()
 const taggedUser = (name) => new User(`${name}-${tag}`, `${name}-${tag}`)
 
-// The users of the workspace, with the name the table shows and their subgroups in the order
-// it shows them. Without a display name, the table shows the UID
+// The users of the workspace, with the name the list shows and their subgroups in the order
+// it shows them. Without a display name, the list shows the UID
 const adam = { user: taggedUser('adam'), displayName: `Adam ${tag}`, manager: true, subgroups: [] }
 const zoe = { user: taggedUser('zoe'), displayName: `Zoé ${tag}`, email: `zoe-${tag}@example.com`, manager: true, subgroups: ['beta'] }
 const bruno = { user: taggedUser('bruno'), displayName: `Bruno ${tag}`, manager: false, subgroups: ['alpha', 'zeta'] }
 const yann = { user: taggedUser('yann'), manager: false, subgroups: [] }
 const nameOf = ({ user, displayName }) => displayName ?? user.userId
 
-// The table lists the Workspace Managers first, then the members, each sorted by name. The
+// The list shows the Workspace Managers first, then the members, each sorted by name. The
 // users and the subgroups are added in another order
-const tableOrder = [adam, zoe, bruno, yann]
+const listOrder = [adam, zoe, bruno, yann]
 const creationOrder = [zoe, adam, yann, bruno]
 const subgroupOrder = ['zeta', 'beta', 'alpha']
 
@@ -125,11 +125,8 @@ before(() => {
 	})
 })
 
-// The rows of the table of users, and their cells in the order of the columns: avatar,
-// user, role, groups, actions
-const userRows = () => cy.get('.table-space-detail tbody tr')
-const ROLE = 2
-const GROUPS = 3
+// The items of the list of users
+const userRows = () => cy.get('.user-list > li')
 
 // Checks the text of an element, without the spaces around it
 const shouldHaveText = (subject, text) => subject.invoke('text').invoke('trim').should('equal', text)
@@ -139,7 +136,7 @@ const groupsOf = ({ manager, subgroups }) => [
 	userGroupName(space.name),
 	...(manager ? [managerGroupName(space.name)] : []),
 	...subgroups.map((name) => subgroupName(name, space.name)),
-].join(', ')
+]
 
 for (const [language, label] of Object.entries(labels)) {
 	describe(`Workspace page (${language})`, () => {
@@ -149,8 +146,7 @@ for (const [language, label] of Object.entries(labels)) {
 		})
 
 		// Opens the workspace from the navigation, then its page from the "Users" tile of its
-		// hub. Checks the color, name and quota of its header, its "+" menu and the columns
-		// of its table of users
+		// hub. Checks the color, name and quota of its header, and its "+" menu
 		const openWorkspacePage = () => {
 			workspaceNavigation().findByRole('link', { name: space.name }).click()
 			cy.get('.hub-home').findByRole('link', { name: label.users }).click()
@@ -162,27 +158,26 @@ for (const [language, label] of Object.entries(labels)) {
 				cy.get('.quota-bubble').should('have.text', label.unlimited)
 			})
 			spaceAction(label.actions).should('be.visible')
-			shouldHaveColumns('.table-space-detail', label.columns)
 		}
 
-		// The users show in the order of the table, with their avatar, either a picture or
+		// The users show in the order of the list, with their avatar, either a picture or
 		// initials, their name, their email, empty when they have none, their role and their
 		// groups. The rows of the Workspace Managers have the light primary color. Their hover
 		// color is left out: CSS :hover needs a real pointer, which Cypress does not move in
 		// Firefox
 		const checkUsers = () => {
-			userRows().should('have.length', tableOrder.length)
+			userRows().should('have.length', listOrder.length)
 			primaryLight().then((primary) => {
 				const background = { manager: primary, member: 'rgba(0, 0, 0, 0)' }
-				tableOrder.forEach((entry, index) => {
+				listOrder.forEach((entry, index) => {
 					const role = entry.manager ? 'manager' : 'member'
 					userRows().eq(index).should('have.css', 'background-color', background[role]).within(() => {
 						cy.get('.avatardiv img, .avatardiv .avatardiv__initials').should('exist')
-						cy.get('.user-name').should('have.text', nameOf(entry))
-						shouldHaveText(cy.get('.user-email'), entry.email ?? '')
-						shouldHaveText(cy.get('td').eq(ROLE), label.roles[role])
-						shouldHaveText(cy.get('td').eq(GROUPS), groupsOf(entry))
+						cy.get('.list-item-content__name').should('have.text', nameOf(entry))
+						shouldHaveText(cy.get('.list-item-content__subname'), entry.email ?? '')
+						shouldHaveText(cy.get('.user-role'), label.roles[role])
 					})
+					shouldHaveGroups(userRows().eq(index), groupsOf(entry))
 				})
 			})
 		}
@@ -194,7 +189,7 @@ for (const [language, label] of Object.entries(labels)) {
 			// A General Manager finds the workspace among those of every spec
 			searchWorkspaces(language, tag)
 
-			// The page shows the header with all its actions, and the table of users
+			// The page shows the header with all its actions, and the list of users
 			openWorkspacePage()
 			spaceAction(label.edit).should('be.visible')
 			spaceAction(label.delete).should('be.visible')
@@ -206,7 +201,7 @@ for (const [language, label] of Object.entries(labels)) {
 			cy.login(zoe.user)
 			cy.visit('/apps/workspace/')
 
-			// The page shows the header and the table of users. Checked once the "+" menu
+			// The page shows the header and the list of users. Checked once the "+" menu
 			// shows, a Workspace Manager has neither the pencil nor the bin
 			openWorkspacePage()
 			spaceAction(label.edit).should('not.exist')
@@ -216,3 +211,28 @@ for (const [language, label] of Object.entries(labels)) {
 		})
 	})
 }
+
+// In English only: the full names of the roles are not translated yet
+describe('Rows of the users of a workspace', () => {
+	beforeEach(() => {
+		setLanguage(generalManager, 'en')
+		visitSpacePage(generalManager, space)
+	})
+
+	it('shows the full name of a role on hover', () => {
+		for (const [entry, role] of [[adam, 'Workspace Manager'], [bruno, 'User']]) {
+			userRow(nameOf(entry)).find('.user-role').trigger('mouseenter')
+			cy.contains('.popover-content', `Role : ${role}`).should('be.visible')
+			userRow(nameOf(entry)).find('.user-role').trigger('mouseleave')
+			cy.get('.popover-content').should('not.exist')
+		}
+	})
+
+	it('stays on the page when a user is clicked', () => {
+		cy.location('href').then((href) => {
+			userRow(nameOf(adam)).find('.list-item-content__name').click()
+			userRow(nameOf(adam)).find('.user-role').click()
+			cy.location('href').should('equal', href)
+		})
+	})
+})
