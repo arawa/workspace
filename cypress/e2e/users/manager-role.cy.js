@@ -30,6 +30,8 @@ import {
 	managerGroupGid,
 	managerGroupName,
 	setDisplayName,
+	shouldHaveGroups,
+	shouldHaveTexts,
 	shouldListInAccountsGroup,
 	shouldNotListInAccountsGroup,
 	TRANSPARENT,
@@ -62,10 +64,7 @@ const CHANGE_ROLE = { method: 'PATCH', pathname: '**/apps/workspace/workspaces/*
 const clickAction = (label, name, action) => clickUserAction(label, name, action, CHANGE_ROLE)
 
 // The display names of the highlighted rows of the Workspace Managers, in their order
-const shouldListManagers = (names) => cy.get('.table-space-detail tbody tr.user-admin .user-name')
-	.should(($names) => {
-		expect([...$names].map((name) => name.textContent.trim())).to.deep.equal(names)
-	})
+const shouldListManagers = (names) => shouldHaveTexts(cy.get('.user-list .user-admin .list-item-content__name'), names)
 
 for (const [language, label] of Object.entries(labels)) {
 	describe(`Workspace Manager role (${language})`, () => {
@@ -83,7 +82,7 @@ for (const [language, label] of Object.entries(labels)) {
 		// A Workspace Manager of this workspace and of another one
 		let eve
 
-		// A new member of the workspace, with the display name the table sorts them by
+		// A new member of the workspace, with the display name the list sorts them by
 		const createMember = (displayName) => createSpaceMember(generalManager, space, language).then((user) => {
 			setDisplayName(user, displayName)
 			return cy.wrap(user)
@@ -140,8 +139,7 @@ for (const [language, label] of Object.entries(labels)) {
 						.should('have.class', 'user-admin')
 						.and('not.have.css', 'background-color', TRANSPARENT)
 					shouldListManagers(['Bea', 'Cleo', 'Dan', 'Eve', 'Zoé'])
-					userRow('Cleo').find('.group-list')
-						.should('have.text', `${userGroupName(space.name)}, ${managerGroupName(space.name)}`)
+					shouldHaveGroups(userRow('Cleo'), [userGroupName(space.name), managerGroupName(space.name)])
 				})
 
 				itEnglishOnly('lists the new Workspace Manager in the manager group and in WorkspacesManagers', () => {
@@ -161,7 +159,7 @@ for (const [language, label] of Object.entries(labels)) {
 						.should('have.class', 'user-simple')
 						.and('have.css', 'background-color', TRANSPARENT)
 					shouldListManagers(['Bea', 'Dan', 'Eve', 'Zoé'])
-					userRow('Cleo').find('.group-list').should('have.text', userGroupName(space.name))
+					shouldHaveGroups(userRow('Cleo'), [userGroupName(space.name)])
 				})
 
 				itEnglishOnly('removes them from the manager group and from WorkspacesManagers', () => {

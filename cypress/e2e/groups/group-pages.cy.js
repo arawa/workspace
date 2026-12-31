@@ -34,7 +34,6 @@ import {
 	primaryLight,
 	randomSuffix,
 	setLanguage,
-	shouldHaveColumns,
 	shouldShowGroupTitle,
 	spaceGroups,
 	TRANSPARENT,
@@ -52,7 +51,6 @@ const labels = {
 		renameGroup: 'Rename group',
 		deleteGroup: 'Delete group',
 		removeAddedGroup: 'Remove added group',
-		columns: ['', 'Users', 'Role', 'Groups', ''],
 	},
 	fr: {
 		actions: 'Actions',
@@ -60,7 +58,6 @@ const labels = {
 		renameGroup: 'Renommer le groupe',
 		deleteGroup: 'Supprimer le groupe',
 		removeAddedGroup: 'Retirer le groupe ajouté',
-		columns: ['', 'Utilisateurs', 'Rôle', 'Groupes', ''],
 	},
 }
 
@@ -109,7 +106,7 @@ before(() => {
 	})
 })
 
-// Checks the users the table lists, whatever their order, which navigation/workspace-page.cy.js checks:
+// Checks the users the list shows, whatever their order, which navigation/workspace-page.cy.js checks:
 // the row of a Workspace Manager has the light primary color, and each row has an actions menu,
 // even the row of the user who logs in, whose only action may be to view their profile
 const shouldListUsers = (label, managers, members) => {
@@ -122,7 +119,7 @@ const shouldListUsers = (label, managers, members) => {
 		for (const [user, background] of rows) {
 			userRow(user.userId)
 				.should('have.css', 'background-color', background)
-				.find('.user-actions button')
+				.find('.list-item-content__actions button')
 				.should('be.visible')
 				.and('have.attr', 'aria-label', label.actions)
 		}
@@ -160,13 +157,11 @@ for (const [language, label] of Object.entries(labels)) {
 
 		for (const [role, user] of Object.entries(roles)) {
 			describe(`as ${role}`, () => {
-				// Opens the page of a group, and checks its header, its icon and name, and the columns
-				// of its table
+				// Opens the page of a group, and checks its header, its icon and name
 				const openGroup = (group) => {
 					visitGroupPage(user(), space, group)
 					cy.get('.group-name svg').should('be.visible')
 					shouldShowGroupTitle(group.name)
-					shouldHaveColumns('.table-space-detail', label.columns)
 				}
 
 				it('shows the page of the manager group', () => {

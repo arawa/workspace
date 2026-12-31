@@ -83,10 +83,10 @@ export const setLanguage = (user, language) => modifyUser(user, 'language', lang
 // Changes the display name of the user, which is their UID until then
 export const setDisplayName = (user, displayName) => modifyUser(user, 'displayname', displayName)
 
-// The background of a row of a member, who is no Workspace Manager, in a table of users
+// The background of a row of a member, who is no Workspace Manager, in a list of users
 export const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 
-// The background of a row of a Workspace Manager in a table of users: the light primary color
+// The background of a row of a Workspace Manager in a list of users: the light primary color
 // of the theme, as the browser computes it
 export const primaryLight = () => cy.document().then((doc) => {
 	const probe = doc.createElement('div')
@@ -95,11 +95,6 @@ export const primaryLight = () => cy.document().then((doc) => {
 	const color = doc.defaultView.getComputedStyle(probe).backgroundColor
 	probe.remove()
 	return color
-})
-
-// Checks the texts of the column headers of the table, in their order
-export const shouldHaveColumns = (table, columns) => cy.get(`${table} th`).should(($columns) => {
-	expect([...$columns].map((column) => column.textContent.trim())).to.deep.equal(columns)
 })
 
 // A new user, with no role and in no workspace, who reads the app in the given language. A user
@@ -254,17 +249,25 @@ export const clickMenuButton = (text) => menuButtons().contains(text).click()
 // open behind it and hides it from Testing Library: the warning is found by its class
 export const warningModal = () => cy.get('.modal-container')
 
+// Checks the texts of the elements, in their order
+export const shouldHaveTexts = (elements, texts) => elements.should(($elements) => {
+	expect([...$elements].map((element) => element.textContent.trim())).to.deep.equal(texts)
+})
+
 // The items of the list of all workspaces, and the item of one of them
 export const workspaceRows = () => cy.get('.workspace-list > li')
 export const workspaceRow = (name) => cy.contains('.workspace-list > li', name)
 
-// The display names in the table of users of a workspace or of a group
-export const userNames = () => cy.get('.table-space-detail tbody .user-name')
+// The display names in the list of users of a workspace or of a group
+export const userNames = () => cy.get('.user-list .list-item-content__name')
 
-// The row of a user in the table of users, found by their whole display name
+// The row of a user in the list of users, found by their whole display name
 export const userRow = (name) => userNames()
 	.filter((index, element) => element.textContent.trim() === name)
-	.closest('tr')
+	.closest('li')
+
+// Checks the groups that the row of a user shows, in their order
+export const shouldHaveGroups = (row, names) => shouldHaveTexts(row.find('.group-list .nc-chip'), names)
 
 // Clicks an action of the menu of a user, found by their display name, and waits for the server
 // to apply it
@@ -275,7 +278,7 @@ export const clickUserAction = (label, name, action, request) => {
 	cy.wait('@userAction').its('response.statusCode').should('equal', 200)
 }
 
-// Checks that the table of users no longer lists the user, whose display name is their UID
+// Checks that the list of users no longer lists the user, whose display name is their UID
 export const shouldNotListUser = (user) => userNames().should(($names) => {
 	expect([...$names].map((name) => name.textContent.trim())).not.to.include(user.userId)
 })

@@ -21,30 +21,6 @@
  *
  */
 
- table-space-detail {
-	width: 100%;
-}
-
-.workspace-th {
-	color: grey;
-	padding: var(--default-grid-baseline);
-	border-bottom: 1px solid lightgray;
-}
-
-.workspace-td {
-	padding: var(--default-grid-baseline);
-	border-bottom: 1px solid lightgray;
-}
-
-.workspace-tr {
-	height: 52px;
-	padding: var(--default-grid-baseline);
-}
-
-tbody > .workspace-tr:hover {
-	background-color: var(--color-primary-element-light-hover) !important;
-}
-
 .header {
 	display: flex;
 	align-items: center;

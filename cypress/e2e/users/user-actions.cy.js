@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// The actions menu of a user, in the tables of users of a workspace and of its groups
+// The actions menu of a user, in the lists of users of a workspace and of its groups
 
 import {
 	addConnectedGroup,
@@ -59,7 +59,7 @@ const labels = {
 	},
 }
 
-// Opens the actions menu of the user, in the table of users
+// Opens the actions menu of the user, in the list of users
 const openActionsMenu = (label, user) => userRow(user.userId)
 	.findByRole('button', { name: label.actions })
 	.click()

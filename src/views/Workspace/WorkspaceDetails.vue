@@ -247,8 +247,7 @@ export default {
 <style>
 .space-actions,
 .space-color-picker,
-.space-name,
-.user-actions {
+.space-name {
 	display: flex;
 }
 
@@ -285,10 +284,6 @@ export default {
     flex-grow: 1;
     display: inline-flex;
     align-items: center;
-}
-
-.user-actions {
-	flex-flow: row-reverse;
 }
 
 .modal-wrapper--small .modal-container {

@@ -123,7 +123,7 @@ const createUsers = (count) => {
 	return cy.wrap(users)
 }
 
-// Checks the users the table of users lists, and which of them are Workspace Managers
+// Checks the users the list shows, and which of them are Workspace Managers
 const shouldListUsers = (members, managers) => {
 	members.forEach((user) => userRow(user.userId).should('have.class', 'user-simple'))
 	managers.forEach((user) => userRow(user.userId).should('have.class', 'user-admin'))
