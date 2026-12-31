@@ -127,15 +127,15 @@ describe('WorkspaceList loads the managers of the visible rows', () => {
 		},
 	}
 
-	const mountTable = () => shallowMount(WorkspaceList, {
+	const mountList = () => shallowMount(WorkspaceList, {
 		global: {
 			plugins: [store],
 			mocks: {
 				$Lazyload: { lazyLoadHandler: vi.fn() },
-				$router: { push: vi.fn() },
 			},
 			stubs: {
 				'lazy-component': LazyComponent,
+				NcListItem: false,
 				PageLoader: true,
 				WorkspaceContentEmpty: true,
 			},
@@ -165,7 +165,7 @@ describe('WorkspaceList loads the managers of the visible rows', () => {
 	})
 
 	it('sends one request for the rows which become visible together', async () => {
-		const wrapper = mountTable()
+		const wrapper = mountList()
 
 		await vi.advanceTimersByTimeAsync(1000)
 
@@ -178,7 +178,7 @@ describe('WorkspaceList loads the managers of the visible rows', () => {
 
 	it('does not ask again for a row which shows again while its managers are loading', async () => {
 		axios.get.mockReturnValue(new Promise(() => {}))
-		const wrapper = mountTable()
+		const wrapper = mountList()
 
 		await vi.advanceTimersByTimeAsync(1000)
 		shows.forEach((show) => show())
@@ -193,7 +193,7 @@ describe('WorkspaceList loads the managers of the visible rows', () => {
 	it('does not ask for a row whose managers are already loaded', async () => {
 		store.commit('addSpaceAdminUsers', { name: 'space-1', managers: [] })
 		store.commit('addSpaceAdminUsers', { name: 'space-2', managers: [] })
-		const wrapper = mountTable()
+		const wrapper = mountList()
 
 		await vi.advanceTimersByTimeAsync(1000)
 		await flushPromises()
@@ -207,7 +207,7 @@ describe('WorkspaceList loads the managers of the visible rows', () => {
 
 	it('sends the request 250 ms after the first row shows, even if others keep showing', async () => {
 		autoShow = false
-		const wrapper = mountTable()
+		const wrapper = mountList()
 
 		wrapper.vm.initAdmins(1)
 		await vi.advanceTimersByTimeAsync(200)
@@ -227,9 +227,9 @@ describe('WorkspaceList loads the managers of the visible rows', () => {
 		wrapper.unmount()
 	})
 
-	it('does not send the pending request once the table is gone', async () => {
+	it('does not send the pending request once the list is gone', async () => {
 		autoShow = false
-		const wrapper = mountTable()
+		const wrapper = mountList()
 
 		wrapper.vm.initAdmins(1)
 		wrapper.unmount()

@@ -254,6 +254,10 @@ export const clickMenuButton = (text) => menuButtons().contains(text).click()
 // open behind it and hides it from Testing Library: the warning is found by its class
 export const warningModal = () => cy.get('.modal-container')
 
+// The items of the list of all workspaces, and the item of one of them
+export const workspaceRows = () => cy.get('.workspace-list > li')
+export const workspaceRow = (name) => cy.contains('.workspace-list > li', name)
+
 // The display names in the table of users of a workspace or of a group
 export const userNames = () => cy.get('.table-space-detail tbody .user-name')
 
