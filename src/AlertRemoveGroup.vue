@@ -4,7 +4,15 @@
 		size="normal">
 		<div class="container-modal-remove">
 			<NcNoteCard id="alert-remove-group-message" type="warning">
-				<p v-html="message" />
+				<p>
+					<template v-for="(parts, line) in lines" :key="line">
+						<br v-if="line > 0">
+						<template v-for="(part, index) in parts" :key="index">
+							<b v-if="index % 2">{{ part }}</b>
+							<span v-else>{{ part }}</span>
+						</template>
+					</template>
+				</p>
 			</NcNoteCard>
 			<div class="container-buttons-remove">
 				<NcButton
@@ -35,9 +43,16 @@ export default {
 		NcModal,
 	},
 	props: {
+		// Unescaped text, whose only tags are <b> and <br>
 		message: {
 			type: String,
 			required: true,
+		},
+	},
+	computed: {
+		// The parts of each line: those at an odd index were between <b> and </b>
+		lines() {
+			return this.message.split('<br>').map((line) => line.split(/<\/?b>/))
 		},
 	},
 	methods: {
