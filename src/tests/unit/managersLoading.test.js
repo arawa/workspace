@@ -24,7 +24,7 @@ import { flushPromises, shallowMount } from '@vue/test-utils'
 import axios from '@nextcloud/axios'
 import { getManagers } from '../../services/spaceService.js'
 import actions from '../../store/actions.js'
-import SpaceTable from '../../SpaceTable.vue'
+import WorkspaceList from '../../views/Workspace/WorkspaceList.vue'
 import store from '../../store/index.js'
 
 const space = (id) => ({
@@ -110,7 +110,7 @@ describe('loadManagers action', () => {
 	})
 })
 
-describe('SpaceTable loads the managers of the visible rows', () => {
+describe('WorkspaceList loads the managers of the visible rows', () => {
 	// Like vue-lazyload: tells the row is visible, and can do it again later
 	const shows = []
 	let autoShow = true
@@ -127,7 +127,7 @@ describe('SpaceTable loads the managers of the visible rows', () => {
 		},
 	}
 
-	const mountTable = () => shallowMount(SpaceTable, {
+	const mountTable = () => shallowMount(WorkspaceList, {
 		global: {
 			plugins: [store],
 			mocks: {

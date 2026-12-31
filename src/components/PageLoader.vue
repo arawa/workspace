@@ -1,19 +1,18 @@
 <template>
-	<div
-		class="loader-next-page-container">
-		<div class="loader-next-page-element">
-			<NcLoadingIcon :size="24" />
-			<span>{{ message }}</span>
-		</div>
-	</div>
+	<ListFooter>
+		<NcLoadingIcon :size="24" />
+		<span>{{ message }}</span>
+	</ListFooter>
 </template>
 
 <script>
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import ListFooter from './ListFooter.vue'
 
 export default {
 	name: 'PageLoader',
 	components: {
+		ListFooter,
 		NcLoadingIcon,
 	},
 	props: {
@@ -24,17 +23,3 @@ export default {
 	},
 }
 </script>
-
-<style scoped>
-.loader-next-page-container {
-	width: 250px;
-	padding: calc(var(--default-grid-baseline) * 4);
-}
-
-.loader-next-page-element {
-	display: flex;
-	justify-content: left;
-	align-items: center;
-	gap: calc(var(--default-grid-baseline) * 2);
-}
-</style>

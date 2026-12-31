@@ -22,11 +22,11 @@
 
 import { createRouter, createWebHistory } from 'vue-router'
 import { generateUrl } from '@nextcloud/router'
-import GroupDetails from './GroupDetails.vue'
-import Home from './Home.vue'
+import GroupDetails from './views/Group/GroupDetails.vue'
+import Home from './views/Home.vue'
 import HubHome from './views/Hub/HubHome.vue'
-import SpaceDetails from './SpaceDetails.vue'
-import SpaceTable from './SpaceTable.vue'
+import WorkspaceDetails from './views/Workspace/WorkspaceDetails.vue'
+import WorkspaceList from './views/Workspace/WorkspaceList.vue'
 import Error404 from './views/errors/Error404.vue'
 
 const baseRoute = generateUrl('/apps/workspace/')
@@ -43,7 +43,7 @@ const router = createRouter({
 			children: [
 				{
 					path: '',
-					component: SpaceTable,
+					component: WorkspaceList,
 					name: 'space.table',
 				},
 				{
@@ -54,7 +54,7 @@ const router = createRouter({
 				},
 				{
 					path: ':space(\\d+)',
-					component: SpaceDetails,
+					component: WorkspaceDetails,
 					name: 'space.show',
 				},
 				{

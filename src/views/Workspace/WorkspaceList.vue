@@ -104,12 +104,9 @@
 			<PageLoader v-if="nextPage"
 				v-element-visibility="next"
 				:message="messageLoader" />
-			<div v-if="isFullyLoaded"
-				class="total-workspaces-information">
-				<div class="total-workspaces-information-element">
-					<span>{{ t('workspace', '{totalAccount} workspaces', { totalAccount: $store.getters.countTotalWorkspacesByQuery }) }}</span>
-				</div>
-			</div>
+			<ListFooter v-if="isFullyLoaded">
+				<span>{{ t('workspace', '{totalAccount} workspaces', { totalAccount: $store.getters.countTotalWorkspacesByQuery }) }}</span>
+			</ListFooter>
 		</div>
 		<EditWorkspace v-if="editedSpace"
 			:space="editedSpace"
@@ -118,7 +115,6 @@
 			:spaceName="deletedSpace.name"
 			:deleting="deleting"
 			@close="deletedSpace = null"
-			@handle-cancel="deletedSpace = null"
 			@handle-delete="deleteSpace" />
 		<WorkspaceContentEmpty v-if="noWorkspaceForSearch"
 			:message="t('workspace', 'No workspaces found')" />
@@ -133,18 +129,20 @@ import NcActions from '@nextcloud/vue/components/NcActions'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { mdiDelete, mdiPencil } from '@mdi/js'
-import EditWorkspace from './components/Modals/EditWorkspace.vue'
-import RemoveSpace from './RemoveSpace.vue'
-import PageLoader from './components/PageLoader.vue'
-import { WorkspacesLoader } from './mixins/WorkspacesLoader.mixin.js'
-import WorkspaceContentEmpty from './components/Content/Empty/WorkspaceContentEmpty.vue'
+import EditWorkspace from '../../components/Workspace/EditWorkspace.vue'
+import RemoveSpace from '../../components/Workspace/RemoveSpace.vue'
+import ListFooter from '../../components/ListFooter.vue'
+import PageLoader from '../../components/PageLoader.vue'
+import { WorkspacesLoader } from '../../mixins/WorkspacesLoader.mixin.js'
+import WorkspaceContentEmpty from '../../components/Content/Empty/WorkspaceContentEmpty.vue'
 
 const MANAGERS_BATCH_DELAY = 250
 
 export default {
-	name: 'SpaceTable',
+	name: 'WorkspaceList',
 	components: {
 		EditWorkspace,
+		ListFooter,
 		NcActionButton,
 		NcActions,
 		NcAvatar,
@@ -306,17 +304,5 @@ td, td div {
 
 .with-actions .admin-avatars {
 	justify-content: flex-end;
-}
-
-.total-workspaces-information {
-	width: 250px;
-	padding: calc(var(--default-grid-baseline) * 4);
-}
-
-.total-workspaces-information-element {
-	display: flex;
-	justify-content: left;
-	align-items: center;
-	gap: calc(var(--default-grid-baseline) * 2);
 }
 </style>

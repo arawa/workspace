@@ -20,71 +20,45 @@
 	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <template>
-	<NcModal class="remove-modal"
+	<ConfirmModal class="remove-modal"
 		labelId="remove-space-title"
 		size="small"
-		@close="close()">
-		<div class="modal__content">
-			<h2 id="remove-space-title">
-				{{ t('workspace', 'Are you sure you want to delete the {space} workspace?', { space }, null, { escape: false }) }}
-			</h2>
-			<div class="remove-space-actions">
-				<NcButton
-					variant="secondary"
-					@click="handleCancel()">
-					{{ t('workspace', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="error"
-					:disabled="deleting"
-					@click="handleDelete()">
-					{{ t('workspace', 'Delete workspace') }}
-				</NcButton>
-			</div>
-		</div>
-	</NcModal>
+		:confirmLabel="t('workspace', 'Delete workspace')"
+		confirmVariant="error"
+		:disabled="deleting"
+		@cancel="$emit('close')"
+		@confirm="$emit('handle-delete')">
+		<h2 id="remove-space-title">
+			{{ t('workspace', 'Are you sure you want to delete the {space} workspace?', { space: spaceName }, null, { escape: false }) }}
+		</h2>
+	</ConfirmModal>
 </template>
 
 <script>
-import NcButton from '@nextcloud/vue/components/NcButton'
-import NcModal from '@nextcloud/vue/components/NcModal'
+import ConfirmModal from '../ConfirmModal.vue'
 
 export default {
 	name: 'RemoveSpace',
 	components: {
-		NcButton,
-		NcModal,
+		ConfirmModal,
 	},
 	props: {
 		spaceName: { type: String, default: '' },
 		deleting: { type: Boolean, default: false },
 	},
-	data() {
-		return {
-			space: this.spaceName,
-		}
-	},
-	methods: {
-		handleCancel() {
-			this.$emit('handle-cancel')
-		},
-		handleDelete() {
-			this.$emit('handle-delete')
-		},
-		close() {
-			this.$emit('close')
-		},
-	},
+	emits: ['close', 'handle-delete'],
 }
 </script>
 <style scoped>
-.remove-modal :deep(.modal-wrapper .modal-container .modal__content) {
+.remove-modal :deep(.modal-wrapper .modal-container .confirm-modal) {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	width: 600px;
 	height: 100%;
+	padding: 0;
+	margin-top: 0;
 }
 
 .remove-modal :deep(.modal-wrapper .modal-container) {
@@ -92,7 +66,7 @@ export default {
 	min-width: 600px;
 }
 
-.remove-modal :deep(.modal-wrapper .modal-container .modal__content h2) {
+.remove-modal :deep(.modal-wrapper .modal-container .confirm-modal h2) {
 	font-weight: bold;
 	font-size: 16px;
 	text-align: center;
@@ -102,13 +76,8 @@ export default {
 	min-height: 8rem;
 }
 
-.remove-space-actions {
-	margin-top: 1.5rem;
-	display: flex;
-}
-
-.remove-space-actions button {
-	margin: 0 1rem;
+.remove-modal :deep(.confirm-modal__buttons) {
+	gap: 2rem;
 }
 
 </style>

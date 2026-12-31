@@ -25,9 +25,7 @@
 		<div class="header">
 			<div class="group-name">
 				<div>
-					<NcIconSvgWrapper v-if="isAddedGroup && isDarkTheme" :svg="AddedGroupWhite" />
-					<NcIconSvgWrapper v-else-if="isAddedGroup && (isDarkTheme === false)" :svg="AddedGroupBlack" />
-					<NcIconSvgWrapper v-else :path="mdiAccountMultiple" />
+					<GroupIcon :added="isAddedGroup" />
 				</div>
 				<span class="titles-for-space">
 					{{ $store.getters.groupName($route.params.space, decodeURIComponent(decodeURIComponent($route.params.slug))) }}
@@ -38,7 +36,7 @@
 					<NcActions defaultIcon="icon-add">
 						<NcActionButton icon="icon-add"
 							:closeAfterClick="true"
-							@click="toggleShowSelectUsersModal">
+							@click="showSelectUsersModal = true">
 							{{ t('workspace', 'Add users') }}
 						</NcActionButton>
 					</NcActions>
@@ -71,13 +69,8 @@
 			</div>
 		</div>
 		<UserTable />
-		<NcDialog v-if="showSelectUsersModal"
-			:name="t('workspace', 'Add users')"
-			size="normal"
-			:open="showSelectUsersModal"
-			@update:open="val => { showSelectUsersModal = val }">
-			<AddUsersTabs @close-sidebar="toggleShowSelectUsersModal" />
-		</NcDialog>
+		<AddUsersDialog v-if="showSelectUsersModal"
+			@close="showSelectUsersModal = false" />
 		<AlertRemoveGroup v-if="showRemoveConnectedGroupModal"
 			:message="t('workspace', '<b>Warning!</b> After removal of group <b>{groupname}</b>, its users will lose access to the <b>{spacename}</b> workspace, with the exception of:<br><br>- Workspace Managers (<b>WM-{spacename}</b>)<br>- users who are members of <b>Workspace groups</b> (prefixed <b>G-</b>)<br>- users who are members of another <b>Added Group</b><br>- users manually added from the Workspace <b>{spacename}</b>', { groupname: getDisplaynameGroup, spacename: getSpaceName })"
 			@cancel="closeConnectedGroupModal"
@@ -90,36 +83,31 @@
 </template>
 
 <script>
-import { PREFIX_MANAGER, PREFIX_USER } from './constants.js'
-import AlertRemoveGroup from './AlertRemoveGroup.vue'
+import { PREFIX_MANAGER, PREFIX_USER } from '../../constants.js'
+import AlertRemoveGroup from '../../components/Group/AlertRemoveGroup.vue'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActionInput from '@nextcloud/vue/components/NcActionInput'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
-import AddUsersTabs from './AddUsersTabs.vue'
-import UserGroup from './services/Groups/UserGroup.js'
-import UserTable from './UserTable.vue'
-import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
-import { mdiAccountMultiple } from '@mdi/js'
-import AddedGroupBlack from '../img/added_group_black.svg?raw'
-import AddedGroupWhite from '../img/added_group_white.svg?raw'
-import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
+import AddUsersDialog from '../../components/User/AddUsersDialog.vue'
+import GroupIcon from '../../components/Group/GroupIcon.vue'
+import UserGroup from '../../services/Groups/UserGroup.js'
+import UserTable from '../../components/User/UserTable.vue'
 
 export default {
 	name: 'GroupDetails',
 	components: {
-		AddUsersTabs,
-		NcDialog,
+		AddUsersDialog,
 		AlertRemoveGroup,
+		GroupIcon,
 		NcActions,
 		NcActionButton,
 		NcActionInput,
 		UserTable,
-		NcIconSvgWrapper,
 	},
-	setup() {
-		return {
-			isDarkTheme: useIsDarkTheme(),
+	// The router reuses this view from one group to another, so mounted() does not run again
+	beforeRouteUpdate(to, from) {
+		if (to.params.space !== from.params.space) {
+			this.loadSpace(to.params.space)
 		}
 	},
 	data() {
@@ -128,9 +116,6 @@ export default {
 			showSelectUsersModal: false, // true to display user selection Modal windows
 			showRemoveConnectedGroupModal: false,
 			showRemoveGroupModal: false,
-			mdiAccountMultiple,
-			AddedGroupBlack,
-			AddedGroupWhite,
 		}
 	},
 	computed: {
@@ -147,14 +132,17 @@ export default {
 		},
 	},
 	mounted() {
-		const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-		this.$store.dispatch('loadUsers', { space })
-
-		if (space.managers === null) {
-			this.$store.dispatch('loadAdmins', { space })
-		}
+		this.loadSpace(this.$route.params.space)
 	},
 	methods: {
+		loadSpace(spaceNameOrId) {
+			const space = this.$store.getters.getSpaceByNameOrId(spaceNameOrId)
+			this.$store.dispatch('loadUsers', { space })
+
+			if (space.managers === null) {
+				this.$store.dispatch('loadAdmins', { space })
+			}
+		},
 		deleteGroup() {
 			// Prevents deleting GE- and U- groups
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
@@ -256,9 +244,6 @@ export default {
 			// The input is hidden by v-show until the next render, and $el is its <li> wrapper
 			await this.$nextTick()
 			this.$refs.renameGroupInput.$el.querySelector('input').focus()
-		},
-		toggleShowSelectUsersModal() {
-			this.showSelectUsersModal = !this.showSelectUsersModal
 		},
 	},
 }

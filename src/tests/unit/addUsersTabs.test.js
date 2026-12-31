@@ -23,7 +23,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
-import AddUsersTabs from '../../AddUsersTabs.vue'
+import AddUsersTabs from '../../components/User/AddUsersTabs.vue'
 import store from '../../store/index.js'
 
 const wrappedSelectUsers = shallowMount(AddUsersTabs, {

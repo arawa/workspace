@@ -25,8 +25,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import { createSpace } from '../../services/spaceService.js'
 import axios from '@nextcloud/axios'
-import WorkspaceContent from '../../WorkspaceContent.vue'
-import LeftSidebar from '../../LeftSidebar.vue'
+import WorkspaceContent from '../../components/Content/WorkspaceContent.vue'
+import LeftSidebar from '../../components/Navigation/LeftSidebar.vue'
 import store from '../../store/index.js'
 
 const wrappedHome = shallowMount(WorkspaceContent, {

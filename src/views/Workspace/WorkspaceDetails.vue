@@ -29,21 +29,13 @@
 				<span class="titles-for-space">
 					{{ title }}
 				</span>
-				<NcPopover placement="right"
-					:triggers="['hover']">
-					<template #trigger="{ attrs }">
-						<NcCounterBubble v-bind="attrs"
-							:class="isESR ? 'quota-bubble-esr' : 'quota-bubble'"
-							type="outlined"
-							:raw="true"
-							:count="getQuota" />
-					</template>
-					<template #default>
-						<div class="popover-content">
-							{{ getQuotaHover }}
-						</div>
-					</template>
-				</NcPopover>
+				<HoverPopover v-slot="{ attrs }" :text="getQuotaHover">
+					<NcCounterBubble v-bind="attrs"
+						:class="isESR ? 'quota-bubble-esr' : 'quota-bubble'"
+						type="outlined"
+						:raw="true"
+						:count="getQuota" />
+				</HoverPopover>
 			</div>
 			<div class="space-actions">
 				<NcActions v-if="showActionButtons()"
@@ -52,13 +44,13 @@
 					@closed="createGroup = false">
 					<NcActionButton icon="icon-user"
 						:closeAfterClick="true"
-						@click="toggleShowSelectUsersModal">
+						@click="showSelectUsersModal = true">
 						{{ t('workspace', 'Add users') }}
 					</NcActionButton>
 					<NcActionButton v-show="!createGroup"
 						@click="openCreateGroupInput">
 						<template #icon>
-							<NcIconSvgWrapper name="icon-group" :path="mdiAccountMultiple" />
+							<GroupIcon name="icon-group" />
 						</template>
 						{{ t('workspace', 'Create a workspace group') }}
 					</NcActionButton>
@@ -68,7 +60,7 @@
 						:showTrailingButton="true"
 						@submit="onNewGroup">
 						<template #icon>
-							<NcIconSvgWrapper name="icon-group" :path="mdiAccountMultiple" />
+							<GroupIcon name="icon-group" />
 						</template>
 						{{ t('workspace', 'Group name') }}
 					</NcActionInput>
@@ -76,12 +68,7 @@
 						:closeAfterClick="true"
 						@click="toggleShowConnectedGroups">
 						<template #icon>
-							<NcIconSvgWrapper v-if="isDarkTheme"
-								:size="16"
-								:svg="AddedGroupWhite" />
-							<NcIconSvgWrapper v-else
-								:size="16"
-								:svg="AddedGroupBlack" />
+							<GroupIcon added :size="16" />
 						</template>
 						{{ t('workspace', 'Add a group') }}
 					</NcActionButton>
@@ -102,25 +89,11 @@
 				</NcActions>
 			</div>
 		</div>
-		<NcEmptyContent v-if="$store.state.noUsers"
-			class="empty-content"
-			:name="t('workspace', 'No users')">
-			<template #icon>
-				<NcIconSvgWrapper name="account-off" :path="mdiAccountOff" />
-			</template>
-			<template #description>
-				{{ t('workspace', 'There are no users in this space/group yet') }}
-			</template>
-		</NcEmptyContent>
+		<NoUsers v-if="$store.state.noUsers" />
 		<UserTable v-else
 			:key="'user-' + $route.params.space" />
-		<NcDialog v-if="showSelectUsersModal"
-			:name="t('workspace', 'Add users')"
-			size="normal"
-			:open="showSelectUsersModal"
-			@update:open="val => { showSelectUsersModal = val }">
-			<AddUsersTabs @close-sidebar="toggleShowSelectUsersModal" />
-		</NcDialog>
+		<AddUsersDialog v-if="showSelectUsersModal"
+			@close="showSelectUsersModal = false" />
 		<SelectConnectedGroups v-if="showSelectConnectedGroups"
 			:space="space"
 			@close="toggleShowConnectedGroups" />
@@ -128,7 +101,6 @@
 			:spaceName="title"
 			:deleting="deleting"
 			@close="toggleShowDelWorkspaceModal"
-			@handle-cancel="toggleShowDelWorkspaceModal"
 			@handle-delete="deleteSpace" />
 		<EditWorkspace v-if="showEditWorkspaceModal"
 			:space="$store.getters.getSpaceByNameOrId($route.params.space)"
@@ -137,45 +109,34 @@
 </template>
 
 <script>
-import EditWorkspace from './components/Modals/EditWorkspace.vue'
+import EditWorkspace from '../../components/Workspace/EditWorkspace.vue'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActionInput from '@nextcloud/vue/components/NcActionInput'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
-import SelectConnectedGroups from './SelectConnectedGroups.vue'
-import RemoveSpace from './RemoveSpace.vue'
-import UserTable from './UserTable.vue'
-import AddUsersTabs from './AddUsersTabs.vue'
-import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
-import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
-import { mdiAccountOff, mdiAccountMultiple } from '@mdi/js'
-import AddedGroupBlack from '../img/added_group_black.svg?raw'
-import AddedGroupWhite from '../img/added_group_white.svg?raw'
-import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
-import NcPopover from '@nextcloud/vue/components/NcPopover'
+import SelectConnectedGroups from '../../components/Group/SelectConnectedGroups.vue'
+import RemoveSpace from '../../components/Workspace/RemoveSpace.vue'
+import UserTable from '../../components/User/UserTable.vue'
+import AddUsersDialog from '../../components/User/AddUsersDialog.vue'
+import GroupIcon from '../../components/Group/GroupIcon.vue'
+import HoverPopover from '../../components/HoverPopover.vue'
+import NoUsers from '../../components/User/NoUsers.vue'
 
 export default {
-	name: 'SpaceDetails',
+	name: 'WorkspaceDetails',
 	components: {
-		AddUsersTabs,
+		AddUsersDialog,
 		EditWorkspace,
+		GroupIcon,
+		HoverPopover,
 		NcActions,
 		NcCounterBubble,
-		NcEmptyContent,
+		NoUsers,
 		NcActionButton,
 		NcActionInput,
-		NcDialog,
 		SelectConnectedGroups,
 		RemoveSpace,
 		UserTable,
-		NcIconSvgWrapper,
-		NcPopover,
-	},
-	setup() {
-		return {
-			isDarkTheme: useIsDarkTheme(),
-		}
 	},
 	data() {
 		return {
@@ -187,12 +148,7 @@ export default {
 			showEditWorkspaceModal: false,
 			isESR: false,
 			space: undefined,
-			mdiAccountMultiple,
-			mdiAccountOff,
-			AddedGroupBlack,
-			AddedGroupWhite,
 			iconUrl: undefined,
-			// isDarkTheme: useIsDarkTheme(),
 		}
 	},
 	computed: {
@@ -271,9 +227,6 @@ export default {
 			await this.$nextTick()
 			this.$refs.createGroupInput.$el.querySelector('input').focus()
 		},
-		toggleShowSelectUsersModal() {
-			this.showSelectUsersModal = !this.showSelectUsersModal
-		},
 		toggleShowDelWorkspaceModal() {
 			this.showDelWorkspaceModal = !this.showDelWorkspaceModal
 		},
@@ -285,16 +238,7 @@ export default {
 		},
 		showActionButtons() {
 			const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-			const user = space.users[this.$root.$data.userSession]
-			if (user === undefined && this.$root.$data.isUserGeneralAdmin === true) {
-				return true
-			}
-
-			if (user === undefined) {
-				return false
-			}
-
-			return this.$store.getters.isSpaceAdmin(user, space) || this.$root.$data.isUserGeneralAdmin === true
+			return this.$store.getters.canManageSpace(space, this.$root.$data)
 		},
 	},
 }

@@ -40,20 +40,12 @@
 				:open="captionOpened"
 				:name="t('workspace', 'Workspace groups')">
 				<template v-if="!space.currentUserIsSimpleUser" #actionsTriggerIcon>
-					<NcPopover placement="right"
-						:triggers="['hover']">
-						<template #trigger="{ attrs }">
-							<Plus v-bind="attrs"
-								:name="t('workspace', 'Create a workspace group')"
-								:size="20"
-								@click="openCaption" />
-						</template>
-						<template #default>
-							<div class="popover-content">
-								{{ t('workspace', 'Create a workspace group') }}
-							</div>
-						</template>
-					</NcPopover>
+					<HoverPopover v-slot="{ attrs }" :text="t('workspace', 'Create a workspace group')">
+						<Plus v-bind="attrs"
+							:name="t('workspace', 'Create a workspace group')"
+							:size="20"
+							@click="openCaption" />
+					</HoverPopover>
 				</template>
 				<template v-if="!space.currentUserIsSimpleUser" #actions>
 					<NcActionText :class="'space-text'">
@@ -83,18 +75,10 @@
 						:aria-label="t('workspace', 'Add a group')"
 						@click="toggleAddGroupModal">
 						<template #icon>
-							<NcPopover placement="right"
-								:triggers="['hover']">
-								<template #trigger="{ attrs }">
-									<Plus v-bind="attrs"
-										:size="20" />
-								</template>
-								<template #default>
-									<div class="popover-content">
-										{{ t('workspace', 'Add a group') }}
-									</div>
-								</template>
-							</NcPopover>
+							<HoverPopover v-slot="{ attrs }" :text="t('workspace', 'Add a group')">
+								<Plus v-bind="attrs"
+									:size="20" />
+							</HoverPopover>
 						</template>
 					</NcActionButton>
 				</template>
@@ -124,8 +108,8 @@ import NcAppNavigationIconBullet from '@nextcloud/vue/components/NcAppNavigation
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 import Plus from 'vue-material-design-icons/Plus.vue'
-import SelectConnectedGroups from './SelectConnectedGroups.vue'
-import NcPopover from '@nextcloud/vue/components/NcPopover'
+import SelectConnectedGroups from '../Group/SelectConnectedGroups.vue'
+import HoverPopover from '../HoverPopover.vue'
 
 export default {
 	name: 'SpaceMenuItem',
@@ -141,7 +125,7 @@ export default {
 		NcCounterBubble,
 		Plus,
 		SelectConnectedGroups,
-		NcPopover,
+		HoverPopover,
 	},
 	props: {
 		space: {

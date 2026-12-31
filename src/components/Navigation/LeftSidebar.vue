@@ -72,21 +72,21 @@
 </template>
 
 <script>
-import { createSpace } from './services/spaceService.js'
+import { createSpace } from '../../services/spaceService.js'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcAppNavigationSearch from '@nextcloud/vue/components/NcAppNavigationSearch'
 import NcAppNavigationNewItem from '@nextcloud/vue/components/NcAppNavigationNewItem'
 import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
-import showNotificationError from './services/Notifications/NotificationError.js'
+import showNotificationError from '../../services/Notifications/NotificationError.js'
 import SpaceMenuItem from './SpaceMenuItem.vue'
 import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
-import PageLoader from './components/PageLoader.vue'
-import { WorkspacesLoader } from './mixins/WorkspacesLoader.mixin.js'
+import PageLoader from '../PageLoader.vue'
+import { WorkspacesLoader } from '../../mixins/WorkspacesLoader.mixin.js'
 import debounce from 'debounce'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { LIMIT_WORKSPACES_PER_PAGE } from './constants.js'
+import { LIMIT_WORKSPACES_PER_PAGE } from '../../constants.js'
 import { t } from '@nextcloud/l10n'
 
 export default {

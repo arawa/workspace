@@ -21,7 +21,7 @@
 
 <template>
 	<div class="multiselect-area">
-		<NcSelect ref="userSelectInput"
+		<SearchSelect ref="userSelectInput"
 			class="select-users-input"
 			:filterBy="filterSearched"
 			aria-label-combobox="select users"
@@ -30,39 +30,33 @@
 			:multiple="false"
 			:options="selectableUsers"
 			:placeholder="t('workspace', 'Start typing to lookup users')"
-			:appendToBody="false"
-			:userSelect="true"
 			@option:selected="$emit('change', $event)"
 			@close="selectableUsers=[]"
 			@search="debounceLookupUsers">
-			<template #no-options>
-				<span />
-			</template>
 			<template #option="option">
-				<div class="option-content">
-					<NcAvatar
-						class="option-avatar"
-						:displayName="option.name"
-						:user="option.uid"
-						:title="option.name"
-						:showUserStatus="false"
-						:disableMenu="true" />
-					<div class="option-text">
-						<p>{{ option.name }}</p>
-						<small>{{ option.email }}</small>
-					</div>
+				<NcAvatar
+					class="option-avatar"
+					:displayName="option.name"
+					:user="option.uid"
+					:title="option.name"
+					:showUserStatus="false"
+					:disableMenu="true" />
+				<div class="option-text">
+					<p>{{ option.name }}</p>
+					<small>{{ option.email }}</small>
 				</div>
 			</template>
-		</NcSelect>
+		</SearchSelect>
 	</div>
 </template>
 
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import showNotificationError from './services/Notifications/NotificationError.js'
+import showNotificationError from '../../services/Notifications/NotificationError.js'
+import { getUsersToAdd } from '../../services/usersToAdd.js'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
-import NcSelect from '@nextcloud/vue/components/NcSelect'
+import SearchSelect from '../SearchSelect.vue'
 import debounce from 'debounce'
 import { t } from '@nextcloud/l10n'
 
@@ -70,7 +64,7 @@ export default {
 	name: 'MultiSelectUsers',
 	components: {
 		NcAvatar,
-		NcSelect,
+		SearchSelect,
 	},
 	props: {
 		allSelectedUsers: {
@@ -117,8 +111,12 @@ export default {
 					}
 					if (resp.status === 200) {
 						const users = this.removeDuplicatedUsers(resp.data)
-						const usersToDisplay = this.filterAlreadyPresentUsers(users)
-						this.selectableUsers = this.addSubtitleToUsers(usersToDisplay)
+						const slug = this.$route.params.slug
+						this.selectableUsers = getUsersToAdd(users, {
+							space,
+							gid: slug && decodeURIComponent(decodeURIComponent(slug)),
+							selectedUsers: this.allSelectedUsers,
+						})
 					} else {
 						const text = t('workspace', 'An error occurred while trying to lookup users.<br>Error: {error}', { error: resp.statusText })
 						showNotificationError(t('workspace', 'Error'), text, 3000)
@@ -145,35 +143,6 @@ export default {
 
 			return usersWithoutDuplicated
 		},
-		addSubtitleToUsers(users) {
-			return users.map(user => {
-				return {
-					...user,
-					subtitle: user.subtitle ?? '',
-				}
-			})
-		},
-		// When adding users to a space, show only those users who are not already member of the space
-		filterAlreadyPresentUsers(recvUsers) {
-			let users = []
-			const group = this.$route.params.slug
-			if (group === undefined) {
-				const space = this.$store.getters.getSpaceByNameOrId(this.$route.params.space)
-				users = recvUsers.filter(user => {
-					return (!(user.uid in space.users))
-				}, space)
-			} else {
-				users = recvUsers.filter(user => {
-					return (!(user.groups.includes(group)))
-				})
-			}
-			// Filters user that are already selected
-			return users.filter(newUser => {
-				return this.allSelectedUsers.every(user => {
-					return newUser.uid !== user.uid
-				})
-			})
-		},
 		filterSearched(option, label, search) {
 			const uid = option.uid.toLowerCase()
 			const name = option.name.toLowerCase()
@@ -193,23 +162,7 @@ export default {
 	width: 80%;
 }
 
-.multiselect-area:hover :deep(.v-select.select.vs--open) .vs__dropdown-menu {
-	border-color: var(--color-primary) !important;
-}
-
-.multiselect-area :deep(.v-select.select.vs--open .vs__dropdown-menu) {
-	border-width: 2px !important;
-	border-color: var(--color-border-dark) !important;
-}
-
-.option-content {
-	display: flex;
-	align-items: center;
-	justify-content: start;
-	gap: calc(var(--default-grid-baseline) * 3);
-}
-
-.option-content, .option-text, .option-avatar {
+.option-text, .option-avatar {
 	cursor: pointer;
 }
 
