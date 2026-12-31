@@ -49,6 +49,7 @@ export default {
 			required: true,
 		},
 	},
+	emits: ['cancel', 'remove-group'],
 	computed: {
 		// The parts of each line: those at an odd index were between <b> and </b>
 		lines() {
