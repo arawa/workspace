@@ -124,7 +124,7 @@ import NcAppNavigationIconBullet from '@nextcloud/vue/components/NcAppNavigation
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 import Plus from 'vue-material-design-icons/Plus.vue'
-import SelectConnectedGroups from './SelectConnectedGroups.vue'
+import SelectConnectedGroups from '../Group/SelectConnectedGroups.vue'
 import NcPopover from '@nextcloud/vue/components/NcPopover'
 
 export default {

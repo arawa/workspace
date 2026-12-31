@@ -137,26 +137,26 @@
 </template>
 
 <script>
-import EditWorkspace from './components/Modals/EditWorkspace.vue'
+import EditWorkspace from '../../components/Workspace/EditWorkspace.vue'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActionInput from '@nextcloud/vue/components/NcActionInput'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
-import SelectConnectedGroups from './SelectConnectedGroups.vue'
-import RemoveSpace from './RemoveSpace.vue'
-import UserTable from './UserTable.vue'
-import AddUsersTabs from './AddUsersTabs.vue'
+import SelectConnectedGroups from '../../components/Group/SelectConnectedGroups.vue'
+import RemoveSpace from '../../components/Workspace/RemoveSpace.vue'
+import UserTable from '../../components/User/UserTable.vue'
+import AddUsersTabs from '../../components/User/AddUsersTabs.vue'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { mdiAccountOff, mdiAccountMultiple } from '@mdi/js'
-import AddedGroupBlack from '../img/added_group_black.svg?raw'
-import AddedGroupWhite from '../img/added_group_white.svg?raw'
+import AddedGroupBlack from '../../../img/added_group_black.svg?raw'
+import AddedGroupWhite from '../../../img/added_group_white.svg?raw'
 import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
 import NcPopover from '@nextcloud/vue/components/NcPopover'
 
 export default {
-	name: 'SpaceDetails',
+	name: 'WorkspaceDetails',
 	components: {
 		AddUsersTabs,
 		EditWorkspace,

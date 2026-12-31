@@ -29,8 +29,8 @@
 
 <script>
 import NcContent from '@nextcloud/vue/components/NcContent'
-import LeftSidebar from './LeftSidebar.vue'
-import WorkspaceContent from './WorkspaceContent.vue'
+import LeftSidebar from '../components/Navigation/LeftSidebar.vue'
+import WorkspaceContent from '../components/Content/WorkspaceContent.vue'
 
 export default {
 	name: 'Home',

@@ -39,12 +39,12 @@
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import showNotificationError from './services/Notifications/NotificationError.js'
-import { getSpace } from './services/spaceService.js'
+import showNotificationError from '../../services/Notifications/NotificationError.js'
+import { getSpace } from '../../services/spaceService.js'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcAppContentDetails from '@nextcloud/vue/components/NcAppContentDetails'
 import LoadingUsers from './LoadingUsers.vue'
-import { LIMIT_WORKSPACES_PER_PAGE } from './constants.js'
+import { LIMIT_WORKSPACES_PER_PAGE } from '../../constants.js'
 
 export default {
 	name: 'WorkspaceContent',

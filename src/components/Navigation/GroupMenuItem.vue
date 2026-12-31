@@ -18,8 +18,8 @@ import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcCounterBubble from '@nextcloud/vue/components/NcCounterBubble'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import { mdiAccountMultiple } from '@mdi/js'
-import AddedGroupBlack from '../img/added_group_black.svg?raw'
-import AddedGroupWhite from '../img/added_group_white.svg?raw'
+import AddedGroupBlack from '../../../img/added_group_black.svg?raw'
+import AddedGroupWhite from '../../../img/added_group_white.svg?raw'
 import { useIsDarkTheme } from '@nextcloud/vue/composables/useIsDarkTheme'
 
 export default {

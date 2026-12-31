@@ -60,7 +60,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import showNotificationError from './services/Notifications/NotificationError.js'
+import showNotificationError from '../../services/Notifications/NotificationError.js'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import debounce from 'debounce'
