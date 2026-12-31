@@ -12,6 +12,7 @@ OC.L10N.register(
     "Users" : "Usuarios",
     "Groups" : "Grupos",
     "Save" : "Guardar",
+    "Loading …" : "Cargando …",
     "Loading..." : "Cargando...",
     "Access denied" : "Acceso denegado"
 },
